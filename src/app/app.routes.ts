@@ -66,10 +66,6 @@ export const routes: Routes = [
       },
       {
         path: '',
-        loadChildren: () => import('./nomina/nomina.routes').then(m => m.NOMINA_MAIN_ROUTES),
-      },
-      {
-        path: '',
         loadChildren: () => import('./planeacion/planeacion.routes').then(m => m.PLANEACION_MAIN_ROUTES),
       },
       {
