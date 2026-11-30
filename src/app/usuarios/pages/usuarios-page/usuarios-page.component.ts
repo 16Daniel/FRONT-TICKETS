@@ -22,6 +22,12 @@ import { Area } from '../../../areas/models/area.model';
 import { AreasService } from '../../../areas/services/areas.service';
 import { SucursalesService } from '../../../sucursales/services/sucursales.service';
 import { UsuarioSucursalService } from '../../../sucursales/services/usuario-sucursal.service';
+import { Categoria } from '../../../tickets/models/categoria.model';
+import { CategoriasService } from '../../../tickets/services/categorias.service';
+import {
+  CategoriaAsignadaUsuario,
+  obtenerCategoriasAsignadasPorUsuario,
+} from '../../../tickets/helpers/arbol-categorias.helper';
 
 @Component({
   selector: 'app-usuarios-page',
@@ -46,19 +52,23 @@ export default class UsuariosPageComponent implements OnDestroy, OnInit {
   readonly String = String;
   mostrarModalUsuario: boolean = false;
   mostrarModalSucursales: boolean = false;
+  tabModalAsignaciones: 'sucursales' | 'categorias' = 'sucursales';
   usuarioSucursalesModal: Usuario | null = null;
   sucursalesModalLista: { idSucursal: string; nombre: string; esPrincipal: boolean }[] = [];
+  categoriasModalLista: CategoriaAsignadaUsuario[] = [];
   actualizar: boolean = false;
   usuarios: Usuario[] = [];
   usuariosFiltrados: Usuario[] = [];
   usuariosel: Usuario | undefined;
   roles: Rol[] = [];
+  categorias: Categoria[] = [];
   usuarioSeleccionado: Usuario | any = new Usuario;
   esNuevoUsuario: boolean = false;
   subscripcionUsuarios: Subscription | undefined;
   private subscripcionAreas?: Subscription;
   private subscripcionSucursales?: Subscription;
   private subscripcionSoporte?: Subscription;
+  private subscripcionCategorias?: Subscription;
   private subscripcionRoles?: Subscription;
   private unsubscribe!: () => void;
 
@@ -78,7 +88,8 @@ export default class UsuariosPageComponent implements OnDestroy, OnInit {
     private rolesService: RolesService,
     private areasService: AreasService,
     private branchesService: SucursalesService,
-    private usuarioSucursalService: UsuarioSucursalService
+    private usuarioSucursalService: UsuarioSucursalService,
+    private categoriasService: CategoriasService
   ) {
     this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!);
   }
@@ -101,7 +112,19 @@ export default class UsuariosPageComponent implements OnDestroy, OnInit {
     this.cargarAreas();
     this.cargarSucursales();
     this.cargarSoporteSucursales();
+    this.cargarCategorias();
     this.obtenerRoles();
+  }
+
+  private cargarCategorias(): void {
+    const idArea = this.esRolAdministradorGlobal
+      ? undefined
+      : this.idAreaUsuarioSesion || undefined;
+    this.subscripcionCategorias = this.categoriasService.get(idArea).subscribe((cats) => {
+      this.categorias = cats;
+      this.actualizarSucursalesModal();
+      this.cdr.detectChanges();
+    });
   }
 
   private cargarSucursales(): void {
@@ -202,6 +225,9 @@ export default class UsuariosPageComponent implements OnDestroy, OnInit {
     if (this.subscripcionSoporte) {
       this.subscripcionSoporte.unsubscribe();
     }
+    if (this.subscripcionCategorias) {
+      this.subscripcionCategorias.unsubscribe();
+    }
     if (this.subscripcionRoles) {
       this.subscripcionRoles.unsubscribe();
     }
@@ -245,6 +271,7 @@ export default class UsuariosPageComponent implements OnDestroy, OnInit {
 
   abrirModalSucursalesAsignadas(usuario: Usuario): void {
     this.usuarioSucursalesModal = usuario;
+    this.tabModalAsignaciones = 'sucursales';
     this.actualizarSucursalesModal();
     this.mostrarModalSucursales = true;
     this.cdr.detectChanges();
@@ -252,13 +279,16 @@ export default class UsuariosPageComponent implements OnDestroy, OnInit {
 
   cerrarModalSucursales(): void {
     this.mostrarModalSucursales = false;
+    this.tabModalAsignaciones = 'sucursales';
     this.usuarioSucursalesModal = null;
     this.sucursalesModalLista = [];
+    this.categoriasModalLista = [];
   }
 
   private actualizarSucursalesModal(): void {
     if (!this.usuarioSucursalesModal?.id) {
       this.sucursalesModalLista = [];
+      this.categoriasModalLista = [];
       return;
     }
     const detalle = this.usuarioSucursalService.obtenerDetalleSucursalesPorUsuario(
@@ -276,6 +306,12 @@ export default class UsuariosPageComponent implements OnDestroy, OnInit {
         if (a.esPrincipal !== b.esPrincipal) return a.esPrincipal ? -1 : 1;
         return a.nombre.localeCompare(b.nombre);
       });
+
+    this.categoriasModalLista = obtenerCategoriasAsignadasPorUsuario(
+      this.categorias,
+      String(this.usuarioSucursalesModal.id),
+      this.usuarioSucursalesModal.idArea
+    );
   }
 
   obtenerNombreArea(idArea: string | number | undefined): string {
@@ -329,7 +365,10 @@ export default class UsuariosPageComponent implements OnDestroy, OnInit {
   async eliminarUsuario(idu: string) {
     try {
       await this.UsuariosService.updateUserDeletedStatus(idu, true);
-      await this.usuarioSucursalService.quitarRelacionesDeUsuario(idu);
+      await Promise.all([
+        this.usuarioSucursalService.quitarRelacionesDeUsuario(idu),
+        this.categoriasService.quitarUsuarioDeSoporte(idu),
+      ]);
       this.showMessage('success', 'Success', 'Eliminado correctamente');
     } catch (error) {
       console.error('Error al eliminar usuario:', error);

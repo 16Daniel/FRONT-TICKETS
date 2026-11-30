@@ -35,6 +35,7 @@ import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { SelectorArbolCategoriaComponent } from '../../components/selector-arbol-categoria/selector-arbol-categoria.component';
 import { SelectorCategoriasRapidasComponent } from '../../components/selector-categorias-rapidas/selector-categorias-rapidas.component';
 import { SeleccionArbolCategoria } from '../../interfaces/seleccion-arbol-categoria.interface';
+import { resolverSoporteEfectivoCategoria } from '../../helpers/arbol-categorias.helper';
 import { FileUtils } from '../../../shared/utils/file.utils';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
 import { Responsable } from '../../../usuarios/models/responsable.model';
@@ -730,9 +731,14 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
 
   obtenerIdResponsableTicket(): string {
     const areaFiltro = this.ticket.idArea && String(this.ticket.idArea) !== '0' ? this.ticket.idArea : this.idArea;
-    const usuarioResponsable = this.UsuariosService.obtenerResponsableSucursal(
+    const soporteCategoria = resolverSoporteEfectivoCategoria(
+      this.formCategoria,
+      this.ticket.idSubcategoria
+    );
+    const usuarioResponsable = this.UsuariosService.obtenerResponsableTicket(
       this.ticket.idSucursal,
-      areaFiltro
+      areaFiltro,
+      soporteCategoria?.idsUsuariosSoporte
     );
     return usuarioResponsable ? usuarioResponsable.id : '';
   }

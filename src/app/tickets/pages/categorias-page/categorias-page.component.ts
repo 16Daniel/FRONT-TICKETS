@@ -14,6 +14,7 @@ import { Subcategoria, generateGUID } from '../../interfaces/subcategoria.interf
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { Area } from '../../../areas/models/area.model';
 import { AreasService } from '../../../areas/services/areas.service';
+import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { CategoriasService } from '../../services/categorias.service';
 import { ResultadoFormularioNodo } from '../../interfaces/resultado-formulario-nodo.interface';
 
@@ -61,15 +62,18 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
 
   idNodoParaAgregar: string | null = null;
   idNodoEnEdicion: string | null = null;
+  analistasNombreMap: Record<string, string> = {};
 
   private subscripcionAreas?: Subscription;
   private subscripcionCategorias?: Subscription;
   private subscripcionMatriz?: Subscription;
+  private subscripcionUsuarios?: Subscription;
 
   constructor(
     private messageService: MessageService,
     private categoriasService: CategoriasService,
     private areasService: AreasService,
+    private usuariosService: UsuariosService,
     private matrizUrgenciaService: MatrizUrgenciaService,
     private confirmationService: ConfirmationService,
     private cdr: ChangeDetectorRef
@@ -92,6 +96,7 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
       this.areaSeleccionadaId = this.idAreaUsuarioSesion;
     }
     this.cargarAreas();
+    this.cargarUsuariosArea();
     if (this.areaSeleccionadaId) {
       this.cargarCategorias();
       this.cargarMatrizArea();
@@ -102,6 +107,24 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
     this.subscripcionAreas?.unsubscribe();
     this.subscripcionCategorias?.unsubscribe();
     this.subscripcionMatriz?.unsubscribe();
+    this.subscripcionUsuarios?.unsubscribe();
+  }
+
+  private cargarUsuariosArea(): void {
+    this.subscripcionUsuarios = this.usuariosService.usuarios$.subscribe(() => {
+      this.actualizarMapaAnalistas();
+      this.cdr.detectChanges();
+    });
+  }
+
+  private actualizarMapaAnalistas(): void {
+    const mapa: Record<string, string> = {};
+    if (this.areaSeleccionadaId) {
+      for (const u of this.usuariosService.obtenerAnalistasPorArea(this.areaSeleccionadaId)) {
+        mapa[String(u.id)] = `${u.nombre} ${u.apellidoP || ''}`.trim();
+      }
+    }
+    this.analistasNombreMap = mapa;
   }
 
   /* Carga de Datos */
@@ -117,8 +140,11 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
 
       if (this.areas.length > 0 && !this.areas.some((a: Area) => String(a.id) === this.areaSeleccionadaId)) {
         this.areaSeleccionadaId = String(this.areas[0].id);
+        this.actualizarMapaAnalistas();
         this.cargarCategorias();
         this.cargarMatrizArea();
+      } else {
+        this.actualizarMapaAnalistas();
       }
       this.cdr.detectChanges();
     });
@@ -187,6 +213,7 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
     this.idNodoParaAgregar = null;
     this.idNodoEnEdicion = null;
     this.nodosExpandidosIds.clear();
+    this.actualizarMapaAnalistas();
     this.cargarCategorias();
     this.cargarMatrizArea();
   }
@@ -339,6 +366,7 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
           score: scoreUrg,
           criticidad: criticidadUrg,
           prioridad: datos.prioridad as any,
+          ...(datos.idsUsuariosSoporte?.length ? { idsUsuariosSoporte: datos.idsUsuariosSoporte } : {}),
           ...(datos.tipo === 'hoja' ? {
             tiempoResolucion: datos.tiempoResolucion,
             unidadResolucion: datos.unidadResolucion,
@@ -367,6 +395,7 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
           tipo: datos.tipo,
           subcategorias: [],
           activarSubcategorias: datos.tipo === 'rama',
+          ...(datos.idsUsuariosSoporte?.length ? { idsUsuariosSoporte: datos.idsUsuariosSoporte } : {}),
           ...(datos.tipo === 'hoja' ? {
             urgencia: urgenciaUrg,
             score: scoreUrg,
@@ -402,6 +431,12 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
       const objetivo = info.nodo;
       objetivo.nombre = datos.nombre;
       objetivo.tipo = datos.tipo;
+      delete (objetivo as any).idUsuarioSoporte;
+      if (datos.idsUsuariosSoporte?.length) {
+        objetivo.idsUsuariosSoporte = datos.idsUsuariosSoporte;
+      } else {
+        delete objetivo.idsUsuariosSoporte;
+      }
       if (datos.tipo === 'hoja') {
         const criticidadUrg = datos.criticidad || datos.impacto || (datos.score && datos.urgencia ? Math.round(datos.score / datos.urgencia) : 2);
         const urgenciaUrg = datos.urgencia || 2;

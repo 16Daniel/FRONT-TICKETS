@@ -54,6 +54,63 @@
       </div>
     </div>
 
+    <!-- Bloque: Usuarios de Soporte (disponible en ramas y hojas) -->
+    <section class="bloque-configuracion bloque-soporte mt-3">
+      <div class="encabezado-bloque">
+        <div class="encabezado-bloque-izq">
+          <div class="insignia-paso paso-soporte">
+            <i class="bx bx-support"></i>
+          </div>
+          <div class="textos-encabezado-bloque">
+            <h6 class="titulo-bloque">
+              Usuarios de Soporte <span class="subtitulo-sigla">(Opcional)</span>
+            </h6>
+            <p class="descripcion-bloque">
+              Asigna uno o varios analistas del área para atender esta {{ tipo === 'rama' ? 'rama y sus subcategorías' : 'categoría' }} en las sucursales donde participen.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="cuerpo-bloque">
+        <p-multiSelect
+          [options]="analistasArea"
+          [ngModel]="idsUsuariosSoporte"
+          (ngModelChange)="idsUsuariosSoporte = $event || []"
+          optionValue="id"
+          optionLabel="nombreCompleto"
+          [filter]="true"
+          filterBy="nombreCompleto"
+          [showClear]="true"
+          [maxSelectedLabels]="3"
+          selectedItemsLabel="{0} analistas seleccionados"
+          placeholder="Sin soporte específico (hereda o usa responsable de sucursal)..."
+          emptyMessage="Sin analistas en esta área"
+          emptyFilterMessage="Sin coincidencias"
+          appendTo="body"
+          styleClass="rw-multiselect"
+          [style]="{ width: '100%' }">
+        </p-multiSelect>
+
+        <div class="nota-soporte-categoria mt-2" *ngIf="idsUsuariosSoporte.length === 0 && soporteHeredado && nombresSoporteHeredado">
+          <i class="bx bx-git-branch"></i>
+          <span>
+            Sin asignación propia: heredará a <b>{{ nombresSoporteHeredado }}</b> desde <b>{{ soporteHeredado.nodoOrigenNombre }}</b>.
+          </span>
+        </div>
+
+        <div class="nota-soporte-categoria nota-soporte-info mt-2" *ngIf="idsUsuariosSoporte.length > 0">
+          <i class="bx bx-info-circle"></i>
+          <span *ngIf="tipo === 'rama'">
+            Aplicará por herencia a las subcategorías dentro de esta rama que no definan soporte propio.
+          </span>
+          <span *ngIf="tipo === 'hoja'">
+            Al crear un ticket, si alguno de estos analistas está asignado a la sucursal quedará como responsable principal; si no, se usará al responsable de la sucursal.
+          </span>
+        </div>
+      </div>
+    </section>
+
     <!-- Configuración de Categoría Final (3 bloques independientes) -->
     <div class="bloques-configuracion-hoja mt-3" *ngIf="tipo === 'hoja'">
 

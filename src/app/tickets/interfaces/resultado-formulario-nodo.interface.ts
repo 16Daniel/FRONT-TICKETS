@@ -12,5 +12,5 @@ export interface ResultadoFormularioNodo {
   evidenciaObligatoria?: boolean;
   tipoEvidencia?: string;
   alertaWhatsapp?: boolean;
-
+  idsUsuariosSoporte?: string[];
 }

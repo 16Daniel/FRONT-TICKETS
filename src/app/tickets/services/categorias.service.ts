@@ -12,9 +12,11 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
 } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
 import { Categoria } from '../models/categoria.model';
+import { obtenerIdsUsuariosSoporteNodo } from '../helpers/arbol-categorias.helper';
 
 @Injectable({
   providedIn: 'root',
@@ -136,6 +138,57 @@ export class CategoriasService {
     } catch (error) {
       console.error('Error al obtener el count de categorias:', error);
       throw error;
+    }
+  }
+
+  async quitarUsuarioDeSoporte(idUsuario: string): Promise<void> {
+    const uid = String(idUsuario || '').trim();
+    if (!uid) return;
+
+    const limpiarEnNodo = (nodo: any): boolean => {
+      if (!nodo || typeof nodo !== 'object') return false;
+      let modificado = false;
+
+      const idsActuales = obtenerIdsUsuariosSoporteNodo(nodo);
+      if (idsActuales.includes(uid)) {
+        const restantes = idsActuales.filter((id) => id !== uid);
+        delete nodo.idUsuarioSoporte;
+        if (restantes.length > 0) {
+          nodo.idsUsuariosSoporte = restantes;
+        } else {
+          delete nodo.idsUsuariosSoporte;
+        }
+        modificado = true;
+      }
+
+      if (Array.isArray(nodo.subcategorias)) {
+        for (const sub of nodo.subcategorias) {
+          if (limpiarEnNodo(sub)) {
+            modificado = true;
+          }
+        }
+      }
+
+      return modificado;
+    };
+
+    const collectionRef = collection(this.firestore, this.pathName);
+    const snapshot = await getDocs(collectionRef);
+    const batch = writeBatch(this.firestore);
+    let hayCambios = false;
+
+    for (const d of snapshot.docs) {
+      const data = JSON.parse(JSON.stringify(d.data()));
+      if (limpiarEnNodo(data)) {
+        this.limpiarCamposNoDeseados(data);
+        const docRef = doc(this.firestore, `${this.pathName}/${d.id}`);
+        batch.set(docRef, data);
+        hayCambios = true;
+      }
+    }
+
+    if (hayCambios) {
+      await batch.commit();
     }
   }
 }
