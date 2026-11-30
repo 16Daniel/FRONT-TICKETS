@@ -87,48 +87,60 @@
 
   <!-- Overlay Panel for Filtros -->
   <p-overlayPanel #opf>
-    <div class="d-flex flex-column justify-content-center p-3 gap-2">
-      <button *ngIf="filtroActivo" class="btn p-2 btn-light text-start" (click)="aplicarFiltroRapido(null); opf.hide()">
-        <i class="bx bx-reset"></i>&nbsp;VER TODO
+    <div class="ticket-filter-menu">
+      <div class="filter-menu-heading">
+        <strong>VISTA DE TICKETS</strong>
+        <span>Organiza y filtra los tickets del área</span>
+      </div>
+
+      <div class="ticket-grouping-control">
+        <div class="filter-menu-section-label">AGRUPAR POR</div>
+        <div class="ticket-grouping-switch">
+          <span [class.is-active]="!agruparPorPrioridad">Sucursales</span>
+          <div class="form-check form-switch m-0">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              role="switch"
+              id="agruparPorPrioridad"
+              name="agruparPorPrioridad"
+              [ngModel]="agruparPorPrioridad"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="cambiarAgrupacionPorPrioridad($event)"
+              aria-label="Cambiar agrupación entre sucursales y prioridad">
+          </div>
+          <span [class.is-active]="agruparPorPrioridad">Prioridad</span>
+        </div>
+      </div>
+
+      <div class="filter-menu-section-label">FILTROS RÁPIDOS</div>
+
+      <button *ngIf="filtroActivo" type="button" class="ticket-filter-item" (click)="aplicarFiltroRapido(null); opf.hide()">
+        <span class="ticket-filter-icon"><i class="bx bx-reset"></i></span>
+        <span class="ticket-filter-label">VER TODO</span>
       </button>
 
-      <button class="btn p-2 text-start" [ngClass]="filtroActivo === 'slaAtencion' ? 'btn-danger text-white' : 'btn-light'" (click)="aplicarFiltroRapido('slaAtencion'); opf.hide()">
-        <i class="bx bx-time-five"></i>&nbsp;SLA ATENCIÓN
+      <button type="button" class="ticket-filter-item" [class.is-active]="filtroActivo === 'slaAtencion'" (click)="aplicarFiltroRapido('slaAtencion'); opf.hide()">
+        <span class="ticket-filter-icon"><i class="bx bx-time-five"></i></span>
+        <span class="ticket-filter-label">SLA ATENCIÓN</span>
       </button>
 
-      <button class="btn p-2 text-start" [ngClass]="filtroActivo === 'slaResolucion' ? 'btn-danger text-white' : 'btn-light'" (click)="aplicarFiltroRapido('slaResolucion'); opf.hide()">
-        <i class="bx bx-check-shield"></i>&nbsp;SLA RESOLUCIÓN
+      <button type="button" class="ticket-filter-item" [class.is-active]="filtroActivo === 'slaResolucion'" (click)="aplicarFiltroRapido('slaResolucion'); opf.hide()">
+        <span class="ticket-filter-icon"><i class="bx bx-check-shield"></i></span>
+        <span class="ticket-filter-label">SLA RESOLUCIÓN</span>
       </button>
 
-      <button class="btn p-2 text-start" [ngClass]="filtroActivo === 'desbloqueo' ? 'btn-danger text-white' : 'btn-light'" (click)="aplicarFiltroRapido('desbloqueo'); opf.hide()">
-        <i class="bx bx-lock-open-alt"></i>&nbsp;DESBLOQUEO
+      <button type="button" class="ticket-filter-item" [class.is-active]="filtroActivo === 'desbloqueo'" (click)="aplicarFiltroRapido('desbloqueo'); opf.hide()">
+        <span class="ticket-filter-icon"><i class="bx bx-lock-open-alt"></i></span>
+        <span class="ticket-filter-label">DESBLOQUEO</span>
       </button>
 
-      <button class="btn p-2 text-start" [ngClass]="filtroActivo === 'panico' ? 'btn-danger text-white' : 'btn-light'" (click)="aplicarFiltroRapido('panico'); opf.hide()">
-        <i class="bx bxs-hot"></i>&nbsp;PÁNICO
+      <button type="button" class="ticket-filter-item" [class.is-active]="filtroActivo === 'panico'" (click)="aplicarFiltroRapido('panico'); opf.hide()">
+        <span class="ticket-filter-icon"><i class="bx bxs-hot"></i></span>
+        <span class="ticket-filter-label">PÁNICO</span>
       </button>
     </div>
   </p-overlayPanel>
-
-  <div class="ticket-grouping-toolbar">
-    <div class="ticket-grouping-switch">
-      <span class="ticket-grouping-caption">Agrupar por:</span>
-      <span [class.is-active]="!agruparPorPrioridad">Sucursales</span>
-      <div class="form-check form-switch m-0">
-        <input
-          class="form-check-input"
-          type="checkbox"
-          role="switch"
-          id="agruparPorPrioridad"
-          name="agruparPorPrioridad"
-          [ngModel]="agruparPorPrioridad"
-          [ngModelOptions]="{ standalone: true }"
-          (ngModelChange)="cambiarAgrupacionPorPrioridad($event)"
-          aria-label="Cambiar agrupación entre sucursales y prioridad">
-      </div>
-      <span [class.is-active]="agruparPorPrioridad">Prioridad</span>
-    </div>
-  </div>
 
   <!-- Accordions Content -->
   <div *ngIf="usergroup == undefined && !agruparPorPrioridad" class="mt-2">
