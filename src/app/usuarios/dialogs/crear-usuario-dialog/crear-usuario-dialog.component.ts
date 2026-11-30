@@ -15,6 +15,7 @@ import { UsuariosService } from '../../services/usuarios.service';
 import { ResponsablesService } from '../../services/responsables.service';
 import { SucursalesService } from '../../../sucursales/services/sucursales.service';
 import { UsuarioSucursalService } from '../../../sucursales/services/usuario-sucursal.service';
+import { CategoriasService } from '../../../tickets/services/categorias.service';
 import { RolesService } from '../../../roles/services/roles.service';
 import { AreasService } from '../../../areas/services/areas.service';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
@@ -65,6 +66,7 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private branchesService: SucursalesService,
     private usuarioSucursalService: UsuarioSucursalService,
+    private categoriasService: CategoriasService,
     private rolesService: RolesService,
     private areasService: AreasService,
   ) {
@@ -273,10 +275,13 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
           String(this.usuario.idArea) !== this.areaOriginal);
 
       if (dejoDeSerAnalistaDelArea) {
-        await this.usuarioSucursalService.quitarRelacionesDeUsuario(
-          this.usuario.id,
-          'SOPORTE'
-        );
+        await Promise.all([
+          this.usuarioSucursalService.quitarRelacionesDeUsuario(
+            this.usuario.id,
+            'SOPORTE'
+          ),
+          this.categoriasService.quitarUsuarioDeSoporte(this.usuario.id),
+        ]);
       }
 
       this.cdr.detectChanges();

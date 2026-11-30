@@ -205,6 +205,11 @@ $rw-primary: #d3152a;
           background: #e2e8f0;
           color: #334155;
         }
+
+        &.paso-soporte {
+          background: #eff6ff;
+          color: #1d4ed8;
+        }
       }
 
       .textos-encabezado-bloque {
@@ -632,6 +637,36 @@ $rw-primary: #d3152a;
             margin-left: auto;
           }
         }
+      }
+    }
+  }
+
+  .nota-soporte-categoria {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    font-size: 0.74rem;
+    font-weight: 500;
+    line-height: 1.35;
+
+    i {
+      font-size: 0.95rem;
+      color: #2563eb;
+      flex-shrink: 0;
+    }
+
+    &.nota-soporte-info {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #475569;
+
+      i {
+        color: #64748b;
       }
     }
   }

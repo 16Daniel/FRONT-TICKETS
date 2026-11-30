@@ -42,9 +42,4 @@ export const RUTAS_INICIO_DISPONIBLES: OpcionRutaInicio[] = [
     value: '/main/recoleccion-aceite',
     descripcion: 'Vista operativa de recolección de aceite para rutas CEDIS',
   },
-  {
-    label: 'Control de Personal en Sucursal (/main/control-de-personal)',
-    value: '/main/control-de-personal',
-    descripcion: 'Tablero de control y bitácora de personal',
-  },
 ];

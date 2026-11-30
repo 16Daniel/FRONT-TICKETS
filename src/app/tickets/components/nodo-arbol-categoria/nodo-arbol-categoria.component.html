@@ -82,6 +82,17 @@
               WhatsApp
             </span>
 
+            <!-- Insignia Usuarios de Soporte Asignados -->
+            <span *ngIf="labelSoportePropio"
+                  class="insignia-pildora pildora-soporte"
+                  [pTooltip]="esRama(nodo)
+                    ? ('Soporte asignado a esta rama y sus subcategorías: ' + tooltipSoportePropio)
+                    : ('Soporte asignado a esta categoría: ' + tooltipSoportePropio)"
+                  tooltipPosition="top">
+              <i class="bx bx-support"></i>
+              {{ labelSoportePropio }}
+            </span>
+
             <!-- Conteo de subcategorías para ramas -->
             <span *ngIf="esRama(nodo)" class="insignia-conteo-hijos">
               <i class="bx bx-git-branch"></i>
@@ -145,6 +156,7 @@
       modo="editar"
       [idArea]="idArea"
       [matrizUrgencia]="matrizUrgencia"
+      [soporteHeredado]="soporteHeredado"
       [nodoEditar]="nodo"
       [bloquearCambioTipo]="obtenerHijosActivos(nodo).length > 0"
       [esAnidado]="profundidad > 0"
@@ -159,6 +171,7 @@
       modo="crear-hijo"
       [idArea]="idArea"
       [matrizUrgencia]="matrizUrgencia"
+      [soporteHeredado]="soporteEfectivoParaHijos"
       [nombrePadre]="nodo.nombre"
       [esAnidado]="true"
       (guardar)="alGuardarHijo($event)"
@@ -180,6 +193,8 @@
         [idNodoEnEdicion]="idNodoEnEdicion"
         [idNodoParaAgregar]="idNodoParaAgregar"
         [nodosExpandidosIds]="nodosExpandidosIds"
+        [analistasNombreMap]="analistasNombreMap"
+        [soporteHeredado]="soporteEfectivoParaHijos"
         (alternarNodo)="alternarNodo.emit($event)"
         (abrirCrearHijo)="abrirCrearHijo.emit($event)"
         (abrirEditar)="abrirEditar.emit($event)"

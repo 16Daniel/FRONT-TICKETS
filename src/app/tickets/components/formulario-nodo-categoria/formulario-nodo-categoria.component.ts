@@ -1,11 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { Categoria } from '../../models/categoria.model';
 import { Subcategoria } from '../../interfaces/subcategoria.interface';
 import { ResultadoFormularioNodo } from '../../interfaces/resultado-formulario-nodo.interface';
 import { EventoSeleccionMatriz } from '../../interfaces/evento-seleccion-matriz.interface';
 import { MatrizUrgencia } from '../../models/matriz-urgencia.model';
+import {
+  normalizarIdsUsuariosSoporte,
+  obtenerIdsUsuariosSoporteNodo,
+} from '../../helpers/arbol-categorias.helper';
+import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 
 import { SelectorMatrizCriticidadComponent } from '../selector-matriz-criticidad/selector-matriz-criticidad.component';
 
@@ -16,18 +23,19 @@ import { SelectorMatrizCriticidadComponent } from '../selector-matriz-criticidad
   imports: [
     CommonModule,
     FormsModule,
+    MultiSelectModule,
     SelectorMatrizCriticidadComponent,
-    
   ],
   templateUrl: './formulario-nodo-categoria.component.html',
   styleUrl: './formulario-nodo-categoria.component.scss'
 })
-export class FormularioNodoCategoriaComponent implements OnInit {
+export class FormularioNodoCategoriaComponent implements OnInit, OnChanges, OnDestroy {
   @Input() modo: 'crear-raiz' | 'crear-hijo' | 'editar' = 'crear-raiz';
   @Input() nombrePadre?: string = '';
   @Input() nombreArea?: string = '';
   @Input() idArea?: string = '';
   @Input() matrizUrgencia?: MatrizUrgencia | null = null;
+  @Input() soporteHeredado?: { idsUsuariosSoporte: string[]; nodoOrigenNombre: string } | null = null;
 
   @Input() nodoEditar?: Categoria | Subcategoria;
   @Input() bloquearCambioTipo: boolean = false;
@@ -45,6 +53,9 @@ export class FormularioNodoCategoriaComponent implements OnInit {
   evidenciaObligatoria: boolean = false;
   tipoEvidencia: string = '';
   alertaWhatsapp: boolean = false;
+  idsUsuariosSoporte: string[] = [];
+  analistasArea: { id: string; nombreCompleto: string }[] = [];
+  private usuariosSub?: Subscription;
 
   readonly uid = Math.random().toString(36).slice(2, 9);
   readonly idSwitchEvidencia = `switchEvidenciaObli_${this.uid}`;
@@ -67,7 +78,18 @@ export class FormularioNodoCategoriaComponent implements OnInit {
     { valor: 3, unidad: 'd' as const, label: '3 d (72 h)' }
   ];
 
+  constructor(
+    private usuariosService: UsuariosService,
+    private cdr: ChangeDetectorRef
+  ) {}
+
   ngOnInit(): void {
+    this.cargarAnalistasArea();
+    this.usuariosSub = this.usuariosService.usuarios$.subscribe(() => {
+      this.cargarAnalistasArea();
+      this.cdr.detectChanges();
+    });
+
     if (this.modo === 'editar' && this.nodoEditar) {
       this.nombre = this.nodoEditar.nombre || '';
       this.tipo = this.nodoEditar.tipo || 'rama';
@@ -77,6 +99,7 @@ export class FormularioNodoCategoriaComponent implements OnInit {
       this.evidenciaObligatoria = this.nodoEditar.evidenciaObligatoria || false;
       this.tipoEvidencia = this.nodoEditar.tipoEvidencia || '';
       this.alertaWhatsapp = this.nodoEditar.alertaWhatsapp || false;
+      this.idsUsuariosSoporte = obtenerIdsUsuariosSoporteNodo(this.nodoEditar);
 
       // Cargar tiempo de resolución configurado
       if (this.nodoEditar.tiempoResolucion) {
@@ -116,6 +139,40 @@ export class FormularioNodoCategoriaComponent implements OnInit {
       this.tiempoResolucion = 24;
       this.unidadResolucion = 'h';
     }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['idArea'] && !changes['idArea'].firstChange) {
+      this.cargarAnalistasArea();
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.usuariosSub?.unsubscribe();
+  }
+
+  private cargarAnalistasArea(): void {
+    if (!this.idArea) {
+      this.analistasArea = [];
+      return;
+    }
+
+    this.analistasArea = this.usuariosService
+      .obtenerAnalistasPorArea(this.idArea)
+      .map((u) => ({
+        id: String(u.id),
+        nombreCompleto: `${u.nombre} ${u.apellidoP || ''}`.trim(),
+      }))
+      .sort((a, b) => a.nombreCompleto.localeCompare(b.nombreCompleto, 'es', { sensitivity: 'base' }));
+  }
+
+  get nombresSoporteHeredado(): string {
+    const ids = this.soporteHeredado?.idsUsuariosSoporte || [];
+    if (ids.length === 0) return '';
+    return ids
+      .map((id) => this.analistasArea.find((a) => a.id === String(id))?.nombreCompleto)
+      .filter((nombre): nombre is string => Boolean(nombre))
+      .join(', ');
   }
 
   seleccionarPreset(valor: number, unidad: 'm' | 'h' | 'd'): void {
@@ -180,6 +237,8 @@ export class FormularioNodoCategoriaComponent implements OnInit {
     const requiereEvidencia = this.tipo === 'hoja' ? this.evidenciaObligatoria : false;
     const tipoEvidenciaLimpio = requiereEvidencia ? this.tipoEvidencia.trim() : undefined;
 
+    const idsSoporteLimpios = normalizarIdsUsuariosSoporte(this.idsUsuariosSoporte);
+
     this.guardar.emit({
       nombre: nombreLimpio,
       tipo: this.tipo,
@@ -193,7 +252,8 @@ export class FormularioNodoCategoriaComponent implements OnInit {
       horasResolucion: horasRes,
       evidenciaObligatoria: requiereEvidencia,
       tipoEvidencia: tipoEvidenciaLimpio,
-      alertaWhatsapp: this.tipo === 'hoja' ? this.alertaWhatsapp : false
+      alertaWhatsapp: this.tipo === 'hoja' ? this.alertaWhatsapp : false,
+      idsUsuariosSoporte: idsSoporteLimpios.length > 0 ? idsSoporteLimpios : undefined
     });
   }
 }
