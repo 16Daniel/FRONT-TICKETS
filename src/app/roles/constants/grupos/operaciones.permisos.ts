@@ -4,7 +4,7 @@ export const GRUPO_PERMISOS_OPERACIONES: GrupoMenuPermiso = {
   idGrupo: 'operaciones',
   tituloGrupo: 'Operaciones',
   iconoGrupo: 'bx bx-briefcase-alt-2',
-  descripcionGrupo: 'Tareas, activos fijos, compras, comensales, inventario y aceites',
+  descripcionGrupo: 'Tareas, activos fijos, compras, comensales y delivery',
   menus: [
     {
       idMenu: 'operaciones_tareas',
@@ -35,25 +35,11 @@ export const GRUPO_PERMISOS_OPERACIONES: GrupoMenuPermiso = {
       permisoVista: 'comensales.ver',
     },
     {
-      idMenu: 'operaciones_inventario',
-      titulo: 'Inventario',
-      ruta: '/main/captura-inventario',
-      icono: 'bx bx-clipboard',
-      permisoVista: 'inventario.captura.ver',
-    },
-    {
-      idMenu: 'operaciones_recoleccion_aceite',
-      titulo: 'Recolección de aceite',
-      ruta: '/main/recoleccion-aceite',
-      icono: 'bx bxs-droplet',
-      permisoVista: 'aceites.recoleccion.ver',
-    },
-    {
-      idMenu: 'operaciones_control_aceite',
-      titulo: 'Control de aceite',
-      ruta: '/main/control-aceite',
-      icono: 'bx bx-droplet',
-      permisoVista: 'aceites.control.ver',
+      idMenu: 'operaciones_delivery',
+      titulo: 'Diccionario delivery',
+      ruta: '/main/diccionario-delivery',
+      icono: 'bx bx-book-bookmark',
+      permisoVista: 'delivery.diccionario.ver',
     },
   ],
 };

@@ -1,11 +1,14 @@
 import { ChangeDetectorRef, Component, type OnInit } from '@angular/core';
-import Swal from 'sweetalert2';
-import { TableModule } from 'primeng/table';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ConfirmationService } from 'primeng/api';
+import { TableModule } from 'primeng/table';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToastModule } from 'primeng/toast';
+import { TooltipModule } from 'primeng/tooltip';
 
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { SwalRw } from '../../../shared/helpers/swal-rw.helper';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { UbicacionesInventarioDialogComponent } from '../../../planeacion/dialog/ubicaciones-inventario-dialog/ubicaciones-inventario-dialog.component';
 import { Inventario, InvModel } from '../../../planeacion/models/inventario.model';
@@ -19,13 +22,15 @@ import { InventarioService } from '../../../planeacion/services/inventario.servi
     TableModule,
     FormsModule,
     UbicacionesInventarioDialogComponent,
-    ConfirmDialogModule
+    ConfirmDialogModule,
+    ToastModule,
+    TooltipModule,
+    PageHeaderComponent,
   ],
-  providers: [ConfirmationService, DatePipe],
+  providers: [ConfirmationService, MessageService, DatePipe],
   templateUrl: './captura-inventario-diario-page.component.html',
   styleUrl: './captura-inventario-diario-page.component.scss',
 })
-
 export default class CapturaInventarioDiarioPageComponent implements OnInit {
   public catArticulos: Inventario[] = [];
   public catArticulosTodo: Inventario[] = [];
@@ -34,45 +39,59 @@ export default class CapturaInventarioDiarioPageComponent implements OnInit {
   public modalubicaciones: boolean = false;
   public idSucursal: number | undefined;
   public codArticulo: number = 0;
-  public descripcion: string = "";
+  public descripcion: string = '';
   public jdata: string | null;
   public capturarInv: boolean = false;
-  public itemumedida: string = "";
+  public itemumedida: string = '';
   public today = new Date();
   public createDate = '';
   public turnoMatutino: boolean = false;
+  public itemAGuardar: Inventario | undefined;
 
-  constructor(private invServ: InventarioService,
+  constructor(
+    private invServ: InventarioService,
     private cdr: ChangeDetectorRef,
     private confirmationService: ConfirmationService,
+    private messageService: MessageService,
     public datepipe: DatePipe,
   ) {
     this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!);
     this.idSucursal = 2; // pruebas
-    let nombreItem = "rwtkInventarioUbicaciones" + this.idSucursal;
+    const nombreItem = 'rwtkInventarioUbicaciones' + this.idSucursal;
     this.jdata = localStorage.getItem(nombreItem);
-
-    // setInterval(() => {
-    //   if(this.validarHorario(22,0,1,0))
-    //     {
-    //       this.turnoMatutino = false;
-    //     }
-    // }, 1000);
   }
 
-  ngOnInit(): void { this.validarCaptura(); }
+  ngOnInit(): void {
+    this.validarCaptura();
+  }
 
-  validarCaptura() {
-    Swal.showLoading();
+  get totalCapturados(): number {
+    return this.catArticulos.filter((x) => this.getCaptura(x.codarticulo) > 0).length;
+  }
+
+  get totalSinCaptura(): number {
+    return this.catArticulos.length - this.totalCapturados;
+  }
+
+  validarCaptura(): void {
+    SwalRw.loading({
+      badge: 'Verificando',
+      title: 'Validando horario',
+      text: 'Consultando disponibilidad de captura...',
+    });
+
     this.invServ.validarCaptura(this.idSucursal!).subscribe({
       next: (data) => {
-        let invTeorico: boolean = data.capturarInv;
-        if ((invTeorico && this.validarHorario(7, 0, 11, 0)) || (invTeorico == false && this.validarHorario(22, 0, 1, 0))) {
+        const invTeorico: boolean = data.capturarInv;
+        if (
+          (invTeorico && this.validarHorario(7, 0, 11, 0)) ||
+          (invTeorico == false && this.validarHorario(22, 0, 1, 0))
+        ) {
           this.obtenerArticulos();
           this.capturarInv = true;
         } else {
           this.capturarInv = false;
-          Swal.close();
+          SwalRw.close();
           this.cdr.detectChanges();
         }
 
@@ -80,69 +99,67 @@ export default class CapturaInventarioDiarioPageComponent implements OnInit {
         this.obtenerArticulos();
       },
       error: (error) => {
-        console.log(error);
-        Swal.close();
-        Swal.fire("Oops...", "Error al procesar la solicitud", "error");
+        console.error(error);
+        SwalRw.close();
+        SwalRw.alert({
+          variant: 'critical',
+          badge: 'Error',
+          title: 'Error al validar',
+          htmlMessage: 'Error al procesar la solicitud.',
+        });
       },
     });
   }
 
-  obtenerArticulos() {
-    Swal.showLoading();
+  obtenerArticulos(): void {
+    SwalRw.loading({
+      badge: 'Consultando',
+      title: 'Cargando artículos',
+      text: 'Obteniendo lista de artículos por inventariar...',
+    });
 
-    if (this.turnoMatutino == true) {
-      this.invServ.obtenerArticulos(this.idSucursal!).subscribe({
-        next: (data) => {
-          this.catArticulos = data;
-          for (let item of this.catArticulos) {
-            item.validado = false;
-            item.intentos = 0;
-          }
-          this.catArticulosTodo = data;
-          this.catArticulos.sort((a: any, b: any) => a.orden - b.orden);
-          Swal.close();
-          this.cdr.detectChanges();
-        },
-        error: (error) => {
-          console.log(error);
-          Swal.close();
-          Swal.fire("Oops...", "Error al obtener los artículos", "error");
-        },
-      });
-    } else {
-      this.invServ.obtenerArticulosV(this.idSucursal!).subscribe({
-        next: (data) => {
-          this.catArticulos = data;
-          for (let item of this.catArticulos) {
-            item.validado = false;
-            item.intentos = 0;
-          }
-          this.catArticulosTodo = data;
-          this.catArticulos.sort((a: any, b: any) => a.orden - b.orden);
-          Swal.close();
-          this.cdr.detectChanges();
-        },
-        error: (error) => {
-          console.log(error);
-          Swal.close();
-          Swal.fire("Oops...", "Error al obtener los artículos", "error");
-        },
-      });
-    }
+    const request$ =
+      this.turnoMatutino == true
+        ? this.invServ.obtenerArticulos(this.idSucursal!)
+        : this.invServ.obtenerArticulosV(this.idSucursal!);
 
+    request$.subscribe({
+      next: (data) => {
+        for (const item of data) {
+          item.validado = false;
+          item.intentos = 0;
+        }
+        this.catArticulosTodo = data;
+        this.filtrararticulo();
+        SwalRw.close();
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error(error);
+        SwalRw.close();
+        SwalRw.alert({
+          variant: 'critical',
+          badge: 'Error',
+          title: 'Error de carga',
+          htmlMessage: 'Error al obtener los artículos.',
+        });
+      },
+    });
   }
 
-  filtrararticulo() {
-    if (this.filtroArticulo != '') {
-      this.catArticulos = this.catArticulosTodo.filter(x => x.descripcion.toLocaleLowerCase().includes(this.filtroArticulo.toLocaleLowerCase()));
-      this.catArticulos.sort((a: any, b: any) => a.orden - b.orden);
+  filtrararticulo(): void {
+    if (this.filtroArticulo.trim() !== '') {
+      const term = this.filtroArticulo.toLocaleLowerCase().trim();
+      this.catArticulos = this.catArticulosTodo.filter((x) =>
+        x.descripcion.toLocaleLowerCase().includes(term)
+      );
     } else {
-      this.catArticulos = this.catArticulosTodo;
-      this.catArticulos.sort((a: any, b: any) => a.orden - b.orden);
+      this.catArticulos = [...this.catArticulosTodo];
     }
+    this.catArticulos.sort((a: any, b: any) => a.orden - b.orden);
   }
 
-  abrirModalUbicaciones(codart: number, nombre: string, umedida: string) {
+  abrirModalUbicaciones(codart: number, nombre: string, umedida: string): void {
     this.codArticulo = codart;
     this.descripcion = nombre;
     this.itemumedida = umedida;
@@ -150,195 +167,157 @@ export default class CapturaInventarioDiarioPageComponent implements OnInit {
   }
 
   getCaptura(codArt: number): number {
-    let total: number = 0
+    let total = 0;
     if (this.jdata != null) {
-      let ubicaciones: any[] = JSON.parse(this.jdata);
-      for (let item of ubicaciones.filter(x => x.codArticulo == codArt)) {
-        total = total + item.uds;
+      const ubicaciones: any[] = JSON.parse(this.jdata);
+      for (const item of ubicaciones.filter((x) => x.codArticulo == codArt)) {
+        total += Number(item.uds) || 0;
       }
     }
     return total;
   }
 
-  actualizarUbicaciones() {
-    let nombreItem = "rwtkInventarioUbicaciones" + this.idSucursal;
+  actualizarUbicaciones(): void {
+    const nombreItem = 'rwtkInventarioUbicaciones' + this.idSucursal;
     this.jdata = localStorage.getItem(nombreItem);
+    this.cdr.detectChanges();
   }
 
-  // validar(itemReg:Inventario,captura:number)
-  // {
-  //   Swal.showLoading();
-  //   this.invServ.validarStockV(this.idSucursal!,itemReg.codarticulo,captura.toString()).subscribe({
-  //     next: (data) => {
-  //          debugger
-  //           Swal.close();
-  //       if (data.success) {
-  //         itemReg.intentos = itemReg.intentos!+1;
-  //         itemReg.validado = true;
-  //       }
-  //       else {
-  //         Swal.fire('DIFERENCIA DE STOCK','HAY UNA DIFERENCIA EN EL STOCK Y TU CONTEO: <BR><br>1.- CUENTA NUEVAMENTE TU STOCK <BR>2.-REVISA QUE TODAS TUS COMPRAS ESTEN CARGADAS EN EL SISTEMAS <BR>3.-REVISA QUE TUS MERMAS ESTEN CARGADAS CORRECTAMENTE','error');
-  //         itemReg.intentos = itemReg.intentos!+1;
-  //       }
-  //       this.cdr.detectChanges();
-  //     },
-  //     error: (error) => {
-  //       console.log(error);
-  //       Swal.close();
-  //        Swal.fire("Oops...", "Error al obtner los artículos", "error");
-  //     },
-  //   });
-  // }
-
-  ConfirmarGuardar(item: Inventario) {
+  ConfirmarGuardar(item: Inventario): void {
+    this.itemAGuardar = item;
     this.confirmationService.confirm({
-      header: 'Confirmación',
-      message: `Antes de guardar favor de validar que el inventario capturado sea el correcto, ¿desea continuar?`,
-      acceptLabel: 'Aceptar',
+      key: 'confirmCapturaInventario',
+      header: '¿Guardar inventario?',
+      message: 'Antes de guardar favor de validar que el inventario capturado sea el correcto, ¿desea continuar?',
+      acceptLabel: 'Sí, guardar',
       rejectLabel: 'Cancelar',
-      acceptIcon: 'pi pi-check mr-2',
-      rejectIcon: 'pi pi-times mr-2',
-      acceptButtonStyleClass: 'btn bg-p-b p-3',
-      rejectButtonStyleClass: 'btn btn-light me-3 p-3',
-
+      acceptIcon: 'pi pi-check',
+      rejectIcon: 'pi pi-times',
+      acceptButtonStyleClass: 'btn-confirm-accept',
+      rejectButtonStyleClass: 'btn-confirm-reject',
       accept: () => {
         this.obtenerDiferencia(item);
       },
-      reject: () => { },
+      reject: () => {
+        this.itemAGuardar = undefined;
+      },
     });
   }
 
-  obtenerDiferencia(itemReg: Inventario) {
-    Swal.showLoading();
+  obtenerDiferencia(itemReg: Inventario): void {
+    SwalRw.loading({
+      badge: 'Guardando',
+      title: 'Validando y guardando',
+      text: 'Registrando captura de inventario...',
+    });
 
-    if (this.turnoMatutino) {
-      this.invServ.validarStock(this.idSucursal!, itemReg.codarticulo, this.getCaptura(itemReg.codarticulo).toString()).subscribe({
-        next: (data) => {
-          itemReg.diferencia = data.message;
-          itemReg.invInicial = (Number(data.message) - this.getCaptura(itemReg.codarticulo)) * -1;
-          this.Guardar(itemReg);
-        },
-        error: (error) => {
-          console.log(error);
-          Swal.close();
-          Swal.fire("Oops...", "Error al obtner los artículos", "error");
-        },
-      });
-    } else {
-      this.invServ.validarStockV(this.idSucursal!, itemReg.codarticulo, this.getCaptura(itemReg.codarticulo).toString()).subscribe({
-        next: (data) => {
-          itemReg.diferencia = data.message;
-          itemReg.invInicial = (Number(data.message) - this.getCaptura(itemReg.codarticulo)) * -1;
-          this.Guardar(itemReg);
-        },
-        error: (error) => {
-          console.log(error);
-          Swal.close();
-          Swal.fire("Oops...", "Error al obtner los artículos", "error");
-        },
-      });
-    }
+    const captura = this.getCaptura(itemReg.codarticulo);
+    const validar$ = this.turnoMatutino
+      ? this.invServ.validarStock(this.idSucursal!, itemReg.codarticulo, captura.toString())
+      : this.invServ.validarStockV(this.idSucursal!, itemReg.codarticulo, captura.toString());
 
+    validar$.subscribe({
+      next: (data) => {
+        itemReg.diferencia = data.message;
+        itemReg.invInicial = (Number(data.message) - captura) * -1;
+        this.Guardar(itemReg);
+      },
+      error: (error) => {
+        console.error(error);
+        this.itemAGuardar = undefined;
+        SwalRw.close();
+        SwalRw.alert({
+          variant: 'critical',
+          badge: 'Error',
+          title: 'Error al validar',
+          htmlMessage: 'Error al validar el inventario del artículo.',
+        });
+      },
+    });
   }
 
-  Guardar(item: Inventario) {
-    if (this.turnoMatutino) {
-      this.invServ.regularizar(item.codarticulo, item.codalmacen, this.getCaptura(item.codarticulo)).subscribe({
-        next: (data) => {
-          this.guardarInv(item);
-        },
-        error: (error) => {
-          console.log(error);
-          Swal.close();
-          Swal.fire("Oops...", "Error al obtener los artículos", "error");
-        },
-      });
-    } else {
-      this.invServ.regularizarV(item.codarticulo, item.codalmacen, this.getCaptura(item.codarticulo)).subscribe({
-        next: (data) => {
-          this.guardarInv(item);
-        },
-        error: (error) => {
-          console.log(error);
-          Swal.close();
-          Swal.fire("Oops...", "Error al obtener los artículos", "error");
-        },
-      });
-    }
+  Guardar(item: Inventario): void {
+    const captura = this.getCaptura(item.codarticulo);
+    const regularizar$ = this.turnoMatutino
+      ? this.invServ.regularizar(item.codarticulo, item.codalmacen, captura)
+      : this.invServ.regularizarV(item.codarticulo, item.codalmacen, captura);
+
+    regularizar$.subscribe({
+      next: () => {
+        this.guardarInv(item);
+      },
+      error: (error) => {
+        console.error(error);
+        this.itemAGuardar = undefined;
+        SwalRw.close();
+        SwalRw.alert({
+          variant: 'critical',
+          badge: 'Error',
+          title: 'Error al regularizar',
+          htmlMessage: 'Error al regularizar el inventario.',
+        });
+      },
+    });
   }
 
-  guardarInv(item: Inventario) {
+  guardarInv(item: Inventario): void {
     this.formartDate();
-    let data: InvModel =
-    {
+    const captura = this.getCaptura(item.codarticulo);
+    const data: InvModel = {
       branch: this.idSucursal!,
-      invInicial: this.getCaptura(item.codarticulo) - item.diferencia!,
-      invReg: this.getCaptura(item.codarticulo),
+      invInicial: captura - item.diferencia!,
+      invReg: captura,
       diferencia: item.diferencia!,
       intentos: 1,
       articulo: item.descripcion,
       createdBy: 21,
       createdDate: this.createDate,
       updatedBy: 21,
-      updatedDate: this.createDate
-    }
+      updatedDate: this.createDate,
+    };
 
     this.invServ.addInventario(data).subscribe({
-      next: (data) => {
-        Swal.close();
-        //eliminar ubicaciones
+      next: () => {
+        SwalRw.close();
+        this.itemAGuardar = undefined;
         this.eliminarUbicaciones(item.codarticulo);
-        Swal.fire({
-          position: "top-end",
-          icon: "success",
-          title: "Guardado corretamente",
-          showConfirmButton: false,
-          timer: 1500,
-          customClass: {
-            container: 'swal-topmost'
-          }
+        this.actualizarUbicaciones();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Correcto',
+          detail: 'Guardado correctamente',
         });
         this.obtenerArticulos();
       },
       error: (error) => {
-        console.log(error);
-        Swal.close();
-        Swal.fire("Oops...", "Error al obtener los artículos", "error");
+        console.error(error);
+        this.itemAGuardar = undefined;
+        SwalRw.close();
+        SwalRw.alert({
+          variant: 'critical',
+          badge: 'Error',
+          title: 'Error al guardar',
+          htmlMessage: 'Error al registrar el inventario.',
+        });
       },
     });
   }
 
-  eliminarUbicaciones(codArt: number) {
-    let nombreItem = "rwtkInventarioUbicaciones" + this.idSucursal;
-    let jdata = localStorage.getItem(nombreItem);
+  eliminarUbicaciones(codArt: number): void {
+    const nombreItem = 'rwtkInventarioUbicaciones' + this.idSucursal;
+    const jdata = localStorage.getItem(nombreItem);
     if (jdata != null) {
       let ubicacionesActuales: any[] = JSON.parse(jdata);
-      ubicacionesActuales = ubicacionesActuales.filter(x => x.codArticulo != codArt);
-      jdata = JSON.stringify(ubicacionesActuales);
-      localStorage.setItem(nombreItem, jdata);
+      ubicacionesActuales = ubicacionesActuales.filter((x) => x.codArticulo != codArt);
+      localStorage.setItem(nombreItem, JSON.stringify(ubicacionesActuales));
     }
   }
 
-  formartDate() {
-    // 2022-03-11T17:27:00
-    console.log('date', this.today);
-    let time = '';
-    const hour = this.today.getHours();
-    const minute = this.today.getMinutes();
-    let hourString = hour.toString();
-    let minuteString = minute.toString();
+  formartDate(): void {
+    const timeHour = this.today.getHours().toString().padStart(2, '0');
+    const timeMin = this.today.getMinutes().toString().padStart(2, '0');
     const date = this.datepipe.transform(this.today, 'yyyy-MM-dd');
-    if (hourString.length < 2) {
-      hourString = `0${hourString}`;
-    }
-    if (minuteString.length < 2) {
-      minuteString = `0${minuteString}`;
-    }
-    console.log('hour', hourString);
-    console.log('minute', minuteString);
-    time = `${hourString}:${minuteString}:00`;
-    console.log('date', date);
-    this.createDate = `${date}T${time}`;
+    this.createDate = `${date}T${timeHour}:${timeMin}:00`;
   }
 
   validarHorario(
@@ -346,7 +325,7 @@ export default class CapturaInventarioDiarioPageComponent implements OnInit {
     minutoInicio: number,
     horaFin: number,
     minutoFin: number,
-    horaEspecifica?: Date
+    horaEspecifica?: Date,
   ): boolean {
     const ahora = horaEspecifica || new Date();
     const minutosActuales = ahora.getHours() * 60 + ahora.getMinutes();
@@ -354,13 +333,10 @@ export default class CapturaInventarioDiarioPageComponent implements OnInit {
     const inicioMinutos = horaInicio * 60 + minutoInicio;
     const finMinutos = horaFin * 60 + minutoFin;
 
-    // Si el rango no cruza medianoche
     if (inicioMinutos < finMinutos) {
       return minutosActuales >= inicioMinutos && minutosActuales < finMinutos;
     }
 
-    // Si el rango cruza medianoche (como en el caso de 10PM-1AM)
     return minutosActuales >= inicioMinutos || minutosActuales < finMinutos;
   }
-
 }
