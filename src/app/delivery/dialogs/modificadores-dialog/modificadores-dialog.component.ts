@@ -9,18 +9,21 @@ import { TooltipModule } from 'primeng/tooltip';
 import { FormsModule } from '@angular/forms';
 
 import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
-import { Articulo, DiccionarioItem, Modificador, ModificadorArt } from '../../interfaces/diccionariodelivery';
+import { Articulo } from '../../models/articulo.model';
+import { DiccionarioItem } from '../../models/diccionario-item.model';
+import { Modificador } from '../../models/modificador.model';
+import { ModificadorArt } from '../../models/modificador-art.model';
 import { SwalRw } from '../../../shared/helpers/swal-rw.helper';
 
 @Component({
-  selector: 'app-modal-modificadores',
+  selector: 'app-modificadores-dialog',
   standalone: true,
   imports: [DialogModule, CommonModule, TableModule, ConfirmDialogModule, DropdownModule, TooltipModule, FormsModule],
   providers: [ConfirmationService],
-  templateUrl: './modal-modificadores.html',
-  styleUrl: './modal-modificadores.scss',
+  templateUrl: './modificadores-dialog.component.html',
+  styleUrl: './modificadores-dialog.component.scss',
 })
-export class ModalModificadores implements OnInit {
+export class ModificadoresDialogComponent implements OnInit {
   @Input() visible: boolean = false;
   @Input() data: Modificador[] = [];
   @Output() closeEvent = new EventEmitter<boolean>();

@@ -10,7 +10,10 @@ import { DropdownModule } from 'primeng/dropdown';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { TooltipModule } from 'primeng/tooltip';
 
-import { ArticuloComboDelivery, CatMarcasDelivery, ComboDelivery, ComboDeliveryDTO } from '../../interfaces/diccionariodelivery';
+import { ArticuloComboDelivery } from '../../models/articulo-combo-delivery.model';
+import { CatMarcasDelivery } from '../../models/cat-marcas-delivery.model';
+import { ComboDelivery } from '../../models/combo-delivery.model';
+import { ComboDeliveryDTO } from '../../models/combo-delivery-dto.model';
 import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
 import { SwalRw } from '../../../shared/helpers/swal-rw.helper';
 

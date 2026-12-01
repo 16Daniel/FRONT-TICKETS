@@ -7,7 +7,7 @@ import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
 
 import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
-import { LogDiccionarioDelivery } from '../../interfaces/diccionariodelivery';
+import { LogDiccionarioDelivery } from '../../models/log-diccionario-delivery.model';
 
 @Component({
   selector: 'app-tab-log-diccionario-delivery',

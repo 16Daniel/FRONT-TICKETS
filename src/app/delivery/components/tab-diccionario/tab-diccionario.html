@@ -137,18 +137,18 @@
   </ng-template>
 </p-confirmDialog>
 
-<app-modal-modificadores
+<app-modificadores-dialog
   *ngIf="modalModificadores"
   (closeEvent)="modalModificadores = false"
   [visible]="modalModificadores"
   [data]="itemModificadores"
   [itemDetalles]="itemdetalles"
   (UpdateEvent)="cargarDatos()">
-</app-modal-modificadores>
+</app-modificadores-dialog>
 
-<app-modal-agregar-articulo-diccionario
+<app-agregar-articulo-diccionario-dialog
   *ngIf="modalAgregarDiccionario"
   (closeEvent)="modalAgregarDiccionario = false"
   [visible]="modalAgregarDiccionario"
   (UpdateEvent)="cargarDatos()">
-</app-modal-agregar-articulo-diccionario>
+</app-agregar-articulo-diccionario-dialog>

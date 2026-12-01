@@ -7,9 +7,11 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 
 import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
-import { Articulo, CatMarcasDelivery, Modificador } from '../../interfaces/diccionariodelivery';
-import { ModalModificadores } from '../../dialogs/modal-modificadores/modal-modificadores';
-import { ModalAgregarArticuloDiccionario } from '../../dialogs/modal-agregar-articulo-diccionario/modal-agregar-articulo-diccionario';
+import { Articulo } from '../../models/articulo.model';
+import { CatMarcasDelivery } from '../../models/cat-marcas-delivery.model';
+import { Modificador } from '../../models/modificador.model';
+import { ModificadoresDialogComponent } from '../../dialogs/modificadores-dialog/modificadores-dialog.component';
+import { AgregarArticuloDiccionarioDialogComponent } from '../../dialogs/agregar-articulo-diccionario-dialog/agregar-articulo-diccionario-dialog.component';
 import { SwalRw } from '../../../shared/helpers/swal-rw.helper';
 
 @Component({
@@ -18,8 +20,8 @@ import { SwalRw } from '../../../shared/helpers/swal-rw.helper';
   imports: [
     CommonModule,
     TableModule,
-    ModalModificadores,
-    ModalAgregarArticuloDiccionario,
+    ModificadoresDialogComponent,
+    AgregarArticuloDiccionarioDialogComponent,
     ToastModule,
     ConfirmDialogModule,
     TooltipModule,

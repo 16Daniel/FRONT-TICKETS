@@ -8,17 +8,18 @@ import { DropdownModule } from 'primeng/dropdown';
 import { TooltipModule } from 'primeng/tooltip';
 
 import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
-import { CatMarcasDelivery, ModificadorArt } from '../../interfaces/diccionariodelivery';
+import { CatMarcasDelivery } from '../../models/cat-marcas-delivery.model';
+import { ModificadorArt } from '../../models/modificador-art.model';
 import { SwalRw } from '../../../shared/helpers/swal-rw.helper';
 
 @Component({
-  selector: 'app-modal-agregar-articulo-diccionario',
+  selector: 'app-agregar-articulo-diccionario-dialog',
   standalone: true,
   imports: [DialogModule, CommonModule, TableModule, FormsModule, DropdownModule, TooltipModule],
-  templateUrl: './modal-agregar-articulo-diccionario.html',
-  styleUrl: './modal-agregar-articulo-diccionario.scss',
+  templateUrl: './agregar-articulo-diccionario-dialog.component.html',
+  styleUrl: './agregar-articulo-diccionario-dialog.component.scss',
 })
-export class ModalAgregarArticuloDiccionario implements OnInit {
+export class AgregarArticuloDiccionarioDialogComponent implements OnInit {
   @Input() visible: boolean = false;
   @Output() closeEvent = new EventEmitter<boolean>();
   @Output() UpdateEvent = new EventEmitter<void>();

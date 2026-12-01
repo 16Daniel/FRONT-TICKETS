@@ -10,7 +10,8 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { DropdownModule } from 'primeng/dropdown';
 import { TooltipModule } from 'primeng/tooltip';
 
-import { CatMarcasDelivery, ClientesDelivery } from '../../interfaces/diccionariodelivery';
+import { CatMarcasDelivery } from '../../models/cat-marcas-delivery.model';
+import { ClientesDelivery } from '../../models/clientes-delivery.model';
 import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
 
 @Component({

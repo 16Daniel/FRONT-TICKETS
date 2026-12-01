@@ -8,7 +8,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
 
-import { CatMarcasDelivery } from '../../interfaces/diccionariodelivery';
+import { CatMarcasDelivery } from '../../models/cat-marcas-delivery.model';
 import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
 
 @Component({
