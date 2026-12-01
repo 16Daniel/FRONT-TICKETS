@@ -4,9 +4,9 @@ export const environment = {
     production: true,
     version: APP_VERSION,
     whatsappApiConfig: {
-    instancia: 'instance193874',
-    token: 'mc4aconssqvu8m89'
-  },
+        instancia: 'instance193874',
+        token: 'mc4aconssqvu8m89'
+    },
     firebaseConfig: {
         apiKey: "AIzaSyCyE9Q6lYPOCKgVMAcS4E65h8QsxSihAGU",
         authDomain: "rw-rebelup.firebaseapp.com",
