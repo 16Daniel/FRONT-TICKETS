@@ -8,6 +8,7 @@ export class Subcategoria {
     evidenciaObligatoria?: boolean = false;
     tipoEvidencia?: string;
     alertaWhatsapp?: boolean = false;
+    idsUsuariosSoporte?: string[];
     // Urgencia (3×3)
     urgencia?: number;
     criticidad?: number;

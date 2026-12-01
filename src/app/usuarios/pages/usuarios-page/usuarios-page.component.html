@@ -82,7 +82,7 @@
                   <td>
                       <div class="d-flex justify-content-center align-items-center gap-2">
                           <button *ngIf="String(usuario.idRol) === '4'" class="btn-action-table btn-action-branches" (click)="abrirModalSucursalesAsignadas(usuario)"
-                              pTooltip="VER SUCURSALES ASIGNADAS" tooltipPosition="top">
+                              pTooltip="VER ASIGNACIONES DE SOPORTE" tooltipPosition="top">
                               <i class="bx bx-store-alt"></i>
                           </button>
                           <button *ngIf="usuario.bloqueado" class="btn-action-table btn-action-warning" (click)="confirmaDesbloqueo(usuario)"
@@ -143,10 +143,10 @@
     (closeEvent)="cerrarModalUsuario()" [usuario]="usuarioSeleccionado" [esNuevoUsuario]="esNuevoUsuario"></app-crear-usuario-dialog>
 
 <p-dialog
-    header="SUCURSALES ASIGNADAS"
+    header="ASIGNACIONES DE SOPORTE"
     [(visible)]="mostrarModalSucursales"
     [modal]="true"
-    [style]="{ width: '540px', maxWidth: '94vw' }"
+    [style]="{ width: '560px', maxWidth: '94vw' }"
     styleClass="dialog-modern rw-dialog-mobile-fullscreen"
     (onHide)="cerrarModalSucursales()">
     <div *ngIf="usuarioSucursalesModal" class="assigned-branches-modal">
@@ -164,31 +164,83 @@
                     </span>
                 </div>
             </div>
-            <span class="branches-total-pill">
-                {{ sucursalesModalLista.length }} {{ sucursalesModalLista.length === 1 ? 'sucursal' : 'sucursales' }}
-            </span>
-        </div>
-
-        <div *ngIf="sucursalesModalLista.length > 0; else sinSucursalesAsignadasTpl" class="assigned-branches-list">
-            <div *ngFor="let suc of sucursalesModalLista" class="assigned-branch-row" [class.is-principal]="suc.esPrincipal">
-                <div class="assigned-branch-left">
-                    <div class="branch-row-icon">
-                        <i class="bx bx-store-alt"></i>
-                    </div>
-                    <span class="branch-row-name">{{ suc.nombre }}</span>
-                </div>
-                <span class="branch-role-pill" [ngClass]="suc.esPrincipal ? 'is-principal' : 'is-support'">
-                    <i class="bx" [ngClass]="suc.esPrincipal ? 'bxs-star' : 'bx-user-check'"></i>
-                    {{ suc.esPrincipal ? 'Principal' : 'Soporte' }}
+            <div class="analyst-summary-pills">
+                <span class="branches-total-pill">
+                    {{ sucursalesModalLista.length }} {{ sucursalesModalLista.length === 1 ? 'sucursal' : 'sucursales' }}
+                </span>
+                <span class="branches-total-pill is-categories">
+                    {{ categoriasModalLista.length }} {{ categoriasModalLista.length === 1 ? 'categoría' : 'categorías' }}
                 </span>
             </div>
         </div>
 
-        <ng-template #sinSucursalesAsignadasTpl>
-            <div class="assigned-branches-empty">
-                <i class="bx bx-store"></i>
-                <p>Este analista aún no tiene sucursales de soporte asignadas.</p>
+        <div class="assignments-tabs-bar">
+            <button
+                type="button"
+                class="assignments-tab-btn"
+                [class.is-active]="tabModalAsignaciones === 'sucursales'"
+                (click)="tabModalAsignaciones = 'sucursales'">
+                <i class="bx bx-store-alt"></i>
+                <span>Sucursales</span>
+                <span class="tab-count">{{ sucursalesModalLista.length }}</span>
+            </button>
+            <button
+                type="button"
+                class="assignments-tab-btn"
+                [class.is-active]="tabModalAsignaciones === 'categorias'"
+                (click)="tabModalAsignaciones = 'categorias'">
+                <i class="bx bx-category-alt"></i>
+                <span>Categorías</span>
+                <span class="tab-count">{{ categoriasModalLista.length }}</span>
+            </button>
+        </div>
+
+        <ng-container *ngIf="tabModalAsignaciones === 'sucursales'">
+            <div *ngIf="sucursalesModalLista.length > 0; else sinSucursalesAsignadasTpl" class="assigned-branches-list">
+                <div *ngFor="let suc of sucursalesModalLista" class="assigned-branch-row" [class.is-principal]="suc.esPrincipal">
+                    <div class="assigned-branch-left">
+                        <div class="branch-row-icon">
+                            <i class="bx bx-store-alt"></i>
+                        </div>
+                        <span class="branch-row-name">{{ suc.nombre }}</span>
+                    </div>
+                    <span class="branch-role-pill" [ngClass]="suc.esPrincipal ? 'is-principal' : 'is-support'">
+                        <i class="bx" [ngClass]="suc.esPrincipal ? 'bxs-star' : 'bx-user-check'"></i>
+                        {{ suc.esPrincipal ? 'Principal' : 'Soporte' }}
+                    </span>
+                </div>
             </div>
-        </ng-template>
+
+            <ng-template #sinSucursalesAsignadasTpl>
+                <div class="assigned-branches-empty">
+                    <i class="bx bx-store"></i>
+                    <p>Este analista aún no tiene sucursales de soporte asignadas.</p>
+                </div>
+            </ng-template>
+        </ng-container>
+
+        <ng-container *ngIf="tabModalAsignaciones === 'categorias'">
+            <div *ngIf="categoriasModalLista.length > 0; else sinCategoriasAsignadasTpl" class="assigned-branches-list">
+                <div *ngFor="let cat of categoriasModalLista" class="assigned-branch-row">
+                    <div class="assigned-branch-left">
+                        <div class="branch-row-icon">
+                            <i class="bx" [ngClass]="cat.tipo === 'rama' ? 'bx-folder' : 'bx-tag'"></i>
+                        </div>
+                        <span class="branch-row-name" [title]="cat.rutaCompleta">{{ cat.rutaCompleta }}</span>
+                    </div>
+                    <span class="branch-role-pill" [ngClass]="cat.tipo === 'rama' ? 'is-branch-type' : 'is-leaf-type'">
+                        <i class="bx" [ngClass]="cat.tipo === 'rama' ? 'bx-git-branch' : 'bx-tag-alt'"></i>
+                        {{ cat.tipo === 'rama' ? 'Rama' : 'Categoría' }}
+                    </span>
+                </div>
+            </div>
+
+            <ng-template #sinCategoriasAsignadasTpl>
+                <div class="assigned-branches-empty">
+                    <i class="bx bx-category-alt"></i>
+                    <p>Este analista aún no tiene categorías de soporte asignadas.</p>
+                </div>
+            </ng-template>
+        </ng-container>
     </div>
 </p-dialog>

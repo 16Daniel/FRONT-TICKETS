@@ -142,6 +142,50 @@ export class UsuariosService {
     return null;
   }
 
+  obtenerResponsableTicket(
+    idSucursal: string | number,
+    idArea: string | number,
+    idsUsuariosSoporteCategoria?: string[] | string | null
+  ): Usuario | null {
+    const candidatosCategoria = Array.isArray(idsUsuariosSoporteCategoria)
+      ? Array.from(
+          new Set(
+            idsUsuariosSoporteCategoria
+              .filter((id) => id !== null && id !== undefined && String(id).trim() !== '')
+              .map((id) => String(id).trim())
+          )
+        )
+      : idsUsuariosSoporteCategoria && String(idsUsuariosSoporteCategoria).trim() !== ''
+        ? [String(idsUsuariosSoporteCategoria).trim()]
+        : [];
+
+    if (candidatosCategoria.length > 0) {
+      const idsSoporteSucursal = this.usuarioSucursalService.obtenerIdsUsuarios(
+        'SOPORTE',
+        idSucursal,
+        idArea
+      );
+      const coincidencias = candidatosCategoria
+        .filter((id) => idsSoporteSucursal.includes(id))
+        .map((id) => this.buscarAnalistaActivoPorId(id, idArea))
+        .filter((u): u is Usuario => !!u);
+
+      if (coincidencias.length > 0) {
+        const idPrincipalSucursal = this.usuarioSucursalService.obtenerIdResponsable(
+          'SOPORTE',
+          idSucursal,
+          idArea
+        );
+        const principalCoincidente = idPrincipalSucursal
+          ? coincidencias.find((u) => String(u.id) === String(idPrincipalSucursal))
+          : null;
+        return principalCoincidente || coincidencias[0];
+      }
+    }
+
+    return this.obtenerResponsableSucursal(idSucursal, idArea);
+  }
+
   obtenerResponsablesSucursal(
     idSucursal: string | number,
     idArea: string | number,

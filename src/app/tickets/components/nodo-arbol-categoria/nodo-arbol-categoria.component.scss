@@ -211,6 +211,19 @@ $rw-primary: #d3152a;
           font-size: 0.85rem;
         }
       }
+
+      &.pildora-soporte {
+        background: #eef2ff;
+        color: #3730a3;
+        border: 1px solid #c7d2fe;
+        font-weight: 700;
+        text-transform: none;
+
+        i {
+          color: #4f46e5;
+          font-size: 0.85rem;
+        }
+      }
     }
 
     .insignia-conteo-hijos {

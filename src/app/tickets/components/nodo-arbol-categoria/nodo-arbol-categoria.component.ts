@@ -7,7 +7,7 @@ import { clasificarCuadrante, obtenerTiempoSla } from '../../../tickets/helpers/
 import { ResultadoFormularioNodo } from '../../interfaces/resultado-formulario-nodo.interface';
 import { MatrizUrgencia } from '../../models/matriz-urgencia.model';
 import { FormularioNodoCategoriaComponent } from '../formulario-nodo-categoria/formulario-nodo-categoria.component';
-import { esNodoRama, obtenerHijosOrdenadosRama } from '../../helpers/arbol-categorias.helper';
+import { esNodoRama, obtenerHijosOrdenadosRama, obtenerIdsUsuariosSoporteNodo } from '../../helpers/arbol-categorias.helper';
 
 @Component({
   selector: 'app-nodo-arbol-categoria',
@@ -32,6 +32,8 @@ export class NodoArbolCategoriaComponent {
   @Input() idNodoEnEdicion: string | null = null;
   @Input() idNodoParaAgregar: string | null = null;
   @Input() nodosExpandidosIds = new Set<string>();
+  @Input() analistasNombreMap: Record<string, string> = {};
+  @Input() soporteHeredado?: { idsUsuariosSoporte: string[]; nodoOrigenNombre: string } | null = null;
 
   @Output() alternarNodo = new EventEmitter<string>();
   @Output() abrirCrearHijo = new EventEmitter<Categoria | Subcategoria>();
@@ -42,6 +44,37 @@ export class NodoArbolCategoriaComponent {
   @Output() cancelarFormulario = new EventEmitter<void>();
 
   readonly clasificarCuadrante = clasificarCuadrante;
+
+  private obtenerNombresSoportePropio(): string[] {
+    return obtenerIdsUsuariosSoporteNodo(this.nodo)
+      .map((id) => this.analistasNombreMap[id])
+      .filter((nombre): nombre is string => Boolean(nombre));
+  }
+
+  get labelSoportePropio(): string {
+    const nombres = this.obtenerNombresSoportePropio();
+    if (nombres.length === 0) return '';
+    if (nombres.length === 1) return nombres[0];
+    if (nombres.length === 2) return `${nombres[0]}, ${nombres[1]}`;
+    return `${nombres[0]} +${nombres.length - 1}`;
+  }
+
+  get tooltipSoportePropio(): string {
+    return this.obtenerNombresSoportePropio().join(', ');
+  }
+
+  get soporteEfectivoParaHijos(): { idsUsuariosSoporte: string[]; nodoOrigenNombre: string } | null {
+    const idsActivos = obtenerIdsUsuariosSoporteNodo(this.nodo).filter(
+      (id) => Boolean(this.analistasNombreMap[id])
+    );
+    if (idsActivos.length > 0) {
+      return {
+        idsUsuariosSoporte: idsActivos,
+        nodoOrigenNombre: this.nodo.nombre || '',
+      };
+    }
+    return this.soporteHeredado || null;
+  }
 
   esRama(nodo: Categoria | Subcategoria): boolean {
     return esNodoRama(nodo);
