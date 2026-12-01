@@ -1,25 +1,64 @@
+<div class="delivery-page-wrapper">
+  <div class="delivery-content-container">
 
-<div class="mt-4 p-3">
-  <h2 class="text-center mb-3">ADMINISTRACIÓN DE DICCIONARIOS</h2>
-  <p-tabView>
-    <p-tabPanel header="DICCIONARIO">
+    <!-- Encabezado de Página Reutilizable -->
+    <app-page-header
+      subtitle="DELIVERY Y PLATAFORMAS"
+      title="Administración de Diccionarios">
+    </app-page-header>
+
+    <!-- Pestañas de Administración (Estilo Global Rebel Wings) -->
+    <p-tabView styleClass="delivery-tabview">
+      <p-tabPanel>
+        <ng-template pTemplate="header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-book-open"></i>
+            <span>DICCIONARIO</span>
+          </div>
+        </ng-template>
         <app-tab-diccionario></app-tab-diccionario>
-    </p-tabPanel>
-    <p-tabPanel header="MARCAS">
+      </p-tabPanel>
+
+      <p-tabPanel>
+        <ng-template pTemplate="header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-store-alt"></i>
+            <span>MARCAS</span>
+          </div>
+        </ng-template>
         <app-tab-cat-marcas-delivery></app-tab-cat-marcas-delivery>
-    </p-tabPanel>
-    <p-tabPanel header="CLIENTES">
+      </p-tabPanel>
+
+      <p-tabPanel>
+        <ng-template pTemplate="header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-user-pin"></i>
+            <span>CLIENTES</span>
+          </div>
+        </ng-template>
         <app-tab-clientes-delivery></app-tab-clientes-delivery>
-    </p-tabPanel>
-    <p-tabPanel header="COMBOS">
+      </p-tabPanel>
+
+      <p-tabPanel>
+        <ng-template pTemplate="header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-layer"></i>
+            <span>COMBOS</span>
+          </div>
+        </ng-template>
         <app-tab-combos-delivery></app-tab-combos-delivery>
-    </p-tabPanel>
-    <p-tabPanel header="LOG DICCIONARIO">
+      </p-tabPanel>
+
+      <p-tabPanel>
+        <ng-template pTemplate="header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bx bx-history"></i>
+            <span>LOG DICCIONARIO</span>
+          </div>
+        </ng-template>
         <app-tab-log-diccionario-delivery></app-tab-log-diccionario-delivery>
-    </p-tabPanel>
+      </p-tabPanel>
+    </p-tabView>
 
-</p-tabView>
-
-
+  </div>
 </div>
-

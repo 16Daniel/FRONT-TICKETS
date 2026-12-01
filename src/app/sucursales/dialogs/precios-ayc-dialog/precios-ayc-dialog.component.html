@@ -1,48 +1,194 @@
-<p-dialog 
-    header="AGREGAR PRECIOS AYC" 
-    [modal]="true"
-    [(visible)]="visible" 
-    [style]="{ width: '40rem' }" 
-    [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }" 
-    [maximizable]="false"
-    (onHide)="onHide()">
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '48rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '1199px': '92vw', '575px': '100vw' }"
+  [maximizable]="true"
+  [draggable]="false"
+  styleClass="colores-ayc-dialog rw-dialog-mobile-fullscreen"
+  (onHide)="onHide()">
 
-<div>
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx bx-palette text-danger"></i>
+        <span>Colores y Precios AYC</span>
+      </h4>
+      <span class="rw-ref-pill">
+        {{ dataColores.length }} {{ dataColores.length === 1 ? 'tarifa' : 'tarifas' }}
+      </span>
+    </div>
+  </ng-template>
 
-<div class="row">
-<div class="col-auto"><p>PRECIO</p><input type="number" [(ngModel)]="formprecio" class="form-control p-3"></div>
-<div class="col-auto"><p>COLOR</p><input type="color" [(ngModel)]="formcolor"></div>
-<div class="col-auto">
-    <p>&nbsp;</p>
-   <div class="d-flex gap-3">
-     <button class="btn btn-success p-3" (click)="agregar()" *ngIf="idItem == undefined">AGREGAR</button>
-     <button class="btn btn-warning p-3" *ngIf="idItem != undefined" (click)="actualizar()">ACTUALIZAR</button>
-     <button class="btn btn-secondary p-3" (click)="cancelarEditar()" *ngIf="idItem != undefined">CANCELAR</button>
-   </div>
-</div>
-</div>
+  <div class="colores-ayc-body">
+    <!-- Tarjeta 1: Formulario de Color y Precio -->
+    <form #form="ngForm" (ngSubmit)="idItem == undefined ? agregar() : actualizar()" class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx" [ngClass]="idItem == undefined ? 'bx-plus-circle' : 'bx-edit'"></i>
+          <span>{{ idItem == undefined ? 'NUEVA TARIFA AYC' : 'EDITAR TARIFA SELECCIONADA' }}</span>
+        </div>
+        <span *ngIf="idItem != undefined" class="rw-editing-pill">
+          Editando tarifa
+        </span>
+      </div>
 
-<div class="m-3">
-<table class="table">
-  <thead>
-    <tr>
-      <th scope="col">COLOR</th>
-      <th scope="col">PRECIO</th>
-      <th scope="col"></th>
-      <th scope="col"></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let item of dataColores">
-      <th><input type="color" [value]="item.color"></th>
-      <td>{{item.precio | number:'1.0-2' }}</td>
-      <td><button class="btn btn-primary" (click)="editar(item)"><i class='bx bx-edit bx-sm'></i></button></td>
-      <td><button class="btn btn-danger" (click)="confirmarEliminar(item.id!)"><i class='bx bx-trash bx-sm'></i></button></td>
-    </tr>
-  </tbody>
-</table>
-</div>
+      <div class="rw-form-grid">
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="precioColorInput">PRECIO ($)</label>
+          <input
+            id="precioColorInput"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="0.00"
+            [(ngModel)]="formprecio"
+            name="formprecio"
+            class="form-control h-42 rw-input"
+            required>
+        </div>
 
-</div>
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="colorPickerInput">COLOR Y VISTA PREVIA</label>
+          <div class="color-picker-card">
+            <input
+              id="colorPickerInput"
+              type="color"
+              [(ngModel)]="formcolor"
+              name="formcolor"
+              class="rw-color-input">
+            <span class="color-hex-code">{{ formcolor || '#000000' }}</span>
+            <span
+              class="price-preview-pill ms-auto"
+              [ngStyle]="{
+                'background-color': formcolor || '#000000',
+                'color': getTextColor(formcolor || '#000000')
+              }">
+              ${{ formprecio || 0 | number:'1.0-2' }}
+            </span>
+          </div>
+        </div>
+      </div>
 
+      <div class="d-flex justify-content-end gap-2 mt-3 pt-3 border-top border-light-subtle">
+        <button
+          *ngIf="idItem != undefined"
+          type="button"
+          class="btn-rw-secondary"
+          [disabled]="guardando"
+          (click)="cancelarEditar()">
+          Cancelar edición
+        </button>
+
+        <button
+          type="submit"
+          class="btn-rw-cta rw-btn-mobile-full"
+          [disabled]="guardando">
+          <i class="bx" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : (idItem == undefined ? 'bx-plus' : 'bx-save')"></i>
+          <span>{{ idItem == undefined ? (guardando ? 'AGREGANDO...' : 'AGREGAR TARIFA') : (guardando ? 'ACTUALIZANDO...' : 'ACTUALIZAR TARIFA') }}</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Tarjeta 2: Catálogo de Colores y Precios -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-list-ul"></i>
+          <span>CATÁLOGO CONFIGURADO</span>
+        </div>
+      </div>
+
+      <div class="table-responsive" *ngIf="dataColores.length > 0; else emptyColors">
+        <table class="table rw-catalog-table mb-0">
+          <thead>
+            <tr>
+              <th>VISTA PREVIA</th>
+              <th>COLOR HEX</th>
+              <th class="text-end">PRECIO</th>
+              <th class="text-center" style="width: 110px;">ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of dataColores" [class.is-editing-row]="idItem === item.id">
+              <td>
+                <span
+                  class="price-preview-pill"
+                  [ngStyle]="{
+                    'background-color': item.color,
+                    'color': getTextColor(item.color)
+                  }">
+                  ${{ item.precio | number:'1.0-2' }}
+                </span>
+              </td>
+              <td>
+                <div class="d-inline-flex align-items-center gap-2">
+                  <span class="color-swatch-dot" [style.background-color]="item.color"></span>
+                  <span class="hex-label">{{ item.color }}</span>
+                </div>
+              </td>
+              <td class="text-end fw-bold text-dark">${{ item.precio | number:'1.0-2' }}</td>
+              <td>
+                <div class="d-flex justify-content-center align-items-center gap-2">
+                  <button
+                    type="button"
+                    class="btn-action-table btn-action-info"
+                    (click)="editar(item)"
+                    title="Editar tarifa">
+                    <i class="bx bx-edit"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-action-table btn-action-danger"
+                    (click)="confirmarEliminar(item)"
+                    title="Eliminar tarifa">
+                    <i class="bx bx-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #emptyColors>
+        <div class="rw-empty-inline">
+          <i class="bx bx-palette"></i>
+          <span>No hay colores o tarifas registrados todavía.</span>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Pie de acciones -->
+    <div class="d-flex justify-content-end">
+      <button
+        type="button"
+        class="btn-rw-secondary"
+        [disabled]="guardando"
+        (click)="onHide()">
+        Cerrar
+      </button>
+    </div>
+  </div>
 </p-dialog>
+
+<p-confirmDialog
+  key="confirmColorAyc"
+  styleClass="dialog-confirm-rw"
+  [style]="{ width: '440px', maxWidth: '92vw' }">
+  <ng-template pTemplate="message" let-message>
+    <div class="confirm-content-wrapper">
+      <div class="confirm-badge badge-danger">
+        <i class="bx bx-trash"></i>
+        <span>ELIMINAR TARIFA AYC</span>
+      </div>
+      <p class="confirm-desc">{{ message.message }}</p>
+      <div class="confirm-callout" *ngIf="itemAEliminar">
+        <i class="bx bx-info-circle"></i>
+        <span>
+          Tarifa de <strong>${{ itemAEliminar.precio | number:'1.0-2' }}</strong> ({{ itemAEliminar.color }}).
+        </span>
+      </div>
+    </div>
+  </ng-template>
+</p-confirmDialog>

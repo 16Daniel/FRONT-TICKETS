@@ -1,88 +1,232 @@
-<div>
+<p-toast
+  [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
+  [showTransformOptions]="'translateX(100%)'"
+  [showTransitionOptions]="'500ms'"
+  [hideTransitionOptions]="'500ms'">
+</p-toast>
 
-    <p-toast></p-toast>
+<div class="tab-toolbar-bar mb-3">
+  <div class="toolbar-left">
+    <span class="tab-section-hint">
+      <i class="bx bx-user-pin"></i>
+      <span>Clientes y plataformas vinculadas por marca y diseño de ticket</span>
+    </span>
+  </div>
 
-<div>
-    <p-toolbar styleClass="mb-4">
-        <ng-template pTemplate="left">
-            <button pButton pRipple label="Nuevo Cliente" icon="pi pi-plus" class="p-button-success mr-2" (click)="openNew()"></button>
-        </ng-template>
-    </p-toolbar>
-
-    <p-table #dt [value]="clientes" [rows]="10" [paginator]="true" 
-             [globalFilterFields]="['marca','plataforma','codcliente']" responsiveLayout="scroll"
-             [rowHover]="true" dataKey="id">
-        <ng-template pTemplate="header">
-            <tr>
-                <th pSortableColumn="id">ID <p-sortIcon field="id"></p-sortIcon></th>
-                <th pSortableColumn="codcliente">Código Cliente <p-sortIcon field="codcliente"></p-sortIcon></th>
-                <th pSortableColumn="marca">Marca <p-sortIcon field="marca"></p-sortIcon></th>
-                <th pSortableColumn="plataforma">Plataforma <p-sortIcon field="plataforma"></p-sortIcon></th>
-                <th>Diseño Ticket</th>
-                <th>Acciones</th>
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-cliente>
-            <tr>
-                <td>{{cliente.id}}</td>
-                <td>{{cliente.codcliente}}</td>
-                <td>{{getNombreMarca(cliente.marca)}}</td>
-                <td>{{cliente.plataforma}}</td>
-                <td>{{cliente['diseñoTicket'] || 'Sin diseño asignado'}}</td>
-                <td>
-                    <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success mr-2" (click)="editCliente(cliente)"></button>
-                    <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-warning" (click)="deleteCliente(cliente)"></button>
-                </td>
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="summary">
-            <div class="flex align-items-center justify-content-between">
-                Total registrado: {{clientes ? clientes.length : 0 }} clientes.
-            </div>
-        </ng-template>
-    </p-table>
+  <div class="toolbar-right">
+    <button
+      type="button"
+      class="btn-rw-cta"
+      (click)="openNew()">
+      <i class="bx bx-plus"></i>
+      <span>NUEVO CLIENTE</span>
+    </button>
+  </div>
 </div>
 
-<p-dialog [(visible)]="clienteDialog" [style]="{width: '500px'}" header="Información del Cliente Delivery" [modal]="true" styleClass="p-fluid">
-    <ng-template pTemplate="content">
-        
-        <div class="field mb-3">
-            <label for="codcliente">Código Cliente</label>
-            <p-inputNumber id="codcliente" [(ngModel)]="cliente.codcliente" locale="es-MX" required></p-inputNumber>
-            <small class="p-error" *ngIf="submitted && !cliente.codcliente">El código de cliente es obligatorio.</small>
-        </div>
+<div class="delivery-panel-card">
+  <div class="table-card-header mb-3">
+    <div class="table-title-group">
+      <i class="bx bx-list-ul"></i>
+      <span>CLIENTES DELIVERY</span>
+      <span class="table-count-pill">{{ clientes ? clientes.length : 0 }}</span>
+    </div>
+  </div>
 
-        <div class="field mb-3">
-            <label for="marca">Marca</label>
-            <p-dropdown
-                [options]="catmarcas"
-                [(ngModel)]="cliente.marca"
-                optionLabel="nombre"
-                optionValue="id"
-                placeholder="Selecciona la marca"
-                ></p-dropdown>
-            <small class="p-error" *ngIf="submitted && !cliente.marca">La marca es obligatoria.</small>
-        </div>
-
-        <div class="field mb-3">
-            <label for="plataforma">Plataforma</label>
-            <input type="text" pInputText id="plataforma" [(ngModel)]="cliente.plataforma" required />
-            <small class="p-error" *ngIf="submitted && !cliente.plataforma">La plataforma es obligatoria.</small>
-        </div>
-
-        <div class="field mb-3">
-            <label for="diseñoTicket">Diseño del Ticket</label>
-            <input type="text" pInputText [(ngModel)]="cliente['diseñoTicket']"/>
-        </div>
-
+  <p-table
+    #dt
+    [value]="clientes"
+    [rows]="10"
+    [paginator]="true"
+    [globalFilterFields]="['marca', 'plataforma', 'codcliente']"
+    responsiveLayout="scroll"
+    [rowHover]="true"
+    dataKey="id"
+    styleClass="p-datatable-gridlines table-tk delivery-table">
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="id" class="text-center" style="width: 85px;">ID <p-sortIcon field="id"></p-sortIcon></th>
+        <th pSortableColumn="codcliente" class="text-center">CÓDIGO CLIENTE <p-sortIcon field="codcliente"></p-sortIcon></th>
+        <th pSortableColumn="marca">MARCA <p-sortIcon field="marca"></p-sortIcon></th>
+        <th pSortableColumn="plataforma">PLATAFORMA <p-sortIcon field="plataforma"></p-sortIcon></th>
+        <th>DISEÑO TICKET</th>
+        <th class="text-center" style="width: 110px;">ACCIONES</th>
+      </tr>
     </ng-template>
 
-    <ng-template pTemplate="footer">
-        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
-        <button pButton pRipple label="Guardar" icon="pi pi-check" class="p-button-text" (click)="saveCliente()"></button>
+    <ng-template pTemplate="body" let-cliente>
+      <tr class="delivery-row">
+        <td class="text-center">
+          <span class="code-pill code-pill-muted">{{ cliente.id }}</span>
+        </td>
+        <td class="text-center">
+          <span class="code-pill">{{ cliente.codcliente }}</span>
+        </td>
+        <td>
+          <span class="brand-pill">{{ getNombreMarca(cliente.marca) }}</span>
+        </td>
+        <td class="fw-bold text-dark">{{ cliente.plataforma }}</td>
+        <td class="text-muted fw-semibold">{{ cliente['diseñoTicket'] || 'Sin diseño asignado' }}</td>
+        <td>
+          <div class="d-flex justify-content-center align-items-center gap-2">
+            <button
+              type="button"
+              class="btn-action-table btn-action-info"
+              pTooltip="Editar cliente"
+              tooltipPosition="top"
+              (click)="editCliente(cliente)">
+              <i class="bx bx-edit"></i>
+            </button>
+            <button
+              type="button"
+              class="btn-action-table btn-action-danger"
+              pTooltip="Eliminar cliente"
+              tooltipPosition="top"
+              (click)="deleteCliente(cliente)">
+              <i class="bx bx-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
     </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="6">
+          <div class="delivery-empty-state">
+            <i class="bx bx-user-pin"></i>
+            <h6>Sin clientes registrados</h6>
+            <p>Agrega un cliente para asociar códigos de plataforma y diseño de ticket.</p>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Modal Crear / Editar Cliente -->
+<p-dialog
+  [(visible)]="clienteDialog"
+  [style]="{ width: '44rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '575px': '100vw' }"
+  [modal]="true"
+  [draggable]="false"
+  styleClass="delivery-modal-dialog rw-dialog-mobile-fullscreen"
+  (onHide)="hideDialog()">
+
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx bx-user-pin text-danger"></i>
+        <span>{{ cliente?.id ? 'Actualizar Cliente Delivery' : 'Nuevo Cliente Delivery' }}</span>
+      </h4>
+      <span *ngIf="cliente?.codcliente" class="rw-ref-pill">
+        Cód. {{ cliente?.codcliente }}
+      </span>
+    </div>
+  </ng-template>
+
+  <form *ngIf="cliente" (ngSubmit)="saveCliente()" class="delivery-modal-body">
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-detail"></i>
+          <span>INFORMACIÓN DEL CLIENTE</span>
+        </div>
+      </div>
+
+      <div class="rw-form-grid">
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="codcliente">CÓDIGO CLIENTE</label>
+          <p-inputNumber
+            inputId="codcliente"
+            name="codcliente"
+            [(ngModel)]="cliente.codcliente"
+            locale="es-MX"
+            styleClass="rw-inputnumber-h42 w-100"
+            [style]="{ width: '100%' }"
+            required>
+          </p-inputNumber>
+          <small class="p-error" *ngIf="submitted && !cliente.codcliente">
+            El código de cliente es obligatorio.
+          </small>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label">MARCA</label>
+          <p-dropdown
+            [options]="catmarcas"
+            [(ngModel)]="cliente.marca"
+            name="marca"
+            optionLabel="nombre"
+            optionValue="id"
+            placeholder="Seleccionar marca..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }">
+          </p-dropdown>
+          <small class="p-error" *ngIf="submitted && !cliente.marca">
+            La marca es obligatoria.
+          </small>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="plataforma">PLATAFORMA</label>
+          <input
+            type="text"
+            id="plataforma"
+            name="plataforma"
+            class="form-control h-42 rw-input"
+            placeholder="Ej. Uber Eats, Rappi, Didi..."
+            [(ngModel)]="cliente.plataforma"
+            required />
+          <small class="p-error" *ngIf="submitted && !cliente.plataforma?.trim()">
+            La plataforma es obligatoria.
+          </small>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="disenoTicket">DISEÑO DEL TICKET</label>
+          <input
+            type="text"
+            id="disenoTicket"
+            name="disenoTicket"
+            class="form-control h-42 rw-input"
+            placeholder="Nombre o identificador de diseño..."
+            [(ngModel)]="cliente['diseñoTicket']" />
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        class="btn-rw-secondary"
+        (click)="hideDialog()">
+        Cancelar
+      </button>
+
+      <button
+        type="submit"
+        class="btn-rw-cta rw-btn-mobile-full">
+        <i class="bx" [ngClass]="cliente.id ? 'bx-save' : 'bx-check-circle'"></i>
+        <span>{{ cliente.id ? 'GUARDAR CAMBIOS' : 'REGISTRAR CLIENTE' }}</span>
+      </button>
+    </div>
+  </form>
 </p-dialog>
 
-<p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
-
-</div>
+<p-confirmDialog
+  key="confirmTabClientes"
+  styleClass="dialog-confirm-rw"
+  [style]="{ width: '440px', maxWidth: '92vw' }">
+  <ng-template pTemplate="message" let-message>
+    <div class="confirm-content-wrapper">
+      <div class="confirm-badge badge-danger">
+        <i class="bx bx-trash"></i>
+        <span>ELIMINAR CLIENTE</span>
+      </div>
+      <p class="confirm-desc">{{ message.message }}</p>
+    </div>
+  </ng-template>
+</p-confirmDialog>

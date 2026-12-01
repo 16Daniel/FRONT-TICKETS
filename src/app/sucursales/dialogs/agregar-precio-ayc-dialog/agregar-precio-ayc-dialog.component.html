@@ -1,182 +1,324 @@
-<p-dialog 
-    header="AGREGAR PRECIOS AYC" 
-    [modal]="true"
-    [(visible)]="visible" 
-    [style]="{ width: '80%' }" 
-    [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }" 
-    [maximizable]="true"
-    (onHide)="onHide()">
-<div>
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '58rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '1199px': '92vw', '575px': '100vw' }"
+  [maximizable]="true"
+  [draggable]="false"
+  styleClass="agregar-precio-ayc-dialog rw-dialog-mobile-fullscreen"
+  (onHide)="onHide()">
 
-  <div class="row">
-    <div class="col-6">
-      <p-dropdown 
-      [options]="regiones" 
-      [(ngModel)]="forRegion" 
-      optionLabel="name" 
-       [filter]="true"
-        filterBy="name" 
-      placeholder="SELECCIONAR REGION"
-      [style]="{width:'100%'}"
-      (onChange)="cambiarRegion()"
-      [disabled]="itemReg != undefined" />
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx bx-purchase-tag text-danger"></i>
+        <span>{{ itemReg == undefined ? 'Agregar Precios AYC' : 'Actualizar Precios AYC' }}</span>
+      </h4>
+      <span *ngIf="itemReg?.nombreSuc" class="rw-ref-pill">
+        {{ itemReg?.nombreSuc }}
+      </span>
     </div>
-    <div class="col-6">
-        <p-dropdown 
-      [options]="sucursalesFiltro" 
-      [(ngModel)]="formSucursal" 
-      optionLabel="name" 
-       [filter]="true"
-      filterBy="name" 
-      placeholder="SELECCIONAR SUCURSAL"
-      [style]="{width:'100%'}"
-      [disabled]="sucursalesFiltro.length==0 || itemReg != undefined"
-       />
+  </ng-template>
+
+  <form #form="ngForm" (ngSubmit)="enviar(form)" class="agregar-precio-body">
+    <!-- Tarjeta 1: Ubicación de Sucursal -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-map-pin"></i>
+          <span>UBICACIÓN DE SUCURSAL</span>
+        </div>
+      </div>
+
+      <div class="rw-form-grid">
+        <div class="rw-field-item">
+          <label class="rw-field-label">REGIÓN</label>
+          <p-dropdown
+            [options]="regiones"
+            [(ngModel)]="forRegion"
+            name="region"
+            optionLabel="name"
+            [filter]="true"
+            filterBy="name"
+            placeholder="Seleccionar región..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            (onChange)="cambiarRegion()"
+            [disabled]="itemReg != undefined"
+            #regionCtrl="ngModel"
+            [ngClass]="{ 'p-invalid': regionCtrl.invalid && regionCtrl.touched }"
+            required />
+          <small *ngIf="regionCtrl.invalid && regionCtrl.touched" class="p-error">
+            Campo requerido.
+          </small>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label">SUCURSAL</label>
+          <p-dropdown
+            [options]="sucursalesFiltro"
+            [(ngModel)]="formSucursal"
+            name="sucursal"
+            optionLabel="name"
+            [filter]="true"
+            filterBy="name"
+            placeholder="Seleccionar sucursal..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            [disabled]="sucursalesFiltro.length == 0 || itemReg != undefined"
+            #sucursalCtrl="ngModel"
+            [ngClass]="{ 'p-invalid': sucursalCtrl.invalid && sucursalCtrl.touched }"
+            required />
+          <small *ngIf="sucursalCtrl.invalid && sucursalCtrl.touched" class="p-error">
+            Campo requerido.
+          </small>
+        </div>
+      </div>
     </div>
-  </div>
 
-    <table class="table mt-3">
-  <thead>
-    <tr>
-      <th scope="col" style="background-color: #ccc;">LUNES</th>
-      <th scope="col" style="background-color: #ccc;">MARTES</th>
-      <th scope="col" style="background-color: #ccc;">MIERCOLES</th>
-      <th scope="col" style="background-color: #ccc;">JUEVES</th>
-      <th scope="col" style="background-color: #ccc;">VIERNES</th>
-      <th scope="col" style="background-color: #ccc;">SABADO</th>
-      <th scope="col" style="background-color: #ccc;">DOMINGO</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-            <td>
-         <p-dropdown [options]="dataColores" [(ngModel)]="formColorLunes" name="PRECIO" optionLabel="precio"
-             [showClear]="false" placeholder=""
-            [style]="{width:'100%'}">
+    <!-- Tarjeta 2: Tarifas por Día de la Semana -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-calendar-week"></i>
+          <span>TARIFAS POR DÍA DE LA SEMANA</span>
+        </div>
+        <span class="rw-helper-pill">Selecciona precio / color por día</span>
+      </div>
+
+      <div class="days-grid">
+        <!-- Lunes -->
+        <div class="rw-field-item">
+          <label class="rw-field-label">LUNES</label>
+          <p-dropdown
+            [options]="dataColores"
+            [(ngModel)]="formColorLunes"
+            name="lunes"
+            optionLabel="precio"
+            placeholder="Seleccionar..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            #lunesCtrl="ngModel"
+            [ngClass]="{ 'p-invalid': lunesCtrl.invalid && lunesCtrl.touched }"
+            required>
             <ng-template pTemplate="selectedItem" let-selectedOption>
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': selectedOption.color, 'color':getTextColor(selectedOption.color)}" class="p-3">{{ selectedOption.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': selectedOption.color, 'color': getTextColor(selectedOption.color) }">
+                <span class="dot" [style.background-color]="getTextColor(selectedOption.color)"></span>
+                <span>${{ selectedOption.precio }}</span>
+              </div>
             </ng-template>
             <ng-template let-item pTemplate="item">
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': item.color, 'color':getTextColor(item.color)}" class="p-3">{{ item.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': item.color, 'color': getTextColor(item.color) }">
+                <span class="dot" [style.background-color]="getTextColor(item.color)"></span>
+                <span>${{ item.precio }}</span>
+              </div>
             </ng-template>
-             </p-dropdown>
-      </td>
+          </p-dropdown>
+        </div>
 
-
-            <td>
-         <p-dropdown [options]="dataColores" [(ngModel)]="formColorMartes" name="PRECIO" optionLabel="precio"
-             [showClear]="false" placeholder=""
-            [style]="{width:'100%'}">
+        <!-- Martes -->
+        <div class="rw-field-item">
+          <label class="rw-field-label">MARTES</label>
+          <p-dropdown
+            [options]="dataColores"
+            [(ngModel)]="formColorMartes"
+            name="martes"
+            optionLabel="precio"
+            placeholder="Seleccionar..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            #martesCtrl="ngModel"
+            [ngClass]="{ 'p-invalid': martesCtrl.invalid && martesCtrl.touched }"
+            required>
             <ng-template pTemplate="selectedItem" let-selectedOption>
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': selectedOption.color, 'color':getTextColor(selectedOption.color)}" class="p-3">{{ selectedOption.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': selectedOption.color, 'color': getTextColor(selectedOption.color) }">
+                <span class="dot" [style.background-color]="getTextColor(selectedOption.color)"></span>
+                <span>${{ selectedOption.precio }}</span>
+              </div>
             </ng-template>
             <ng-template let-item pTemplate="item">
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': item.color, 'color':getTextColor(item.color)}" class="p-3">{{ item.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': item.color, 'color': getTextColor(item.color) }">
+                <span class="dot" [style.background-color]="getTextColor(item.color)"></span>
+                <span>${{ item.precio }}</span>
+              </div>
             </ng-template>
-             </p-dropdown>
-      </td>
+          </p-dropdown>
+        </div>
 
-            <td>
-         <p-dropdown [options]="dataColores" [(ngModel)]="formColorMiercoles" name="PRECIO" optionLabel="precio"
-             [showClear]="false" placeholder=""
-            [style]="{width:'100%'}">
+        <!-- Miércoles -->
+        <div class="rw-field-item">
+          <label class="rw-field-label">MIÉRCOLES</label>
+          <p-dropdown
+            [options]="dataColores"
+            [(ngModel)]="formColorMiercoles"
+            name="miercoles"
+            optionLabel="precio"
+            placeholder="Seleccionar..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            #miercolesCtrl="ngModel"
+            [ngClass]="{ 'p-invalid': miercolesCtrl.invalid && miercolesCtrl.touched }"
+            required>
             <ng-template pTemplate="selectedItem" let-selectedOption>
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': selectedOption.color, 'color':getTextColor(selectedOption.color)}" class="p-3">{{ selectedOption.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': selectedOption.color, 'color': getTextColor(selectedOption.color) }">
+                <span class="dot" [style.background-color]="getTextColor(selectedOption.color)"></span>
+                <span>${{ selectedOption.precio }}</span>
+              </div>
             </ng-template>
             <ng-template let-item pTemplate="item">
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': item.color, 'color':getTextColor(item.color)}" class="p-3">{{ item.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': item.color, 'color': getTextColor(item.color) }">
+                <span class="dot" [style.background-color]="getTextColor(item.color)"></span>
+                <span>${{ item.precio }}</span>
+              </div>
             </ng-template>
-             </p-dropdown>
-      </td>
+          </p-dropdown>
+        </div>
 
-            <td>
-         <p-dropdown [options]="dataColores" [(ngModel)]="formColorJueves" name="PRECIO" optionLabel="precio"
-             [showClear]="false" placeholder=""
-            [style]="{width:'100%'}">
+        <!-- Jueves -->
+        <div class="rw-field-item">
+          <label class="rw-field-label">JUEVES</label>
+          <p-dropdown
+            [options]="dataColores"
+            [(ngModel)]="formColorJueves"
+            name="jueves"
+            optionLabel="precio"
+            placeholder="Seleccionar..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            #juevesCtrl="ngModel"
+            [ngClass]="{ 'p-invalid': juevesCtrl.invalid && juevesCtrl.touched }"
+            required>
             <ng-template pTemplate="selectedItem" let-selectedOption>
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': selectedOption.color, 'color':getTextColor(selectedOption.color)}" class="p-3">{{ selectedOption.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': selectedOption.color, 'color': getTextColor(selectedOption.color) }">
+                <span class="dot" [style.background-color]="getTextColor(selectedOption.color)"></span>
+                <span>${{ selectedOption.precio }}</span>
+              </div>
             </ng-template>
             <ng-template let-item pTemplate="item">
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': item.color, 'color':getTextColor(item.color)}" class="p-3">{{ item.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': item.color, 'color': getTextColor(item.color) }">
+                <span class="dot" [style.background-color]="getTextColor(item.color)"></span>
+                <span>${{ item.precio }}</span>
+              </div>
             </ng-template>
-             </p-dropdown>
-      </td>
+          </p-dropdown>
+        </div>
 
-            <td>
-         <p-dropdown [options]="dataColores" [(ngModel)]="formColorViernes" name="PRECIO" optionLabel="precio"
-             [showClear]="false" placeholder=""
-            [style]="{width:'100%'}">
+        <!-- Viernes -->
+        <div class="rw-field-item">
+          <label class="rw-field-label">VIERNES</label>
+          <p-dropdown
+            [options]="dataColores"
+            [(ngModel)]="formColorViernes"
+            name="viernes"
+            optionLabel="precio"
+            placeholder="Seleccionar..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            #viernesCtrl="ngModel"
+            [ngClass]="{ 'p-invalid': viernesCtrl.invalid && viernesCtrl.touched }"
+            required>
             <ng-template pTemplate="selectedItem" let-selectedOption>
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': selectedOption.color, 'color':getTextColor(selectedOption.color)}" class="p-3">{{ selectedOption.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': selectedOption.color, 'color': getTextColor(selectedOption.color) }">
+                <span class="dot" [style.background-color]="getTextColor(selectedOption.color)"></span>
+                <span>${{ selectedOption.precio }}</span>
+              </div>
             </ng-template>
             <ng-template let-item pTemplate="item">
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': item.color, 'color':getTextColor(item.color)}" class="p-3">{{ item.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': item.color, 'color': getTextColor(item.color) }">
+                <span class="dot" [style.background-color]="getTextColor(item.color)"></span>
+                <span>${{ item.precio }}</span>
+              </div>
             </ng-template>
-             </p-dropdown>
-      </td>
+          </p-dropdown>
+        </div>
 
-            <td>
-         <p-dropdown [options]="dataColores" [(ngModel)]="formColorSabado" name="PRECIO" optionLabel="precio"
-             [showClear]="false" placeholder=""
-            [style]="{width:'100%'}">
+        <!-- Sábado -->
+        <div class="rw-field-item">
+          <label class="rw-field-label">SÁBADO</label>
+          <p-dropdown
+            [options]="dataColores"
+            [(ngModel)]="formColorSabado"
+            name="sabado"
+            optionLabel="precio"
+            placeholder="Seleccionar..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            #sabadoCtrl="ngModel"
+            [ngClass]="{ 'p-invalid': sabadoCtrl.invalid && sabadoCtrl.touched }"
+            required>
             <ng-template pTemplate="selectedItem" let-selectedOption>
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': selectedOption.color, 'color':getTextColor(selectedOption.color)}" class="p-3">{{ selectedOption.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': selectedOption.color, 'color': getTextColor(selectedOption.color) }">
+                <span class="dot" [style.background-color]="getTextColor(selectedOption.color)"></span>
+                <span>${{ selectedOption.precio }}</span>
+              </div>
             </ng-template>
             <ng-template let-item pTemplate="item">
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': item.color, 'color':getTextColor(item.color)}" class="p-3">{{ item.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': item.color, 'color': getTextColor(item.color) }">
+                <span class="dot" [style.background-color]="getTextColor(item.color)"></span>
+                <span>${{ item.precio }}</span>
+              </div>
             </ng-template>
-             </p-dropdown>
-      </td>
+          </p-dropdown>
+        </div>
 
-          <td>
-         <p-dropdown [options]="dataColores" [(ngModel)]="formColorDomingo" name="PRECIO" optionLabel="precio"
-             [showClear]="false" placeholder=""
-            [style]="{width:'100%'}">
+        <!-- Domingo -->
+        <div class="rw-field-item">
+          <label class="rw-field-label">DOMINGO</label>
+          <p-dropdown
+            [options]="dataColores"
+            [(ngModel)]="formColorDomingo"
+            name="domingo"
+            optionLabel="precio"
+            placeholder="Seleccionar..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            #domingoCtrl="ngModel"
+            [ngClass]="{ 'p-invalid': domingoCtrl.invalid && domingoCtrl.touched }"
+            required>
             <ng-template pTemplate="selectedItem" let-selectedOption>
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': selectedOption.color, 'color':getTextColor(selectedOption.color)}" class="p-3">{{ selectedOption.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': selectedOption.color, 'color': getTextColor(selectedOption.color) }">
+                <span class="dot" [style.background-color]="getTextColor(selectedOption.color)"></span>
+                <span>${{ selectedOption.precio }}</span>
+              </div>
             </ng-template>
             <ng-template let-item pTemplate="item">
-                <div class="flex align-items-center gap-1">
-                    <div [ngStyle]="{'background-color': item.color, 'color':getTextColor(item.color)}" class="p-3">{{ item.precio }}</div>
-                </div>
+              <div class="day-option-pill" [ngStyle]="{ 'background-color': item.color, 'color': getTextColor(item.color) }">
+                <span class="dot" [style.background-color]="getTextColor(item.color)"></span>
+                <span>${{ item.precio }}</span>
+              </div>
             </ng-template>
-             </p-dropdown>
-      </td>
-    </tr>
-  </tbody>
-</table>
-    
-<div class="d-flex justify-content-end" style="margin-top: 150px;">
-<button class="btn btn-success p-3" (click)="guardar()" *ngIf="itemReg == undefined"><i class='bx bx-save'></i>&nbsp;GUARDAR</button>
-<button class="btn btn-success p-3" (click)="actualizar()" *ngIf="itemReg != undefined"><i class='bx bx-save'></i>&nbsp;ACTUALIZAR</button>
-</div>
+          </p-dropdown>
+        </div>
+      </div>
+    </div>
 
-</div>
+    <!-- Pie de acciones -->
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        class="btn-rw-secondary"
+        [disabled]="guardando"
+        (click)="onHide()">
+        Cancelar
+      </button>
 
+      <button
+        type="submit"
+        class="btn-rw-cta rw-btn-mobile-full"
+        [disabled]="guardando">
+        <i class="bx" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : (itemReg == undefined ? 'bx-check-circle' : 'bx-save')"></i>
+        <span *ngIf="itemReg == undefined">{{ guardando ? 'GUARDANDO...' : 'GUARDAR PRECIOS' }}</span>
+        <span *ngIf="itemReg != undefined">{{ guardando ? 'ACTUALIZANDO...' : 'GUARDAR CAMBIOS' }}</span>
+      </button>
+    </div>
+  </form>
 </p-dialog>

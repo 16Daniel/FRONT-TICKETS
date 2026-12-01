@@ -1,0 +1,174 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '64rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '1199px': '92vw', '575px': '100vw' }"
+  [maximizable]="true"
+  [draggable]="false"
+  styleClass="delivery-modal-dialog rw-dialog-mobile-fullscreen"
+  (onHide)="onHide()">
+
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx bx-plus-circle text-danger"></i>
+        <span>Agregar Artículo al Diccionario</span>
+      </h4>
+      <span *ngIf="articulosel?.codarticulo" class="rw-ref-pill">
+        ICG {{ articulosel.codarticulo }}
+      </span>
+    </div>
+  </ng-template>
+
+  <div class="delivery-modal-body">
+    <!-- Tarjeta 1: Datos del Artículo -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-package"></i>
+          <span>DATOS DEL ARTÍCULO</span>
+        </div>
+      </div>
+
+      <div class="rw-form-grid-3">
+        <div class="rw-field-item">
+          <label class="rw-field-label">MARCA</label>
+          <p-dropdown
+            [options]="catmarcas"
+            [(ngModel)]="marcasel"
+            name="marca"
+            optionLabel="nombre"
+            [filter]="true"
+            filterBy="nombre"
+            [showClear]="false"
+            placeholder="Seleccionar marca..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            (onChange)="cargarArticulos()">
+          </p-dropdown>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="nombreAppInput">NOMBRE EN APP</label>
+          <input
+            id="nombreAppInput"
+            class="form-control h-42 rw-input"
+            type="text"
+            placeholder="Nombre como aparece en app..."
+            [(ngModel)]="formnombreapp">
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label">ARTÍCULO ICG</label>
+          <p-dropdown
+            [options]="articulos"
+            [(ngModel)]="articulosel"
+            name="articuloIcg"
+            optionLabel="descripcion"
+            [filter]="true"
+            filterBy="descripcion"
+            [showClear]="false"
+            placeholder="Seleccionar artículo ICG..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            [disabled]="articulos.length === 0"
+            (onChange)="consultarModificadores()">
+          </p-dropdown>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta 2: Modificadores Asociados -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-sliders"></i>
+          <span>MODIFICADORES ASOCIADOS</span>
+        </div>
+        <span class="rw-count-pill">
+          {{ modificadoresart.length }} {{ modificadoresart.length === 1 ? 'modificador' : 'modificadores' }}
+        </span>
+      </div>
+
+      <p-table
+        [value]="modificadoresart"
+        [tableStyle]="{ 'min-width': '48rem' }"
+        styleClass="p-datatable-gridlines table-tk delivery-modal-table"
+        [scrollable]="true"
+        scrollHeight="38vh">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="text-start">NOMBRE EN APP</th>
+            <th class="text-start">NOMBRE ICG</th>
+            <th class="text-start">NOMBRE MODIFICADOR</th>
+            <th class="text-center">COD. ARTÍCULO</th>
+            <th class="text-center">COD. MODIFICADOR</th>
+            <th class="text-center" style="width: 75px;">QUITAR</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-product let-rowIndex="rowIndex">
+          <tr>
+            <td>
+              <input
+                type="text"
+                class="form-control rw-table-input"
+                placeholder="Nombre en app..."
+                [(ngModel)]="product.nombreapp"
+                [ngClass]="{ 'is-invalid-rw': !product.nombreapp?.trim() }">
+            </td>
+            <td class="text-start fw-semibold text-dark">{{ product.descripcion }}</td>
+            <td class="text-start text-muted">{{ product.nombremodificador }}</td>
+            <td class="text-center">
+              <span class="code-pill">{{ product.codarticulo }}</span>
+            </td>
+            <td class="text-center">
+              <span class="code-pill code-pill-muted">{{ product.codmodificador }}</span>
+            </td>
+            <td class="text-center">
+              <button
+                type="button"
+                class="btn-action-table btn-action-danger"
+                pTooltip="Quitar modificador"
+                tooltipPosition="top"
+                (click)="eliminarArticuloPorIndice(rowIndex)">
+                <i class="bx bx-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6">
+              <div class="rw-empty-inline">
+                <i class="bx bx-sliders"></i>
+                <span>Selecciona una marca y un artículo ICG para cargar sus modificadores.</span>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <!-- Pie de acciones -->
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        class="btn-rw-secondary"
+        [disabled]="guardando"
+        (click)="onHide()">
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        class="btn-rw-cta rw-btn-mobile-full"
+        [disabled]="guardando || marcasel == undefined || formnombreapp.trim() === '' || articulosel == undefined"
+        (click)="guardar()">
+        <i class="bx" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : 'bx-save'"></i>
+        <span>{{ guardando ? 'GUARDANDO...' : 'GUARDAR ARTÍCULO' }}</span>
+      </button>
+    </div>
+  </div>
+</p-dialog>

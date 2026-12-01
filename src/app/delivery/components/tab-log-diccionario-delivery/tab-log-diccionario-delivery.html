@@ -1,113 +1,166 @@
-<div class="card p-3">
-  <h3>Logs de Diccionario Delivery</h3>
-  
-<div class="m-3">
-  <p-button label="consultar" severity="help" (click)="cargarLogs()"/>
+<div class="tab-toolbar-bar mb-3">
+  <div class="toolbar-left">
+    <span class="tab-section-hint">
+      <i class="bx bx-history"></i>
+      <span>Incidencias y registros pendientes de mapeo en pedidos delivery</span>
+    </span>
+  </div>
+
+  <div class="toolbar-right">
+    <button
+      type="button"
+      class="btn-rw-cta"
+      [disabled]="loading"
+      (click)="cargarLogs()">
+      <i class="bx" [ngClass]="loading ? 'bx-loader-alt bx-spin' : 'bx-refresh'"></i>
+      <span>{{ loading ? 'CONSULTANDO...' : 'CONSULTAR LOGS' }}</span>
+    </button>
+  </div>
 </div>
 
-  <p-table 
-    [value]="logs" 
+<div class="delivery-panel-card">
+  <div class="table-card-header mb-3">
+    <div class="table-title-group">
+      <i class="bx bx-list-ul"></i>
+      <span>LOGS DE DICCIONARIO DELIVERY</span>
+      <span class="table-count-pill">{{ logs ? logs.length : 0 }}</span>
+    </div>
+  </div>
+
+  <p-table
+    [value]="logs"
     [loading]="loading"
-    [paginator]="true" 
+    [paginator]="true"
     [rows]="10"
+    [rowsPerPageOptions]="[10, 25, 50]"
     [responsiveLayout]="'scroll'"
-    styleClass="p-datatable-striped p-datatable-gridlines">
-    
+    styleClass="p-datatable-gridlines table-tk delivery-table">
     <ng-template pTemplate="header">
       <tr>
-        <th>ID</th>
-        <th>Sucursal</th>
-        <th>Plataforma</th>
-        <th>Marca</th>
-        <th>Artículo</th>
-        <th>Modificador</th>
-        <th>ID Pedido</th>
-        <th>Procesado</th>
-        <th style="width: 8rem">Info</th>
-        <th>Validar</th>
+        <th class="text-center">ID</th>
+        <th>SUCURSAL</th>
+        <th>PLATAFORMA</th>
+        <th>MARCA</th>
+        <th>ARTÍCULO</th>
+        <th>MODIFICADOR</th>
+        <th class="text-center">ID PEDIDO</th>
+        <th class="text-center">ESTATUS</th>
+        <th class="text-center" style="width: 110px;">ACCIONES</th>
       </tr>
     </ng-template>
 
     <ng-template pTemplate="body" let-log>
-      <tr>
-        <td>{{ log.id }}</td>
-        <td>{{ log.sucursal || '-' }}</td>
+      <tr class="delivery-row">
+        <td class="text-center">
+          <span class="code-pill code-pill-muted">{{ log.id }}</span>
+        </td>
+        <td class="fw-semibold text-dark">{{ log.sucursal || '-' }}</td>
         <td>{{ log.plataforma }}</td>
-        <td>{{ log.marca }}</td>
-        <td>{{ log.articulo }}</td>
-        <td>{{ log.modificador || '-' }}</td>
-        <td>{{ log.idpedido || '-' }}</td>
         <td>
-          <p-tag 
-            [severity]="log.procesado ? 'success' : 'warning'" 
-            [value]="log.procesado ? 'Procesado' : 'Pendiente'">
-          </p-tag>
+          <span class="brand-pill">{{ log.marca }}</span>
+        </td>
+        <td class="fw-semibold text-dark">{{ log.articulo }}</td>
+        <td class="text-muted">{{ log.modificador || '-' }}</td>
+        <td class="text-center">
+          <span class="code-pill" *ngIf="log.idpedido">{{ log.idpedido }}</span>
+          <span class="text-muted" *ngIf="!log.idpedido">-</span>
         </td>
         <td class="text-center">
-          <button 
-            pButton 
-            type="button" 
-            icon="pi pi-code" 
-            class="p-button-rounded p-button-info p-button-text"
-            pTooltip="Ver JSON Pedido"
-            [disabled]="!log.jsonpedido"
-            (click)="verJson(log)">
-          </button>
+          <span
+            class="status-pill"
+            [ngClass]="log.procesado ? 'status-success' : 'status-warning'">
+            <i class="bx" [ngClass]="log.procesado ? 'bx-check-circle' : 'bx-time-five'"></i>
+            {{ log.procesado ? 'Procesado' : 'Pendiente' }}
+          </span>
         </td>
-        <td class="text-center">
-          <button 
-            pButton 
-            type="button" 
-            icon="pi pi-check" 
-            class="p-button-rounded p-button-info p-button-text"
-            pTooltip="Validar"
-            (click)="updateLog(log.id)">
-          </button>
+        <td>
+          <div class="d-flex justify-content-center align-items-center gap-2">
+            <button
+              type="button"
+              class="btn-action-table btn-action-info"
+              pTooltip="Ver JSON Pedido"
+              tooltipPosition="top"
+              [disabled]="!log.jsonpedido"
+              (click)="verJson(log)">
+              <i class="bx bx-code-alt"></i>
+            </button>
+            <button
+              type="button"
+              class="btn-action-table btn-action-success"
+              pTooltip="Validar"
+              tooltipPosition="top"
+              (click)="updateLog(log.id)">
+              <i class="bx bx-check"></i>
+            </button>
+          </div>
         </td>
       </tr>
     </ng-template>
 
     <ng-template pTemplate="emptymessage">
       <tr>
-        <td colspan="9" class="text-center">No se encontraron registros.</td>
+        <td colspan="9">
+          <div class="delivery-empty-state">
+            <i class="bx bx-history"></i>
+            <h6>Sin logs encontrados</h6>
+            <p>No se encontraron registros en el log de diccionario delivery.</p>
+          </div>
+        </td>
       </tr>
     </ng-template>
   </p-table>
 </div>
 
 <!-- Modal para desplegar el JSON -->
-<p-dialog 
-  [(visible)]="displayJsonDialog" 
-  [header]="'Detalle JSON - Pedido: ' + selectedPedidoId" 
-  [modal]="true" 
-  [style]="{ width: '50vw' }" 
-  [breakpoints]="{ '960px': '75vw', '640px': '95vw' }"
-  [draggable]="false" 
-  [resizable]="false">
-  
-  <div class="json-container">
-    <pre><code>{{ selectedJsonFormatted }}</code></pre>
-  </div>
+<p-dialog
+  [(visible)]="displayJsonDialog"
+  [modal]="true"
+  [style]="{ width: '52rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '960px': '92vw', '575px': '100vw' }"
+  [maximizable]="true"
+  [draggable]="false"
+  styleClass="delivery-modal-dialog rw-dialog-mobile-fullscreen">
 
-  <ng-template pTemplate="footer">
-    <p-button 
-      icon="pi pi-check" 
-      (click)="displayJsonDialog = false" 
-      label="Cerrar" 
-      styleClass="p-button-text">
-    </p-button>
-  </ng-template>
-</p-dialog>
-
-<p-toast [breakpoints]="{'920px': {width: '100%', right: '0', left: '0'}}" [showTransformOptions]="'translateY(100%)'"
-  [showTransitionOptions]="'500ms'" [hideTransitionOptions]="'500ms'"
-  [showTransformOptions]="'translateX(100%)'"></p-toast>
-
-  <p-confirmDialog>
-  <ng-template pTemplate="message" let-message>
-    <div class="flex flex-column align-items-center w-full gap-3 border-bottom-1 surface-border">
-      <i class="pi pi-exclamation-circle text-6xl text-primary-500"></i>
-      <p [innerHTML]="message.message"></p>
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx bx-code-alt text-danger"></i>
+        <span>Detalle JSON del Pedido</span>
+      </h4>
+      <span *ngIf="selectedPedidoId" class="rw-ref-pill">
+        {{ selectedPedidoId }}
+      </span>
     </div>
   </ng-template>
-</p-confirmDialog>
+
+  <div class="delivery-modal-body">
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-data"></i>
+          <span>PAYLOAD RECIBIDO</span>
+        </div>
+      </div>
+
+      <div class="json-container">
+        <pre><code>{{ selectedJsonFormatted }}</code></pre>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end">
+      <button
+        type="button"
+        class="btn-rw-secondary"
+        (click)="displayJsonDialog = false">
+        Cerrar
+      </button>
+    </div>
+  </div>
+</p-dialog>
+
+<p-toast
+  [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
+  [showTransformOptions]="'translateX(100%)'"
+  [showTransitionOptions]="'500ms'"
+  [hideTransitionOptions]="'500ms'">
+</p-toast>

@@ -2,7 +2,14 @@ import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../environments/environments';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Articulo, CatMarcasDelivery, ClientesDelivery, ComboDelivery, ComboDeliveryDTO, DiccionarioItem, LogDiccionarioDelivery, ModificadorArt } from '../interfaces/diccionariodelivery';
+import { Articulo } from '../models/articulo.model';
+import { CatMarcasDelivery } from '../models/cat-marcas-delivery.model';
+import { ClientesDelivery } from '../models/clientes-delivery.model';
+import { ComboDelivery } from '../models/combo-delivery.model';
+import { ComboDeliveryDTO } from '../models/combo-delivery-dto.model';
+import { DiccionarioItem } from '../models/diccionario-item.model';
+import { LogDiccionarioDelivery } from '../models/log-diccionario-delivery.model';
+import { ModificadorArt } from '../models/modificador-art.model';
 import { TabCombosDelivery } from '../components/tab-combos-delivery/tab-combos-delivery';
 
 @Injectable({

@@ -1,0 +1,486 @@
+/* Rebel Wings Brand Design Tokens (DESIGN-SYSTEM.md) */
+$rw-primary: #d3152a;
+$rw-primary-soft: #fff1f2;
+$rw-dark: #1e1e24;
+$rw-canvas: #f4f6fa;
+
+/* Semáforo de Datos (DESIGN-SYSTEM.md) */
+$status-danger: #ef4444;
+$status-danger-bg: #fff1f2;
+$status-warning: #f59e0b;
+$status-warning-bg: #fffbeb;
+$status-success: #10b981;
+$status-success-bg: #f0fdf4;
+$status-admin: #8a00da;
+$status-admin-bg: #f3e8ff;
+$status-info: #0f62fe;
+$status-info-bg: #eff6ff;
+
+:host {
+  display: block;
+}
+
+.precios-page-wrapper {
+  background-color: $rw-canvas;
+  min-height: calc(100vh - 64px);
+  padding: 1.5rem 1.5rem 4rem;
+  width: 100%;
+}
+
+.precios-content-container {
+  max-width: 1650px;
+  margin: 0 auto;
+}
+
+.btn-rw-palette {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: $rw-dark;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
+
+  i {
+    font-size: 1.15rem;
+    color: $rw-primary;
+  }
+
+  &:hover {
+    border-color: $rw-primary;
+    background-color: $rw-primary-soft;
+    color: $rw-primary;
+    transform: translateY(-1px);
+  }
+}
+
+/* ==========================================================================
+   Tarjetas KPI Semánticas (Flotando sobre #F4F6FA)
+   ========================================================================== */
+.precios-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.2rem;
+  border-radius: 16px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+  }
+
+  .kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+  }
+
+  .kpi-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .kpi-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .kpi-value {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: $rw-dark;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &.kpi-info .kpi-icon {
+    background-color: $status-info-bg;
+    color: $status-info;
+  }
+
+  &.kpi-admin {
+    .kpi-icon {
+      background-color: $status-admin-bg;
+      color: $status-admin;
+    }
+    .kpi-value {
+      color: $status-admin;
+    }
+  }
+
+  &.kpi-success {
+    .kpi-icon {
+      background-color: $status-success-bg;
+      color: $status-success;
+    }
+    .kpi-value {
+      color: #059669;
+    }
+  }
+
+  &.kpi-warning {
+    .kpi-icon {
+      background-color: $status-warning-bg;
+      color: $status-warning;
+    }
+    .kpi-value {
+      color: #d97706;
+    }
+  }
+}
+
+/* ==========================================================================
+   Barra de Herramientas
+   ========================================================================== */
+.precios-toolbar-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+
+.toolbar-left,
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .search-icon {
+    position: absolute;
+    left: 0.85rem;
+    color: #94a3b8;
+    font-size: 1.15rem;
+    pointer-events: none;
+  }
+
+  .precios-search-input {
+    height: 42px;
+    padding: 0 2.3rem 0 2.4rem;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #334155;
+    width: 280px;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+
+    &::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $rw-primary;
+      box-shadow: 0 0 0 3px rgba(211, 21, 42, 0.12);
+      width: 320px;
+    }
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 0.55rem;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.15rem;
+    border-radius: 50%;
+    cursor: pointer;
+
+    &:hover {
+      color: $rw-primary;
+      background-color: $rw-primary-soft;
+    }
+  }
+}
+
+:host ::ng-deep .rw-dropdown-h42 {
+  height: 42px !important;
+  border-radius: 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  background-color: #ffffff !important;
+  display: flex;
+  align-items: center;
+
+  .p-dropdown-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  &:hover,
+  &.p-focus {
+    border-color: $rw-primary !important;
+  }
+}
+
+.tarifas-legend-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.4rem 0.75rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);
+
+  .legend-title {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    margin-right: 0.15rem;
+  }
+}
+
+.tarifa-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 800;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+/* ==========================================================================
+   Panel de Tabla
+   ========================================================================== */
+.precios-panel-card {
+  background-color: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
+  padding: 1.25rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+}
+
+.table-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.table-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $rw-dark;
+
+  i {
+    font-size: 1.2rem;
+    color: $rw-primary;
+  }
+}
+
+.table-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  background-color: $rw-primary-soft;
+  color: $rw-primary;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+:host ::ng-deep .precios-ayc-table {
+  .p-datatable-thead > tr > th {
+    font-size: 0.73rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #475569;
+    background-color: #f8fafc !important;
+    padding: 0.75rem 0.7rem;
+    border-color: #e2e8f0 !important;
+    white-space: nowrap;
+  }
+
+  .p-datatable-tbody > tr > td {
+    font-size: 0.85rem;
+    padding: 0.65rem 0.7rem;
+    border-color: #f1f5f9 !important;
+    vertical-align: middle;
+  }
+
+  .p-datatable-tbody > tr.precio-row {
+    transition: background-color 0.15s ease;
+
+    &:hover > td {
+      background-color: #f8fafc !important;
+    }
+  }
+}
+
+.region-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: 8px;
+  background-color: $status-info-bg;
+  border: 1px solid #dbeafe;
+  color: #1d4ed8;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.day-price-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  padding: 0.34rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+/* ==========================================================================
+   Botones de Acción en Tabla
+   ========================================================================== */
+.btn-action-table {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #64748b;
+  font-size: 1.1rem;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  }
+
+  &.btn-action-info {
+    background-color: $status-info-bg;
+    color: $status-info;
+    border-color: #bfdbfe;
+  }
+
+  &.btn-action-danger {
+    background-color: $status-danger-bg;
+    color: $status-danger;
+    border-color: #fecaca;
+  }
+}
+
+.precios-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: #64748b;
+
+  i {
+    font-size: 2.5rem;
+    color: #cbd5e1;
+  }
+
+  h6 {
+    margin: 0;
+    font-weight: 800;
+    color: $rw-dark;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #94a3b8;
+  }
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width: 1100px) {
+  .precios-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .precios-page-wrapper {
+    padding: 1rem 0.85rem 3rem;
+  }
+
+  .precios-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar-left,
+  .search-input-wrapper,
+  .search-input-wrapper .precios-search-input,
+  .search-input-wrapper .precios-search-input:focus {
+    width: 100%;
+  }
+}
