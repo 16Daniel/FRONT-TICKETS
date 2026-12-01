@@ -13,7 +13,7 @@ import Swal from 'sweetalert2';
 import { InventarioService } from '../../services/inventario.service';
 
 @Component({
-  selector: 'app-ubicaciones-inventario',
+  selector: 'app-ubicaciones-inventario-dialog',
   standalone: true,
   imports: [
     CommonModule,
@@ -26,11 +26,11 @@ import { InventarioService } from '../../services/inventario.service';
     InputSwitchModule
   ],
   providers: [MessageService, ConfirmationService],
-  templateUrl: './ubicaciones-inventario.component.html',
-  styleUrl: './ubicaciones-inventario.component.scss',
+  templateUrl: './ubicaciones-inventario-dialog.component.html',
+  styleUrl: './ubicaciones-inventario-dialog.component.scss',
 })
 
-export class UbicacionesInventario implements OnInit {
+export class UbicacionesInventarioDialogComponent implements OnInit {
   @Input() visible: boolean = false;
   @Output() closeEvent = new EventEmitter<boolean>();
   @Output() eventoDeGuardado = new EventEmitter<void>();

@@ -1,110 +1,237 @@
-<p-toast></p-toast>
+<p-toast
+  [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
+  [showTransformOptions]="'translateX(100%)'"
+  [showTransitionOptions]="'500ms'"
+  [hideTransitionOptions]="'500ms'">
+</p-toast>
 
-<div>
-    <p-toolbar styleClass="mb-4">
-        <ng-template pTemplate="left">
-            <button pButton pRipple label="Nuevo Combo" icon="pi pi-plus" class="p-button-success mr-2" (click)="openNew()"></button>
-        </ng-template>
-    </p-toolbar>
+<div class="tab-toolbar-bar mb-3">
+  <div class="toolbar-left">
+    <span class="tab-section-hint">
+      <i class="bx bx-layer"></i>
+      <span>Configuración de combos ICG y artículos relacionados</span>
+    </span>
+  </div>
 
-    <p-table #dt [value]="combos" [rows]="10" [paginator]="true" 
-             [globalFilterFields]="['idcombo','articulos']" responsiveLayout="scroll"
-             [rowHover]="true" dataKey="id">
-        <ng-template pTemplate="caption">
-            <div class="flex align-items-center justify-content-between">
-                <h5 class="m-0">Administrar Combos Delivery</h5>
-            </div>
-        </ng-template>
-        <ng-template pTemplate="header">
-            <tr>
-                <th pSortableColumn="id">ID (Registro) <p-sortIcon field="id"></p-sortIcon></th>
-                <th pSortableColumn="idcombo">ID Combo <p-sortIcon field="idcombo"></p-sortIcon></th>
-                <th pSortableColumn="nombrecombo">Nombre <p-sortIcon field="nombrecombo"></p-sortIcon></th>
-                <th pSortableColumn="articulos">Artículos <p-sortIcon field="articulos"></p-sortIcon></th>
-                <th>Acciones</th>
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="body" let-combo>
-            <tr>
-                <td>{{combo.id}}</td>
-                <td>{{combo.idcombo}}</td>
-                 <td>{{combo.nombrecombo}}</td>
-                <td>{{gtenombrearticulos(combo.articulos)}}</td>
-                <td>
-                    <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success mr-2" (click)="editCombo(combo)"></button>
-                    <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-warning" (click)="deleteCombo(combo)"></button>
-                </td>
-            </tr>
-        </ng-template>
-        <ng-template pTemplate="summary">
-            <div class="flex align-items-center justify-content-between">
-                Total: {{combos ? combos.length : 0 }} combos registrados.
-            </div>
-        </ng-template>
-    </p-table>
+  <div class="toolbar-right">
+    <button
+      type="button"
+      class="btn-rw-cta"
+      (click)="openNew()">
+      <i class="bx bx-plus"></i>
+      <span>NUEVO COMBO</span>
+    </button>
+  </div>
 </div>
 
-<p-dialog [(visible)]="comboDialog" [style]="{width: '70%'}" header="Detalles del Combo" [modal]="true" styleClass="p-fluid">
-    <ng-template pTemplate="content">
-        
-     <div class="p-3" style="min-height: 400px;">
+<div class="delivery-panel-card">
+  <div class="table-card-header mb-3">
+    <div class="table-title-group">
+      <i class="bx bx-list-ul"></i>
+      <span>COMBOS DELIVERY</span>
+      <span class="table-count-pill">{{ combos ? combos.length : 0 }}</span>
+    </div>
+  </div>
 
-           <div class="row">
-            <div class="col-md-6">
-                <p>MARCA</p>
-                 <p-dropdown [options]="catmarcas" [(ngModel)]="marcasel" optionLabel="nombre" [filter]="true"
-            filterBy="nombre" [showClear]="false" placeholder="SELECCIONAR MARCA" (onChange)="cargarArticulos()"
-            [style]="{width:'100%'}">
-            <ng-template pTemplate="selectedItem" let-selectedOption>
-                <div class="flex align-items-center gap-2">
-                    <div>{{ selectedOption.nombre }}</div>
-                </div>
-            </ng-template>
-            <ng-template let-dep pTemplate="item">
-                <div class="flex align-items-center gap-2">
-                    <div>{{ dep.nombre }}</div>
-                </div>
-            </ng-template>
-             </p-dropdown>
-            </div>
-            <div class="col-md-6">
-                <p>ARTICULO ICG</p>
-                <p-dropdown [options]="articulos" [(ngModel)]="articulosel" optionLabel="descripcion" [filter]="true"
-            filterBy="descripcion" [showClear]="false" placeholder="SELECCIONAR ARTICULO ICG"
-            [style]="{width:'100%'}">
-            <ng-template pTemplate="selectedItem" let-selectedOption>
-                <div class="flex align-items-center gap-2">
-                    <div>{{ selectedOption.descripcion }}</div>
-                </div>
-            </ng-template>
-            <ng-template let-dep pTemplate="item">
-                <div class="flex align-items-center gap-2">
-                    <div>{{ dep.descripcion }}</div>
-                </div>
-            </ng-template>
-             </p-dropdown>
-            </div>
+  <p-table
+    #dt
+    [value]="combos"
+    [rows]="10"
+    [paginator]="true"
+    [globalFilterFields]="['idcombo', 'nombrecombo', 'articulos']"
+    responsiveLayout="scroll"
+    [rowHover]="true"
+    dataKey="id"
+    styleClass="p-datatable-gridlines table-tk delivery-table">
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="id" class="text-center" style="width: 90px;">ID <p-sortIcon field="id"></p-sortIcon></th>
+        <th pSortableColumn="idcombo" class="text-center">ID COMBO <p-sortIcon field="idcombo"></p-sortIcon></th>
+        <th pSortableColumn="nombrecombo">NOMBRE <p-sortIcon field="nombrecombo"></p-sortIcon></th>
+        <th pSortableColumn="articulos">ARTÍCULOS INCLUIDOS <p-sortIcon field="articulos"></p-sortIcon></th>
+        <th class="text-center" style="width: 110px;">ACCIONES</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-combo>
+      <tr class="delivery-row">
+        <td class="text-center">
+          <span class="code-pill code-pill-muted">{{ combo.id }}</span>
+        </td>
+        <td class="text-center">
+          <span class="code-pill">{{ combo.idcombo }}</span>
+        </td>
+        <td class="fw-bold text-dark">{{ combo.nombrecombo }}</td>
+        <td class="text-muted fw-semibold">{{ gtenombrearticulos(combo.articulos) || '-' }}</td>
+        <td>
+          <div class="d-flex justify-content-center align-items-center gap-2">
+            <button
+              type="button"
+              class="btn-action-table btn-action-info"
+              pTooltip="Editar combo"
+              tooltipPosition="top"
+              (click)="editCombo(combo)">
+              <i class="bx bx-edit"></i>
+            </button>
+            <button
+              type="button"
+              class="btn-action-table btn-action-danger"
+              pTooltip="Eliminar combo"
+              tooltipPosition="top"
+              (click)="deleteCombo(combo)">
+              <i class="bx bx-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5">
+          <div class="delivery-empty-state">
+            <i class="bx bx-layer"></i>
+            <h6>Sin combos registrados</h6>
+            <p>Crea un combo para agrupar los artículos incluidos de ICG.</p>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Modal Crear / Editar Combo -->
+<p-dialog
+  [(visible)]="comboDialog"
+  [style]="{ width: '56rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '1199px': '92vw', '575px': '100vw' }"
+  [maximizable]="true"
+  [modal]="true"
+  [draggable]="false"
+  styleClass="delivery-modal-dialog rw-dialog-mobile-fullscreen"
+  (onHide)="hideDialog()">
+
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx bx-layer text-danger"></i>
+        <span>{{ combo?.id ? 'Actualizar Combo Delivery' : 'Nuevo Combo Delivery' }}</span>
+      </h4>
+      <span *ngIf="combo?.idcombo" class="rw-ref-pill">
+        ICG {{ combo?.idcombo }}
+      </span>
+    </div>
+  </ng-template>
+
+  <div class="delivery-modal-body">
+    <!-- Tarjeta 1: Configuración del Combo -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-package"></i>
+          <span>CONFIGURACIÓN DEL COMBO</span>
         </div>
-   
-    <div class="mt-3">
-        <p>ARTICULOS RELACIONADOS</p>
-            <p-multiSelect 
-    [options]="articulos" 
-    [(ngModel)]="articulosSel" 
-    [filter]="true" 
-    optionLabel="descripcion" 
-    placeholder="" />
-    
+      </div>
+
+      <div class="rw-form-grid">
+        <div class="rw-field-item">
+          <label class="rw-field-label">MARCA</label>
+          <p-dropdown
+            [options]="catmarcas"
+            [(ngModel)]="marcasel"
+            name="marcaCombo"
+            optionLabel="nombre"
+            [filter]="true"
+            filterBy="nombre"
+            [showClear]="false"
+            placeholder="Seleccionar marca..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            (onChange)="cargarArticulos(true)">
+          </p-dropdown>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label">ARTÍCULO PRINCIPAL (ICG)</label>
+          <p-dropdown
+            [options]="articulos"
+            [(ngModel)]="articulosel"
+            name="articuloCombo"
+            optionLabel="descripcion"
+            [filter]="true"
+            filterBy="descripcion"
+            [showClear]="false"
+            placeholder="Seleccionar artículo ICG..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            [disabled]="articulos.length === 0">
+          </p-dropdown>
+        </div>
+      </div>
     </div>
 
-     </div>
+    <!-- Tarjeta 2: Artículos Relacionados -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-list-check"></i>
+          <span>ARTÍCULOS RELACIONADOS</span>
+        </div>
+        <span class="rw-count-pill">
+          {{ articulosSel.length }} {{ articulosSel.length === 1 ? 'seleccionado' : 'seleccionados' }}
+        </span>
+      </div>
 
-    </ng-template>
+      <div class="rw-field-item">
+        <label class="rw-field-label">SELECCIONAR ARTÍCULOS QUE INTEGRAN EL COMBO</label>
+        <p-multiSelect
+          [options]="articulos"
+          [(ngModel)]="articulosSel"
+          [filter]="true"
+          dataKey="codarticulo"
+          optionLabel="descripcion"
+          placeholder="Seleccionar artículos relacionados..."
+          appendTo="body"
+          styleClass="rw-multiselect-h42 w-100"
+          [style]="{ width: '100%' }"
+          [disabled]="articulos.length === 0">
+        </p-multiSelect>
+      </div>
+    </div>
 
-    <ng-template pTemplate="footer">
-        <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text" (click)="hideDialog()"></button>
-        <button pButton pRipple label="Guardar" icon="pi pi-check" class="p-button-text" (click)="saveCombo()"></button>
-    </ng-template>
+    <!-- Pie de acciones -->
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        class="btn-rw-secondary"
+        (click)="hideDialog()">
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        class="btn-rw-cta rw-btn-mobile-full"
+        (click)="saveCombo()">
+        <i class="bx" [ngClass]="combo?.id ? 'bx-save' : 'bx-check-circle'"></i>
+        <span>{{ combo?.id ? 'GUARDAR CAMBIOS' : 'CREAR COMBO' }}</span>
+      </button>
+    </div>
+  </div>
 </p-dialog>
 
-<p-confirmDialog [style]="{width: '450px'}"></p-confirmDialog>
+<p-confirmDialog
+  key="confirmTabCombos"
+  styleClass="dialog-confirm-rw"
+  [style]="{ width: '440px', maxWidth: '92vw' }">
+  <ng-template pTemplate="message" let-message>
+    <div class="confirm-content-wrapper">
+      <div class="confirm-badge badge-danger">
+        <i class="bx bx-trash"></i>
+        <span>ELIMINAR COMBO</span>
+      </div>
+      <p class="confirm-desc">{{ message.message }}</p>
+    </div>
+  </ng-template>
+</p-confirmDialog>

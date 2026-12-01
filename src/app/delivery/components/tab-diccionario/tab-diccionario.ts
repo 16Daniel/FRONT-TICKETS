@@ -1,133 +1,134 @@
 import { ChangeDetectorRef, Component, type OnInit } from '@angular/core';
-import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
-import { Articulo, CatMarcasDelivery, Modificador } from '../../interfaces/diccionariodelivery';
-import { TableModule } from 'primeng/table';
 import { CommonModule } from '@angular/common';
-import Swal from 'sweetalert2'
-import { ButtonModule } from 'primeng/button';
-import { ModalModificadores } from "../../dialogs/modal-modificadores/modal-modificadores";
-import { ModalAgregarArticuloDiccionario } from "../../dialogs/modal-agregar-articulo-diccionario/modal-agregar-articulo-diccionario";
+import { TableModule } from 'primeng/table';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ToolbarModule } from "primeng/toolbar";
+import { TooltipModule } from 'primeng/tooltip';
+
+import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
+import { Articulo, CatMarcasDelivery, Modificador } from '../../interfaces/diccionariodelivery';
+import { ModalModificadores } from '../../dialogs/modal-modificadores/modal-modificadores';
+import { ModalAgregarArticuloDiccionario } from '../../dialogs/modal-agregar-articulo-diccionario/modal-agregar-articulo-diccionario';
+import { SwalRw } from '../../../shared/helpers/swal-rw.helper';
+
 @Component({
   selector: 'app-tab-diccionario',
   standalone: true,
-  imports: [CommonModule, TableModule, ButtonModule, ModalModificadores, ModalAgregarArticuloDiccionario, ToastModule, ConfirmDialogModule, ToolbarModule],
-   providers: [MessageService, ConfirmationService],
+  imports: [
+    CommonModule,
+    TableModule,
+    ModalModificadores,
+    ModalAgregarArticuloDiccionario,
+    ToastModule,
+    ConfirmDialogModule,
+    TooltipModule,
+  ],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './tab-diccionario.html',
   styleUrl: './tab-diccionario.scss',
 })
 export class TabDiccionario implements OnInit {
-    articulos:Articulo[] = []; 
-    modalModificadores:boolean = false;
-    modalAgregarDiccionario:boolean = false;  
-    itemModificadores: Modificador[] = []; 
-    itemdetalles:Articulo|undefined; 
-    catmarcas:CatMarcasDelivery[] = []; 
-   constructor(
-      private diccionarioService: DiccionariodeliveryService,
-      public cdr: ChangeDetectorRef,
-      private messageService: MessageService,
-      private confirmationService: ConfirmationService
-    ) {
-    }
-  
+  articulos: Articulo[] = [];
+  modalModificadores: boolean = false;
+  modalAgregarDiccionario: boolean = false;
+  itemModificadores: Modificador[] = [];
+  itemdetalles: Articulo | undefined;
+  itemAEliminar: Articulo | undefined;
+  catmarcas: CatMarcasDelivery[] = [];
+
+  constructor(
+    private diccionarioService: DiccionariodeliveryService,
+    public cdr: ChangeDetectorRef,
+    private messageService: MessageService,
+    private confirmationService: ConfirmationService,
+  ) {}
+
   ngOnInit(): void {
-    this.cargarMarcas(); 
+    this.cargarMarcas();
     this.cargarDatos();
   }
 
   cargarDatos(): void {
-
-    Swal.fire({
-      target: document.body,
-      allowOutsideClick: false,
-      icon: 'info',
-      text: 'Espere por favor...',
-      didOpen: () => Swal.showLoading(),
-      customClass: {
-        container: 'swal-topmost'
-      }
+    SwalRw.loading({
+      badge: 'Consultando',
+      title: 'Cargando diccionario',
+      text: 'Obteniendo artículos de delivery...',
     });
 
     this.diccionarioService.getEstructura().subscribe({
       next: (data) => {
-        Swal.close();
+        SwalRw.close();
         this.articulos = data;
-        this.cdr.detectChanges(); 
+        this.cdr.detectChanges();
       },
-      error: (err) => 
-        {
-          console.error('Error al cargar datos', err)
-          Swal.close();
-        }
+      error: (err) => {
+        console.error('Error al cargar datos', err);
+        SwalRw.close();
+      },
     });
   }
- 
-  mostrarModificadores(item:Articulo)
-  {  
-     this.itemModificadores = []; 
-      this.itemModificadores = item.modificadores; 
-      this.modalModificadores = true; 
-      this.itemdetalles = item; 
+
+  mostrarModificadores(item: Articulo): void {
+    this.itemModificadores = [...(item.modificadores || [])];
+    this.itemdetalles = { ...item };
+    this.modalModificadores = true;
   }
 
-  mostrarmodalAgregar()
-  {
-    this.modalAgregarDiccionario = true; 
+  mostrarmodalAgregar(): void {
+    this.modalAgregarDiccionario = true;
   }
 
-    showMessage(sev: string, summ: string, det: string) {
+  showMessage(sev: string, summ: string, det: string): void {
     this.messageService.add({ severity: sev, summary: summ, detail: det });
   }
-      borrarArticulo(id: number) {
-    this.confirmationService.confirm({
-      header: 'Confirmación',
-      message: `¿Está seguro que desea eliminar el modificador?`,
-      acceptLabel: 'Aceptar', // 🔥 Cambia "Yes" por "Aceptar"
-      rejectLabel: 'Cancelar', // 🔥 Cambia "No" por "Cancelar"
-      acceptIcon: 'pi pi-check mr-2',
-      rejectIcon: 'pi pi-times mr-2',
-      acceptButtonStyleClass: 'btn bg-p-b p-3',
-      rejectButtonStyleClass: 'btn btn-light me-3 p-3',
 
+  borrarArticulo(item: Articulo): void {
+    this.itemAEliminar = item;
+    this.confirmationService.confirm({
+      key: 'confirmTabDiccionario',
+      header: '¿Eliminar artículo?',
+      message: '¿Está seguro que desea eliminar este artículo del diccionario?',
+      acceptLabel: 'Sí, eliminar',
+      rejectLabel: 'Cancelar',
+      acceptIcon: 'pi pi-trash',
+      rejectIcon: 'pi pi-times',
+      acceptButtonStyleClass: 'btn-confirm-accept',
+      rejectButtonStyleClass: 'btn-confirm-reject',
       accept: () => {
-        this.diccionarioService.deleteItem(id).subscribe({
-          next: data => {
-            this.articulos = this.articulos.filter(x=> x.id != id); 
-            this.showMessage('success', 'Success', 'Eliminado correctamente');
+        this.diccionarioService.deleteItem(item.id).subscribe({
+          next: () => {
+            this.articulos = this.articulos.filter((x) => x.id != item.id);
+            this.itemAEliminar = undefined;
+            this.showMessage('success', 'Correcto', 'Eliminado correctamente');
             this.cdr.detectChanges();
           },
-          error: error => {
-            console.log(error);
-          }
+          error: (error) => {
+            console.error(error);
+            this.itemAEliminar = undefined;
+            this.showMessage('error', 'Error', 'No se pudo eliminar el artículo');
+          },
         });
       },
-      reject: () => { },
+      reject: () => {
+        this.itemAEliminar = undefined;
+      },
     });
-
   }
 
+  cargarMarcas(): void {
+    this.diccionarioService.getMarcasDelivery().subscribe({
+      next: (data) => {
+        this.catmarcas = data;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al cargar datos', err);
+      },
+    });
+  }
 
-    cargarMarcas()
-      {
-        
-            this.diccionarioService.getMarcasDelivery().subscribe({
-              next: (data) => {
-                this.catmarcas = data;
-                this.cdr.detectChanges(); 
-              },
-              error: (err) => 
-                {
-                  console.error('Error al cargar datos', err)
-                }
-            });
-      }
-
-  getNombreMarca(id:number):string
-  {
-    return this.catmarcas.filter(x=> x.id == id)[0].nombre; 
+  getNombreMarca(id: number): string {
+    return this.catmarcas.find((x) => x.id == id)?.nombre || '-';
   }
 }

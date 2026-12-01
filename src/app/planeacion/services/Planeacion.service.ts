@@ -3,8 +3,8 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environments';
-import { ITproducto } from '../../planeacion/interfaces/Planecion';
-import { Merma } from '../interfaces/Merma';
+import { ITproducto } from '../models/producto.model';
+import { Merma } from '../models/merma.model';
 
 @Injectable({
   providedIn: 'root'

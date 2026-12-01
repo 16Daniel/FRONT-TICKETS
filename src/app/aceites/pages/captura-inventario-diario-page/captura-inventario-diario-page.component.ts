@@ -7,8 +7,8 @@ import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 import { Usuario } from '../../../usuarios/models/usuario.model';
-import { UbicacionesInventario } from '../../../planeacion/dialog/ubicaciones-inventario/ubicaciones-inventario.component';
-import { Inventario, InvModel } from '../../../planeacion/interfaces/inventario.model';
+import { UbicacionesInventarioDialogComponent } from '../../../planeacion/dialog/ubicaciones-inventario-dialog/ubicaciones-inventario-dialog.component';
+import { Inventario, InvModel } from '../../../planeacion/models/inventario.model';
 import { InventarioService } from '../../../planeacion/services/inventario.service';
 
 @Component({
@@ -18,7 +18,7 @@ import { InventarioService } from '../../../planeacion/services/inventario.servi
     CommonModule,
     TableModule,
     FormsModule,
-    UbicacionesInventario,
+    UbicacionesInventarioDialogComponent,
     ConfirmDialogModule
   ],
   providers: [ConfirmationService, DatePipe],

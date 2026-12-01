@@ -1,25 +1,19 @@
 import { ChangeDetectorRef, Component, type OnInit } from '@angular/core';
-import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
-import { ConfirmationService, MessageService } from 'primeng/api';
 import { CommonModule } from '@angular/common';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
-import { TagModule } from 'primeng/tag';
-import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
+
+import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
 import { LogDiccionarioDelivery } from '../../interfaces/diccionariodelivery';
 
 @Component({
   selector: 'app-tab-log-diccionario-delivery',
   standalone: true,
-  imports: [CommonModule, ToastModule, ConfirmDialogModule,TableModule,
-    DialogModule,
-    ButtonModule,
-    TagModule,
-    TooltipModule,],
-  providers: [MessageService, ConfirmationService],
+  imports: [CommonModule, ToastModule, TableModule, DialogModule, TooltipModule],
+  providers: [MessageService],
   templateUrl: './tab-log-diccionario-delivery.html',
   styleUrl: './tab-log-diccionario-delivery.scss',
 })
@@ -27,63 +21,64 @@ export class TabLogDiccionarioDelivery implements OnInit {
   logs: LogDiccionarioDelivery[] = [];
   loading: boolean = true;
 
-  // Variables para la vista modal del JSON
   displayJsonDialog: boolean = false;
   selectedJsonFormatted: string = '';
   selectedPedidoId: string = '';
 
-  ngOnInit(): void { this.cargarLogs(); }
-     constructor(
-        private diccionarioService: DiccionariodeliveryService,
-        public cdr: ChangeDetectorRef,
-        private messageService: MessageService,
-        private confirmationService: ConfirmationService
-      ) {
-      }
+  constructor(
+    private diccionarioService: DiccionariodeliveryService,
+    public cdr: ChangeDetectorRef,
+    private messageService: MessageService,
+  ) {}
 
-        showMessage(sev: string, summ: string, det: string) {
+  ngOnInit(): void {
+    this.cargarLogs();
+  }
+
+  showMessage(sev: string, summ: string, det: string): void {
     this.messageService.add({ severity: sev, summary: summ, detail: det });
   }
 
-      cargarLogs(): void {
-        this.loading = true; 
+  cargarLogs(): void {
+    this.loading = true;
     this.diccionarioService.getLogs().subscribe({
       next: (data) => {
         this.logs = data;
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Error al obtener los logs', err);
         this.loading = false;
-      }
+        this.cdr.detectChanges();
+      },
     });
   }
-   
-   updateLog(idl:number): void {
-    this.loading = true; 
+
+  updateLog(idl: number): void {
+    this.loading = true;
     this.diccionarioService.updateLog(idl).subscribe({
-      next: (data) => {
-        this.showMessage('success', 'Success', 'Procesado correctamente');
+      next: () => {
+        this.showMessage('success', 'Correcto', 'Procesado correctamente');
         this.loading = false;
-        this.cargarLogs(); 
+        this.cargarLogs();
       },
       error: (err) => {
         console.error('Error al actualizar el log', err);
         this.loading = false;
-      }
+        this.showMessage('error', 'Error', 'No se pudo procesar el log');
+      },
     });
   }
 
-  // Método para formatear e inspeccionar el JSON
   verJson(log: LogDiccionarioDelivery): void {
     this.selectedPedidoId = log.idpedido || `ID Log: ${log.id}`;
-    
+
     if (log.jsonpedido) {
       try {
         const parsed = JSON.parse(log.jsonpedido);
         this.selectedJsonFormatted = JSON.stringify(parsed, null, 2);
-      } catch (e) {
-        // En caso de que no sea un JSON válido
+      } catch {
         this.selectedJsonFormatted = log.jsonpedido;
       }
     } else {
@@ -92,5 +87,4 @@ export class TabLogDiccionarioDelivery implements OnInit {
 
     this.displayJsonDialog = true;
   }
-
 }

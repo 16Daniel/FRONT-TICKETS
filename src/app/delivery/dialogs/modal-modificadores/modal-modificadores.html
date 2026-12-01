@@ -1,147 +1,258 @@
-<p-dialog header="MODIFICADORES" [modal]="true" [(visible)]="visible" [style]="{ width: '80%' }"
-    [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }" [maximizable]="true" (onHide)="onHide()">
-    <div class="p-3" style="min-height: 400px;">
-     
-          <div class="row mb-3">
-            <div class="col-md-3">
-                <p>MARCA</p>
-                 <p-dropdown [options]="catmarcas" [(ngModel)]="marcasel" optionLabel="nombre" [filter]="true"
-            filterBy="nombre" [showClear]="false" placeholder="SELECCIONAR MARCA" [disabled]="true"
-            [style]="{width:'100%'}">
-            <ng-template pTemplate="selectedItem" let-selectedOption>
-                <div class="flex align-items-center gap-2">
-                    <div>{{ selectedOption.nombre }}</div>
-                </div>
-            </ng-template>
-            <ng-template let-dep pTemplate="item">
-                <div class="flex align-items-center gap-2">
-                    <div>{{ dep.nombre }}</div>
-                </div>
-            </ng-template>
-             </p-dropdown>
-            </div>
-            <div class="col-md-3">
-                <p>NOMBRE EN APP</p>
-                <input class="form-control p-1 h-42" type="text" [(ngModel)]="formnombreapp">
-            </div>
-            <div class="col-md-4">
-                <p>ARTICULO ICG</p>
-                <input type="text" class="form-control h-42" [(ngModel)]="itemDetalles!.nombreicg" disabled/>
-            </div>
-            <div class="col-md-2">
-                <p>&nbsp;</p>
-                <p-button icon="pi pi-save"  severity="success" [style]="{'border-radius':'20%'}" (onClick)="actualizarA()"/>
-            </div>
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '68rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '1199px': '92vw', '575px': '100vw' }"
+  [maximizable]="true"
+  [draggable]="false"
+  styleClass="delivery-modal-dialog rw-dialog-mobile-fullscreen"
+  (onHide)="onHide()">
+
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx bx-sliders text-danger"></i>
+        <span>Editar Artículo y Modificadores</span>
+      </h4>
+      <span *ngIf="itemDetalles?.codIcg" class="rw-ref-pill">
+        ICG {{ itemDetalles?.codIcg }}
+      </span>
+    </div>
+  </ng-template>
+
+  <div class="delivery-modal-body" *ngIf="itemDetalles">
+    <!-- Tarjeta 1: Artículo Principal -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-package"></i>
+          <span>ARTÍCULO PRINCIPAL</span>
         </div>
-  
-    
-    <div class="row mt-3 mb-3">
-        <p>AGREGAR MODIFICADOR</p>
-        <div class="col-md-4">
-            <P>ARTÍCULO ICG</P>
-             <p-dropdown [options]="modificadoresart" [(ngModel)]="modificadorSel" optionLabel="descripcion" [filter]="true"
-            filterBy="descripcion" [showClear]="false" placeholder="SELECCIONAR ARTICULO ICG"
-            [style]="{width:'100%'}">
-            <ng-template pTemplate="selectedItem" let-selectedOption>
-                <div class="flex align-items-center gap-2">
-                    <div>{{ selectedOption.descripcion }}</div>
-                </div>
-            </ng-template>
-            <ng-template let-dep pTemplate="item">
-                <div class="flex align-items-center gap-2">
-                    <div>{{ dep.descripcion }}</div>
-                </div>
-            </ng-template>
-             </p-dropdown>
+      </div>
+
+      <div class="rw-article-edit-grid">
+        <div class="rw-field-item">
+          <label class="rw-field-label">MARCA</label>
+          <p-dropdown
+            [options]="catmarcas"
+            [(ngModel)]="marcasel"
+            name="marcaEdit"
+            optionLabel="nombre"
+            [filter]="true"
+            filterBy="nombre"
+            [showClear]="false"
+            placeholder="Seleccionar marca..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }"
+            [disabled]="true">
+          </p-dropdown>
         </div>
-        <div class="col-md-4" *ngIf="modificadorSel != undefined">
-            <p>NOMBRE EN APP</p>
-            <input type="text" class="form-control h-42"  [(ngModel)]="modificadorSel!.nombreapp"/>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="nombreAppEdit">NOMBRE EN APP</label>
+          <input
+            id="nombreAppEdit"
+            class="form-control h-42 rw-input"
+            type="text"
+            [(ngModel)]="formnombreapp">
         </div>
-        <div class="col-md-4">
-            <p>&nbsp;</p>
-            <p-button icon="pi pi-plus"  severity="success" [style]="{'border-radius':'20%'}"  (onClick)="agregarModificador()"
-            [disabled]="marcasel == undefined || modificadorSel == undefined || modificadorSel.nombreapp == ''"/>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="articuloIcgEdit">ARTÍCULO ICG</label>
+          <input
+            id="articuloIcgEdit"
+            type="text"
+            class="form-control h-42 rw-input-readonly"
+            [(ngModel)]="itemDetalles.nombreicg"
+            disabled>
         </div>
+
+        <div class="rw-field-item rw-field-action">
+          <label class="rw-field-label">&nbsp;</label>
+          <button
+            type="button"
+            class="btn-rw-cta w-100"
+            (click)="actualizarA()">
+            <i class="bx bx-save"></i>
+            <span>ACTUALIZAR</span>
+          </button>
+        </div>
+      </div>
     </div>
 
-    <p-table [value]="data" [tableStyle]="{ 'min-width': '50rem' }" styleClass="p-datatable-gridlines table-tk" [scrollable]="true" scrollHeight="62vh">
-    <ng-template pTemplate="header">
-        <tr>
-            <th>
-                <p-columnFilter 
-                    type="text" 
-                    field="tienda" 
-                    placeholder="MARCA" 
-                    ariaLabel="MARCA" />
-            </th>
-            <th>
-                <p-columnFilter 
-                    type="text" 
-                    field="nombre" 
-                    placeholder="NOMBRE" 
-                    ariaLabel="NOMBRE" />
-            </th>
-            <th>
-                <p-columnFilter 
-                    type="text" 
-                    field="codIcg" 
-                    placeholder="COD ARTÍCULO" 
-                    ariaLabel="COD ARTÍCULO" />
-            </th>
-             <th>
-                <p-columnFilter 
-                    type="text" 
-                    field="nombreicg" 
-                    placeholder="NOMBRE ICG" 
-                    ariaLabel="NOMBRE ICG" />
-            </th>
-             <th>
-                <p-columnFilter 
-                    type="text" 
-                    field="nombremodificador" 
-                    placeholder="NOMBRE MODIFICADOR" 
-                    ariaLabel="NOMBRE MODIFICADOR" />
-            </th>
-            <th></th>
-            <th></th>
-        </tr>
-        <tr>
-            <th pSortableColumn="tienda" >MARCA <p-sortIcon field="tienda" /></th>
-            <th pSortableColumn="nombre" >NOMBRE APP <p-sortIcon field="nombre" /></th>
-            <th pSortableColumn="codIcg" >COD ARTÍCULO <p-sortIcon field="codIcg" /></th>
-            <th pSortableColumn="nombreicg" >NOMBRE ICG <p-sortIcon field="nombreicg" /></th>
-            <th pSortableColumn="nombremodificador" >NOMBRE MODIFICADOR <p-sortIcon field="nombremodificador" /></th>
-            <th></th>   
-            <th></th>
-        </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-product>
-        <tr>
-            <td>{{ getNombreMarca(product.tienda)  }}</td>
-             <td><input type="text" class="form-control p-2" [(ngModel)]="product.nombre" [ngClass]="{'border border-danger': product.nombre == ''}"></td>
-            <td>{{ product.codIcg }}</td>
-            <td>{{ product.nombreicg }}</td>
-            <td>{{ product.nombremodificador }}</td>
-            <td> <p-button icon="pi pi-save"  severity="success" [style]="{'border-radius':'20%'}" (onClick)="actualizarM(product)"/></td>
-            <td> <p-button icon="pi pi-times"  severity="danger" [style]="{'border-radius':'20%'}"  (onClick)="borrarmodifcador(product.id)" /></td>
-        </tr>
-    </ng-template>
-</p-table>
+    <!-- Tarjeta 2: Agregar Modificador -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-plus-circle"></i>
+          <span>AGREGAR NUEVO MODIFICADOR</span>
+        </div>
+      </div>
 
-   
+      <div class="rw-add-mod-grid">
+        <div class="rw-field-item">
+          <label class="rw-field-label">ARTÍCULO ICG / MODIFICADOR</label>
+          <p-dropdown
+            [options]="modificadoresart"
+            [(ngModel)]="modificadorSel"
+            name="modificadorSel"
+            optionLabel="descripcion"
+            [filter]="true"
+            filterBy="descripcion"
+            [showClear]="false"
+            placeholder="Seleccionar modificador ICG..."
+            appendTo="body"
+            styleClass="rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }">
+          </p-dropdown>
+        </div>
+
+        <div class="rw-field-item" *ngIf="modificadorSel != undefined">
+          <label class="rw-field-label" for="nuevoModApp">NOMBRE EN APP</label>
+          <input
+            id="nuevoModApp"
+            type="text"
+            class="form-control h-42 rw-input"
+            placeholder="Nombre como aparece en app..."
+            [(ngModel)]="modificadorSel.nombreapp">
+        </div>
+
+        <div class="rw-field-item rw-field-action">
+          <label class="rw-field-label">&nbsp;</label>
+          <button
+            type="button"
+            class="btn-rw-cta w-100"
+            [disabled]="marcasel == undefined || modificadorSel == undefined || !(modificadorSel.nombreapp || '').trim()"
+            (click)="agregarModificador()">
+            <i class="bx bx-plus"></i>
+            <span>AGREGAR</span>
+          </button>
+        </div>
+      </div>
     </div>
+
+    <!-- Tarjeta 3: Tabla de Modificadores -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-list-ul"></i>
+          <span>MODIFICADORES REGISTRADOS</span>
+        </div>
+        <span class="rw-count-pill">
+          {{ data.length }} {{ data.length === 1 ? 'modificador' : 'modificadores' }}
+        </span>
+      </div>
+
+      <p-table
+        [value]="data"
+        [tableStyle]="{ 'min-width': '52rem' }"
+        styleClass="p-datatable-gridlines table-tk delivery-modal-table"
+        [scrollable]="true"
+        scrollHeight="42vh">
+        <ng-template pTemplate="header">
+          <tr class="filter-row">
+            <th>
+              <p-columnFilter type="text" field="tienda" placeholder="Marca..." ariaLabel="MARCA" />
+            </th>
+            <th>
+              <p-columnFilter type="text" field="nombre" placeholder="Nombre..." ariaLabel="NOMBRE" />
+            </th>
+            <th>
+              <p-columnFilter type="text" field="codIcg" placeholder="Código..." ariaLabel="COD ARTÍCULO" />
+            </th>
+            <th>
+              <p-columnFilter type="text" field="nombreicg" placeholder="Nombre ICG..." ariaLabel="NOMBRE ICG" />
+            </th>
+            <th>
+              <p-columnFilter type="text" field="nombremodificador" placeholder="Modificador..." ariaLabel="NOMBRE MODIFICADOR" />
+            </th>
+            <th style="width: 105px;"></th>
+          </tr>
+          <tr>
+            <th pSortableColumn="tienda">MARCA <p-sortIcon field="tienda" /></th>
+            <th pSortableColumn="nombre">NOMBRE APP <p-sortIcon field="nombre" /></th>
+            <th pSortableColumn="codIcg" class="text-center">COD. ARTÍCULO <p-sortIcon field="codIcg" /></th>
+            <th pSortableColumn="nombreicg">NOMBRE ICG <p-sortIcon field="nombreicg" /></th>
+            <th pSortableColumn="nombremodificador">NOMBRE MODIFICADOR <p-sortIcon field="nombremodificador" /></th>
+            <th class="text-center" style="width: 105px;">ACCIONES</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-product>
+          <tr>
+            <td class="fw-semibold">{{ getNombreMarca(product.tienda) }}</td>
+            <td>
+              <input
+                type="text"
+                class="form-control rw-table-input"
+                [(ngModel)]="product.nombre"
+                [ngClass]="{ 'is-invalid-rw': !product.nombre?.trim() }">
+            </td>
+            <td class="text-center">
+              <span class="code-pill">{{ product.codIcg }}</span>
+            </td>
+            <td class="text-dark">{{ product.nombreicg }}</td>
+            <td class="text-muted">{{ product.nombremodificador }}</td>
+            <td>
+              <div class="d-flex justify-content-center align-items-center gap-2">
+                <button
+                  type="button"
+                  class="btn-action-table btn-action-success"
+                  pTooltip="Guardar cambio"
+                  tooltipPosition="top"
+                  (click)="actualizarM(product)">
+                  <i class="bx bx-save"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn-action-table btn-action-danger"
+                  pTooltip="Eliminar modificador"
+                  tooltipPosition="top"
+                  (click)="borrarmodifcador(product.id)">
+                  <i class="bx bx-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6">
+              <div class="rw-empty-inline">
+                <i class="bx bx-sliders"></i>
+                <span>Este artículo no tiene modificadores registrados.</span>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    <!-- Pie de acciones -->
+    <div class="d-flex justify-content-end">
+      <button
+        type="button"
+        class="btn-rw-secondary"
+        (click)="onHide()">
+        Cerrar
+      </button>
+    </div>
+  </div>
 </p-dialog>
 
-<p-toast [breakpoints]="{'920px': {width: '100%', right: '0', left: '0'}}" [showTransformOptions]="'translateY(100%)'"
-  [showTransitionOptions]="'500ms'" [hideTransitionOptions]="'500ms'"
-  [showTransformOptions]="'translateX(100%)'"></p-toast>
-
-  <p-confirmDialog>
+<p-confirmDialog
+  key="confirmModalModificadores"
+  styleClass="dialog-confirm-rw"
+  [style]="{ width: '440px', maxWidth: '92vw' }">
   <ng-template pTemplate="message" let-message>
-    <div class="flex flex-column align-items-center w-full gap-3 border-bottom-1 surface-border">
-      <i class="pi pi-exclamation-circle text-6xl text-primary-500"></i>
-      <p [innerHTML]="message.message"></p>
+    <div class="confirm-content-wrapper">
+      <div class="confirm-badge badge-danger">
+        <i class="bx bx-trash"></i>
+        <span>ELIMINAR MODIFICADOR</span>
+      </div>
+      <p class="confirm-desc">{{ message.message }}</p>
     </div>
   </ng-template>
 </p-confirmDialog>

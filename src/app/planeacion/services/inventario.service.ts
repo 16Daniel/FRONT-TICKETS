@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environments';
-import { Inventario } from '../interfaces/inventario.model';
+import { Inventario } from '../models/inventario.model';
 
 @Injectable({
   providedIn: 'root'

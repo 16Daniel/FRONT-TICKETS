@@ -64,7 +64,7 @@
     </div>
 </div>
 
-<app-ubicaciones-inventario 
+<app-ubicaciones-inventario-dialog 
 *ngIf="modalubicaciones" 
 [visible]="modalubicaciones" 
 (closeEvent)="modalubicaciones = false"
@@ -73,7 +73,7 @@
 [descripcion]="descripcion"
 [umedida]="itemumedida"
 (eventoDeGuardado)="actualizarUbicaciones()"
-></app-ubicaciones-inventario>
+></app-ubicaciones-inventario-dialog>
 
   <p-confirmDialog>
   <ng-template pTemplate="message" let-message>

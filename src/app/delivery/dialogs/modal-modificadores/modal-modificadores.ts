@@ -1,250 +1,226 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, Output, type OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Optional, Output, type OnInit } from '@angular/core';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { TableModule } from 'primeng/table';
-import { ToastModule } from 'primeng/toast';
+import { DropdownModule } from 'primeng/dropdown';
+import { TooltipModule } from 'primeng/tooltip';
+import { FormsModule } from '@angular/forms';
+
 import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
 import { Articulo, DiccionarioItem, Modificador, ModificadorArt } from '../../interfaces/diccionariodelivery';
-import { DropdownModule } from 'primeng/dropdown';
-import { FormsModule } from '@angular/forms';
-import Swal from 'sweetalert2'
+import { SwalRw } from '../../../shared/helpers/swal-rw.helper';
+
 @Component({
   selector: 'app-modal-modificadores',
   standalone: true,
-    imports: [DialogModule, CommonModule, TableModule, ToastModule, ConfirmDialogModule,DropdownModule,FormsModule],
-    providers: [MessageService, ConfirmationService],
+  imports: [DialogModule, CommonModule, TableModule, ConfirmDialogModule, DropdownModule, TooltipModule, FormsModule],
+  providers: [ConfirmationService],
   templateUrl: './modal-modificadores.html',
   styleUrl: './modal-modificadores.scss',
 })
 export class ModalModificadores implements OnInit {
- @Input() visible:boolean = false; 
- @Input() data:Modificador[] = []; 
- @Output() closeEvent = new EventEmitter<boolean>(); 
- @Input() itemDetalles:Articulo|undefined = undefined; 
- @Output() UpdateEvent = new EventEmitter<void>();
-   catmarcas:any[] = []; 
-   marcasel:any = undefined;
-   formnombreapp:string =""
- modificadoresart:ModificadorArt[] = [];
- modificadorSel:ModificadorArt|undefined = undefined;  
+  @Input() visible: boolean = false;
+  @Input() data: Modificador[] = [];
+  @Output() closeEvent = new EventEmitter<boolean>();
+  @Input() itemDetalles: Articulo | undefined = undefined;
+  @Output() UpdateEvent = new EventEmitter<void>();
+
+  catmarcas: any[] = [];
+  marcasel: any = undefined;
+  formnombreapp: string = '';
+  modificadoresart: ModificadorArt[] = [];
+  modificadorSel: ModificadorArt | undefined = undefined;
+
   constructor(
     public cdr: ChangeDetectorRef,
     public apiserv: DiccionariodeliveryService,
-    private messageService: MessageService,
-    private confirmationService: ConfirmationService) { }
+    private confirmationService: ConfirmationService,
+    @Optional() private messageService?: MessageService,
+  ) {}
 
-    ngOnInit(): void {
-      if(this.itemDetalles != undefined)
-        {
-          this.cargarMarcas(); 
-          this.formnombreapp = this.itemDetalles.nombre; 
-          this.consultarModificadores();
-        }
+  ngOnInit(): void {
+    if (this.itemDetalles != undefined) {
+      this.cargarMarcas();
+      this.formnombreapp = this.itemDetalles.nombre;
+      this.consultarModificadores();
+    }
   }
 
-  showMessage(sev: string, summ: string, det: string) {
-    this.messageService.add({ severity: sev, summary: summ, detail: det });
+  showMessage(sev: string, summ: string, det: string): void {
+    if (this.messageService) {
+      this.messageService.add({ severity: sev, summary: summ, detail: det });
+    } else {
+      SwalRw.alert({
+        variant: sev === 'error' ? 'critical' : 'info',
+        badge: summ,
+        title: summ,
+        htmlMessage: det,
+      });
+    }
   }
 
-  onHide() {
-    this.closeEvent.emit(); // Cerrar modal
+  onHide(): void {
+    this.closeEvent.emit(false);
   }
 
-    borrarmodifcador(id: number) {
+  borrarmodifcador(id: number): void {
     this.confirmationService.confirm({
-      header: 'Confirmación',
-      message: `¿Está seguro que desea eliminar el modificador?`,
-      acceptLabel: 'Aceptar', // 🔥 Cambia "Yes" por "Aceptar"
-      rejectLabel: 'Cancelar', // 🔥 Cambia "No" por "Cancelar"
-      acceptIcon: 'pi pi-check mr-2',
-      rejectIcon: 'pi pi-times mr-2',
-      acceptButtonStyleClass: 'btn bg-p-b p-3',
-      rejectButtonStyleClass: 'btn btn-light me-3 p-3',
-
+      key: 'confirmModalModificadores',
+      header: '¿Eliminar modificador?',
+      message: '¿Está seguro que desea eliminar este modificador?',
+      acceptLabel: 'Sí, eliminar',
+      rejectLabel: 'Cancelar',
+      acceptIcon: 'pi pi-trash',
+      rejectIcon: 'pi pi-times',
+      acceptButtonStyleClass: 'btn-confirm-accept',
+      rejectButtonStyleClass: 'btn-confirm-reject',
       accept: () => {
         this.apiserv.deleteItem(id).subscribe({
-          next: data => {
-            this.data = this.data.filter(x=> x.id != id); 
-            this.showMessage('success', 'Success', 'Eliminado correctamente');
+          next: () => {
+            this.data = this.data.filter((x) => x.id != id);
+            this.showMessage('success', 'Correcto', 'Eliminado correctamente');
             this.cdr.detectChanges();
           },
-          error: error => {
-            console.log(error);
-          }
+          error: (error) => {
+            console.error(error);
+            this.showMessage('error', 'Error', 'No se pudo eliminar el modificador');
+          },
         });
       },
-      reject: () => { },
+      reject: () => {},
+    });
+  }
+
+  cargarMarcas(): void {
+    SwalRw.loading({
+      badge: 'Cargando',
+      title: 'Cargando marcas',
+      text: 'Obteniendo información del artículo...',
     });
 
+    this.apiserv.getMarcasDelivery().subscribe({
+      next: (data) => {
+        this.catmarcas = data;
+        this.marcasel = this.catmarcas.find((x) => x.id == this.itemDetalles!.tienda);
+        SwalRw.close();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al cargar datos', err);
+        SwalRw.close();
+      },
+    });
   }
-  
-      cargarMarcas()
-    {
-       Swal.fire({
-            target: document.body,
-            allowOutsideClick: false,
-            icon: 'info',
-            text: 'Espere por favor...',
-            didOpen: () => Swal.showLoading(),
-            customClass: {
-              container: 'swal-topmost'
-            }
-          });
-      
-          this.apiserv.getMarcasDelivery().subscribe({
-            next: (data) => {
-              this.catmarcas = data;
 
-              this.marcasel = this.catmarcas.filter(x=> x.id == this.itemDetalles!.tienda)[0]
-
-              Swal.close()
-              this.cdr.detectChanges(); 
-            },
-            error: (err) => 
-              {
-                console.error('Error al cargar datos', err)
-                Swal.close();
-              }
-          });
+  actualizarM(item: Modificador): void {
+    if ((item.nombre ?? '').trim() === '') {
+      this.showMessage('warn', 'Atención', 'El nombre no puede ir vacío');
+      return;
     }
 
-  actualizarM(item:Modificador)
-  {
-    if(item.nombre == '')
-      {
-        this.showMessage('info','Error','El nombre no puede ir vacío')
-        return; 
-      }
-    let data:DiccionarioItem = 
-    {
-      id:item.id,
+    const data: DiccionarioItem = {
+      id: item.id,
       tienda: item.tienda,
       nombre: item.nombre,
       codIcg: item.codIcg,
-      esModificador:true, 
+      esModificador: true,
       codModificador: item.codModificador,
-      idMenu:item.idMenu, 
-    }; 
-   
-     this.apiserv.updateItem(data).subscribe({
-          next: data => { 
-            this.showMessage('success', 'Success', 'Actualizado correctamente');
-            this.cdr.detectChanges();
-          },
-          error: error => {
-            console.log(error);
-          }
-        });
+      idMenu: item.idMenu,
+    };
 
+    this.apiserv.updateItem(data).subscribe({
+      next: () => {
+        this.showMessage('success', 'Correcto', 'Actualizado correctamente');
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error(error);
+        this.showMessage('error', 'Error', 'No se pudo actualizar el modificador');
+      },
+    });
   }
 
-   actualizarA()
-  { 
-    if(this.formnombreapp == '')
-      {
-        this.showMessage('info','Error','El nombre no puede ir vacío')
-        return; 
-      }
-    let data:DiccionarioItem = 
-    {
-      id:this.itemDetalles!.id,
+  actualizarA(): void {
+    if (this.formnombreapp.trim() === '') {
+      this.showMessage('warn', 'Atención', 'El nombre no puede ir vacío');
+      return;
+    }
+
+    const data: DiccionarioItem = {
+      id: this.itemDetalles!.id,
       tienda: this.marcasel.id,
       nombre: this.formnombreapp,
       codIcg: this.itemDetalles!.codIcg,
-      esModificador:false, 
+      esModificador: false,
       codModificador: this.itemDetalles!.codModificador,
-      idMenu:this.itemDetalles!.idMenu, 
-    }; 
-   
-     this.apiserv.updateItem(data).subscribe({
-          next: data => { 
-            this.showMessage('success', 'Success', 'Actualizado correctamente');
-            this.cdr.detectChanges();
-          },
-          error: error => {
-            console.log(error);
-          }
-        });
+      idMenu: this.itemDetalles!.idMenu,
+    };
 
-  }
-  getNombreMarca(id:number):string
-  {
-    return this.catmarcas.filter(x=> x.id == id)[0].nombre; 
+    this.apiserv.updateItem(data).subscribe({
+      next: () => {
+        this.showMessage('success', 'Correcto', 'Artículo actualizado correctamente');
+        this.UpdateEvent.emit();
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error(error);
+        this.showMessage('error', 'Error', 'No se pudo actualizar el artículo');
+      },
+    });
   }
 
+  getNombreMarca(id: number): string {
+    return this.catmarcas.find((x) => x.id == id)?.nombre || '-';
+  }
 
-    consultarModificadores()
-    {
-       Swal.fire({
-            target: document.body,
-            allowOutsideClick: false,
-            icon: 'info',
-            text: 'Espere por favor...',
-            didOpen: () => Swal.showLoading(),
-            customClass: {
-              container: 'swal-topmost'
-            }
-          });
-      
-          this.apiserv.getModificadoresArt(this.itemDetalles!.codIcg).subscribe({
-            next: (data) => {
-              Swal.close();
-              this.modificadoresart = data;
-              this.cdr.detectChanges(); 
-            },
-            error: (err) => 
-              {
-                console.error('Error al cargar datos', err)
-                Swal.close();
-              }
-          });
-    }
+  consultarModificadores(): void {
+    this.apiserv.getModificadoresArt(this.itemDetalles!.codIcg).subscribe({
+      next: (data) => {
+        this.modificadoresart = data;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al cargar datos', err);
+      },
+    });
+  }
 
+  agregarModificador(): void {
+    if (!this.modificadorSel || !this.marcasel) return;
 
-    agregarModificador()
-    {  
-      let data = []; 
-      let itm =
-              {
-                Id: 0,
-                Tienda: this.marcasel!.id,
-                Nombre: this.modificadorSel!.nombreapp,
-                Codicg: this.modificadorSel!.codarticulo,
-                Esmodificador: true,
-                Codmodificador: this.modificadorSel!.codmodificador,
-                Idmenu: this.itemDetalles!.codIcg
-              }; 
-              data.push(itm);
+    const data = [
+      {
+        Id: 0,
+        Tienda: this.marcasel.id,
+        Nombre: this.modificadorSel.nombreapp,
+        Codicg: this.modificadorSel.codarticulo,
+        Esmodificador: true,
+        Codmodificador: this.modificadorSel.codmodificador,
+        Idmenu: this.itemDetalles!.codIcg,
+      },
+    ];
 
-           Swal.fire({
-                target: document.body,
-                allowOutsideClick: false,
-                icon: 'info',
-                text: 'Espere por favor...',
-                didOpen: () => Swal.showLoading(),
-                customClass: {
-                  container: 'swal-topmost'
-                }
-              });
-          
-              this.apiserv.createItem(data).subscribe({
-                next: (data) => {
-                  Swal.close(); 
-                  this.showMessage('success','Success','Agregado correctamente'); 
-                   setTimeout(() => {
-                    this.onHide(); 
-                    this.UpdateEvent.emit(); 
-                    }, 1500);
-                    this.cdr.detectChanges(); 
-                },
-                error: (err) => 
-                  {
-                    console.error('Error al cargar datos', err)
-                    Swal.close();
-                  }
-              });
-    }
+    SwalRw.loading({
+      badge: 'Guardando',
+      title: 'Agregando modificador',
+      text: 'Registrando modificador...',
+    });
 
+    this.apiserv.createItem(data).subscribe({
+      next: () => {
+        SwalRw.close();
+        this.showMessage('success', 'Correcto', 'Modificador agregado correctamente');
+        this.UpdateEvent.emit();
+        this.closeEvent.emit(false);
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al guardar modificador', err);
+        SwalRw.close();
+        this.showMessage('error', 'Error', 'No se pudo agregar el modificador');
+      },
+    });
+  }
 }

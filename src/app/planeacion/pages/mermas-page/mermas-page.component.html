@@ -1,101 +1,279 @@
-<div class="pt-5">
-  <h3 class="text-center">MERMAS</h3>
+<div class="mermas-page-wrapper">
+  <div class="mermas-content-container">
 
-  <div class="row m-0 mt-3">
-    <div class="col-auto">
-      <p>FECHA INICIO</p>
-      <p-calendar [(ngModel)]="fechaini" [iconDisplay]="'input'" [showIcon]="true" inputId="icondisplay"
-        dateFormat="dd/mm/yy" [style]="{width:'100%'}" />
-    </div>
-    <div class="col-auto">
-      <p>FECHA FIN</p>
-      <p-calendar [(ngModel)]="fechafin" [iconDisplay]="'input'" [showIcon]="true" inputId="icondisplay"
-        dateFormat="dd/mm/yy" [style]="{width:'100%'}" />
-    </div>
-    <div class="col-auto" *ngIf="this.usuario.idRol != '2' || this.usuario.id == this.idServicio">
-      <p>SUCURSALES</p>
-      <p-multiSelect [options]="sucursales" [(ngModel)]="sucursalesSel" [filter]="true" optionLabel="nombre"
-        placeholder="SELECCIONAR SUCURSALES" [style]="{width:'100%'}" />
+    <!-- Encabezado de Página Reutilizable -->
+    <app-page-header
+      subtitle="PLANEACIÓN Y CONTROL"
+      title="Control de Mermas">
+      <button
+        type="button"
+        class="btn-rw-excel"
+        [disabled]="mermas.length === 0"
+        (click)="exportToExcel()">
+        <i class="bx bx-spreadsheet"></i>
+        <span>EXPORTAR EXCEL</span>
+      </button>
+    </app-page-header>
+
+    <!-- Tarjetas KPI Semánticas (Flotando sobre el lienzo #F4F6FA) -->
+    <div class="mermas-kpi-grid mb-4">
+      <div class="kpi-card kpi-info">
+        <div class="kpi-icon"><i class="bx bx-dollar-circle"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Total Mermas</span>
+          <span class="kpi-value">{{ totalMermaGeneral | currency }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-warning">
+        <div class="kpi-icon"><i class="bx bx-error-circle"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Merma Operativa</span>
+          <span class="kpi-value">{{ totalMermaOperativa | currency }}</span>
+          <span class="kpi-sub">{{ porcentajeOperativa | number:'1.0-1' }}% del total</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-danger">
+        <div class="kpi-icon"><i class="bx bx-package"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Merma Proveedor</span>
+          <span class="kpi-value">{{ totalMermaProveedor | currency }}</span>
+          <span class="kpi-sub">{{ porcentajeProveedor | number:'1.0-1' }}% del total</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-admin">
+        <div class="kpi-icon"><i class="bx" [ngClass]="resumido ? 'bx-store' : 'bx-list-ul'"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">{{ resumido ? 'Sucursales' : 'Artículos' }}</span>
+          <span class="kpi-value">{{ resumido ? dataTabR.length : dataTabD.length }}</span>
+          <span class="kpi-sub">{{ resumido ? 'Vista resumida' : 'Vista detallada' }}</span>
+        </div>
+      </div>
     </div>
 
-    <div class="col-auto">
-      <p>RESUMEN</p>
-      <div class=" h-42 p-2"> <p-inputSwitch [(ngModel)]="resumido" /></div>
+    <!-- Tarjeta de Filtros y Parámetros de Consulta -->
+    <div class="mermas-filter-card mb-4">
+      <div class="filter-card-header">
+        <div class="filter-card-title">
+          <i class="bx bx-filter-alt"></i>
+          <span>PARÁMETROS DE CONSULTA</span>
+        </div>
+
+        <div class="filter-actions-group">
+          <button
+            type="button"
+            class="btn-rw-cta"
+            (click)="obtenerMermas()">
+            <i class="bx bx-search"></i>
+            <span>CONSULTAR</span>
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="filters-grid"
+        [class.has-branches]="usuario.idRol != '2' || usuario.id == idServicio">
+        <div class="filter-field">
+          <label class="rw-form-label" for="fechaInicio">Fecha Inicio</label>
+          <p-calendar
+            [(ngModel)]="fechaini"
+            [iconDisplay]="'input'"
+            [showIcon]="true"
+            inputId="fechaInicio"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+            styleClass="rw-calendar-h42 w-100"
+            [style]="{ width: '100%' }" />
+        </div>
+
+        <div class="filter-field">
+          <label class="rw-form-label" for="fechaFin">Fecha Fin</label>
+          <p-calendar
+            [(ngModel)]="fechafin"
+            [iconDisplay]="'input'"
+            [showIcon]="true"
+            inputId="fechaFin"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+            styleClass="rw-calendar-h42 w-100"
+            [style]="{ width: '100%' }" />
+        </div>
+
+        <div
+          class="filter-field"
+          *ngIf="usuario.idRol != '2' || usuario.id == idServicio">
+          <label class="rw-form-label" for="sucursalesSelect">Sucursales</label>
+          <p-multiSelect
+            inputId="sucursalesSelect"
+            [options]="sucursales"
+            [(ngModel)]="sucursalesSel"
+            [filter]="true"
+            optionLabel="nombre"
+            placeholder="Seleccionar sucursales..."
+            appendTo="body"
+            styleClass="rw-multiselect-h42 w-100"
+            [style]="{ width: '100%' }" />
+        </div>
+
+        <div class="filter-field">
+          <label class="rw-form-label">Modo de Vista</label>
+          <label class="vista-switch-box" for="switchResumen">
+            <span class="vista-switch-label">
+              <i class="bx" [ngClass]="resumido ? 'bx-bar-chart-square' : 'bx-detail'"></i>
+              <span>{{ resumido ? 'Resumen por sucursal' : 'Detalle por artículo' }}</span>
+            </span>
+            <p-inputSwitch
+              inputId="switchResumen"
+              [(ngModel)]="resumido" />
+          </label>
+        </div>
+      </div>
     </div>
 
-    <div class="col-auto">
-      <p>&nbsp;</p>
-      <button class="btn bg-p-b h-42" (click)="obtenerMermas()"><i class='bx bx-search'></i>&nbsp;CONSULTAR</button>
+    <!-- Contenedor Principal: Tabla Detallada -->
+    <div class="mermas-panel-card" *ngIf="!resumido">
+      <div class="table-card-header mb-3">
+        <div class="table-title-group">
+          <i class="bx bx-table"></i>
+          <span>DETALLE DE MERMAS POR ARTÍCULO</span>
+          <span class="table-count-pill">{{ dataTabD.length }}</span>
+        </div>
+
+        <div class="legend-pills">
+          <span class="legend-item legend-warning"><span class="dot"></span>Merma Operativa</span>
+          <span class="legend-item legend-danger"><span class="dot"></span>Merma Proveedor</span>
+        </div>
+      </div>
+
+      <p-table
+        [value]="dataTabD"
+        id="tablaD"
+        [tableStyle]="{ 'min-width': '64rem' }"
+        [scrollable]="true"
+        scrollHeight="58vh"
+        styleClass="p-datatable-gridlines table-tk mermas-table"
+        [paginator]="false"
+        [rows]="100">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="th-base text-start">SUCURSAL</th>
+            <th class="th-base text-start">ARTÍCULO</th>
+            <th class="th-base text-end">PRECIO</th>
+
+            <th class="th-warning text-end">$ MERMA OPERATIVA</th>
+            <th class="th-warning text-center">UNIDADES</th>
+            <th class="th-warning text-center">%</th>
+
+            <th class="th-danger text-end">$ MERMA PROVEEDOR</th>
+            <th class="th-danger text-center">UNIDADES</th>
+            <th class="th-danger text-center">%</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-product>
+          <tr class="merma-row">
+            <td class="text-start fw-bold text-dark">{{ product.sucursal }}</td>
+            <td class="text-start desc-cell fw-semibold">{{ product.articulo }}</td>
+            <td class="text-end fw-semibold text-muted">${{ product.precio | number:'1.2-2' }}</td>
+
+            <td class="text-end fw-bold amount-warning">${{ product.mermaoperativa | number:'1.2-2' }}</td>
+            <td class="text-center fw-semibold">{{ product.umo | number:'1.0-2' }}</td>
+            <td class="text-center">
+              <span class="percent-pill pill-warning">{{ product.pmo | number:'1.0-0' }}%</span>
+            </td>
+
+            <td class="text-end fw-bold amount-danger">${{ product.mermaproveedor | number:'1.2-2' }}</td>
+            <td class="text-center fw-semibold">{{ product.ump | number:'1.0-2' }}</td>
+            <td class="text-center">
+              <span class="percent-pill pill-danger">{{ product.pmp | number:'1.0-0' }}%</span>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="9">
+              <div class="mermas-empty-state">
+                <i class="bx bx-line-chart-down"></i>
+                <h6>Sin mermas consultadas</h6>
+                <p>Selecciona un rango de fechas y sucursales, luego presiona <strong>CONSULTAR</strong>.</p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
     </div>
 
-    <div class="col-auto">
-      <p>&nbsp;</p>
-      <button class="btn btn-success" [disabled]="mermas.length == 0" (click)="exportToExcel()"><img width="26"
-          height="26" src="https://img.icons8.com/fluency/40/microsoft-excel-2019.png"
-          alt="microsoft-excel-2019" />&nbsp;EXCEL</button>
+    <!-- Contenedor Principal: Tabla Resumida -->
+    <div class="mermas-panel-card" *ngIf="resumido">
+      <div class="table-card-header mb-3">
+        <div class="table-title-group">
+          <i class="bx bx-bar-chart-square"></i>
+          <span>RESUMEN DE MERMAS POR SUCURSAL</span>
+          <span class="table-count-pill">{{ dataTabR.length }}</span>
+        </div>
+
+        <div class="legend-pills">
+          <span class="legend-item legend-warning"><span class="dot"></span>Merma Operativa</span>
+          <span class="legend-item legend-danger"><span class="dot"></span>Merma Proveedor</span>
+        </div>
+      </div>
+
+      <p-table
+        [value]="dataTabR"
+        id="tablaR"
+        [tableStyle]="{ 'min-width': '52rem' }"
+        [scrollable]="true"
+        scrollHeight="58vh"
+        styleClass="p-datatable-gridlines table-tk mermas-table"
+        [paginator]="false"
+        [rows]="100">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="th-base text-start">SUCURSAL</th>
+            <th class="th-warning text-end">$ MERMA OPERATIVA</th>
+            <th class="th-warning text-center">% OPERATIVA</th>
+            <th class="th-danger text-end">$ MERMA PROVEEDOR</th>
+            <th class="th-danger text-center">% PROVEEDOR</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-product>
+          <tr class="merma-row">
+            <td class="text-start fw-bold text-dark">{{ product.sucursal }}</td>
+            <td class="text-end fw-bold amount-warning">${{ product.mermaoperativa | number:'1.2-2' }}</td>
+            <td class="text-center">
+              <span class="percent-pill pill-warning">{{ product.pmo | number:'1.0-0' }}%</span>
+            </td>
+            <td class="text-end fw-bold amount-danger">${{ product.mermaproveedor | number:'1.2-2' }}</td>
+            <td class="text-center">
+              <span class="percent-pill pill-danger">{{ product.pmp | number:'1.0-0' }}%</span>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="5">
+              <div class="mermas-empty-state">
+                <i class="bx bx-bar-chart-square"></i>
+                <h6>Sin resumen de mermas</h6>
+                <p>Selecciona un rango de fechas y sucursales, luego presiona <strong>CONSULTAR</strong>.</p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
     </div>
 
   </div>
-
-  <div class="m-3" *ngIf="!resumido">
-    <p-table [value]="dataTabD" id="tablaD" [tableStyle]="{'min-width': '60rem', 'padding':'10px'}" [scrollable]="true"
-      scrollHeight="700px" styleClass="p-datatable-gridlines" [paginator]="false" [rows]="100">
-      <ng-template pTemplate="header">
-        <tr>
-          <th class="bg-primary bg-opacity-50">SUCURSAL</th>
-          <th class="bg-primary bg-opacity-50">ARTÍCULO</th>
-          <th class="bg-primary bg-opacity-50">PRECIO</th>
-
-          <th class="bg-warning bg-opacity-50">$ MERMA OPERATIVA</th>
-          <th class="bg-warning bg-opacity-50">UNIDADES</th>
-          <th class="bg-warning bg-opacity-50">%</th>
-          <th class="bg-danger bg-opacity-50">$ MERMA PROVEEDOR</th>
-          <th class="bg-danger bg-opacity-50">UNIDADES</th>
-          <th class="bg-danger bg-opacity-50">%</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-product>
-        <tr>
-          <td>{{ product.sucursal }}</td>
-          <td>{{ product.articulo }}</td>
-          <td>{{ product.precio | number:'1.0-2' }}</td>
-          <td>${{ product.mermaoperativa | number:'1.0-2'}}</td>
-          <td>{{ product.umo | number:'1.0-2'}}</td>
-          <td>{{ product.pmo | number:'1.0-0'}}%</td>
-          <td>${{ product.mermaproveedor | number:'1.0-2'}}</td>
-          <td>{{ product.ump | number:'1.0-2'}}</td>
-          <td>{{ product.pmp | number:'1.0-0'}}%</td>
-        </tr>
-      </ng-template>
-    </p-table>
-
-  </div>
-
-
-  <div class="m-3" *ngIf="resumido">
-    <p-table [value]="dataTabR" id="tablaR" [tableStyle]="{'min-width': '60rem', 'padding':'10px'}" [scrollable]="true"
-      scrollHeight="700px" styleClass="p-datatable-gridlines" [paginator]="false" [rows]="100">
-      <ng-template pTemplate="header">
-        <tr>
-          <th class="bg-primary bg-opacity-50">SUCURSAL</th>
-          <th class="bg-warning bg-opacity-50">$ MERMA OPERATIVA</th>
-          <th class="bg-warning bg-opacity-50">%</th>
-          <th class="bg-danger bg-opacity-50">$ MERMA PROVEEDOR</th>
-          <th class="bg-danger bg-opacity-50">%</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-product>
-        <tr>
-          <td>{{ product.sucursal }}</td>
-          <td>${{ product.mermaoperativa | number:'1.0-2'}}</td>
-          <td>{{ product.pmo | number:'1.0-0'}}%</td>
-          <td>${{ product.mermaproveedor | number:'1.0-2'}}</td>
-          <td>{{ product.pmp | number:'1.0-0'}}%</td>
-        </tr>
-      </ng-template>
-    </p-table>
-
-  </div>
-
-
 </div>
+
+<p-toast
+  [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
+  [showTransformOptions]="'translateX(100%)'"
+  [showTransitionOptions]="'500ms'"
+  [hideTransitionOptions]="'500ms'">
+</p-toast>
