@@ -1,0 +1,328 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '64rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '1199px': '92vw', '575px': '100vw' }"
+  [maximizable]="true"
+  [draggable]="false"
+  styleClass="ubicaciones-inventario-dialog rw-dialog-mobile-fullscreen"
+  (onHide)="onHide()">
+
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx bx-box text-danger"></i>
+        <span>Conteo de Inventario</span>
+      </h4>
+      <span *ngIf="umedida" class="rw-ref-pill">
+        Unidad: {{ umedida }}
+      </span>
+    </div>
+  </ng-template>
+
+  <div class="ubicaciones-modal-body">
+
+    <!-- Tarjeta de Resumen del Artículo y Modo -->
+    <div class="rw-form-card">
+      <div class="article-summary-header">
+        <div class="article-meta">
+          <span class="article-subtitle">ARTÍCULO EN CAPTURA</span>
+          <h5 class="article-title">{{ descripcion || 'Sin descripción' }}</h5>
+        </div>
+
+        <div class="total-badge-box">
+          <span class="total-label">TOTAL CAPTURADO</span>
+          <span class="total-value">{{ total }} {{ umedida }}</span>
+        </div>
+      </div>
+
+      <!-- Switch Calculadora Gráfica (solo ml / pza) -->
+      <div
+        class="tarjeta-switch-calculadora mt-3"
+        [class.is-active]="vistaPorcentajes"
+        *ngIf="!loading && (umedida.toLocaleLowerCase() === 'ml' || umedida.toLocaleLowerCase() === 'pza')">
+        <div class="switch-info-group">
+          <div class="switch-icon-circle">
+            <i class="bx bx-calculator"></i>
+          </div>
+          <div class="switch-text-content">
+            <label class="switch-title" for="switchCalcGrafica">
+              Calculadora Gráfica
+            </label>
+            <span class="switch-helper">
+              Usa fracciones visuales ({{ umedida.toLocaleLowerCase() === 'ml' ? 'botellas' : 'cajas' }}) o cambia a captura numérica directa.
+            </span>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <span class="status-pill" [ngClass]="vistaPorcentajes ? 'status-active' : 'status-inactive'">
+            <span class="status-dot"></span>
+            {{ vistaPorcentajes ? 'ACTIVA' : 'DIRECTA' }}
+          </span>
+          <div class="form-check form-switch m-0 d-flex align-items-center">
+            <input
+              class="form-check-input switch-rw m-0"
+              type="checkbox"
+              role="switch"
+              id="switchCalcGrafica"
+              [(ngModel)]="vistaPorcentajes"
+              (ngModelChange)="cambiarEstado($event)">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estado Cargando -->
+    <div class="rw-form-card loading-card" *ngIf="loading">
+      <div class="lds-ring">
+        <div></div>
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <span class="loading-text">Cargando presentaciones...</span>
+    </div>
+
+    <!-- Contenido Principal -->
+    <ng-container *ngIf="!loading">
+
+      <!-- Vista Calculadora Gráfica -->
+      <ng-container *ngIf="vistaPorcentajes">
+        <div class="rw-form-card" *ngFor="let item of ubicaciones; let i = index">
+          <div class="rw-card-header">
+            <div class="rw-card-title">
+              <i class="bx bx-map-pin"></i>
+              <span>{{ item.ubicacion }}</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+              <span class="subtotal-pill">{{ item.uds || 0 }} {{ umedida }}</span>
+              <button
+                type="button"
+                class="btn-action-table btn-action-danger"
+                title="Eliminar ubicación"
+                (click)="borrar(i)">
+                <i class="bx bx-trash"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="rw-field-item mb-3">
+            <label class="rw-field-label">PRESENTACIÓN</label>
+            <select class="form-select h-42 rw-select" [(ngModel)]="item.presentacion">
+              <option value="-1">Seleccionar presentación...</option>
+              <option [value]="itemp" *ngFor="let itemp of presentaciones">
+                PRESENTACIÓN {{ itemp }} {{ umedida }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Fracciones ML (Botellas) -->
+          <div class="fractions-grid" *ngIf="umedida.toLocaleLowerCase() === 'ml'">
+            <div class="fraction-card">
+              <span class="fraction-tag">1 Entera</span>
+              <img src="/assets/img/RW-IT--ICONOS INVENTARIO-25_RW- BOTELLA 1.png" width="84" height="84" alt="Botella 1">
+              <div class="stepper-controls">
+                <button type="button" class="btn-stepper btn-minus" (click)="restarInv(item, 1)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-minus"></i>
+                </button>
+                <input type="number" class="stepper-value" [(ngModel)]="item.p1" [disabled]="true">
+                <button type="button" class="btn-stepper btn-plus" (click)="incrementarInv(item, 1)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-plus"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="fraction-card">
+              <span class="fraction-tag">3/4</span>
+              <img src="/assets/img/RW-IT--ICONOS INVENTARIO-25_RW- BOTELLA 3-4.png" width="84" height="84" alt="Botella 3/4">
+              <div class="stepper-controls">
+                <button type="button" class="btn-stepper btn-minus" (click)="restarInv(item, 2)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-minus"></i>
+                </button>
+                <input type="number" class="stepper-value" [(ngModel)]="item.p2" [disabled]="true">
+                <button type="button" class="btn-stepper btn-plus" (click)="incrementarInv(item, 2)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-plus"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="fraction-card">
+              <span class="fraction-tag">1/2</span>
+              <img src="/assets/img/RW-IT--ICONOS INVENTARIO-25_ RW-BOTELLA 1-2.png" width="84" height="84" alt="Botella 1/2">
+              <div class="stepper-controls">
+                <button type="button" class="btn-stepper btn-minus" (click)="restarInv(item, 3)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-minus"></i>
+                </button>
+                <input type="number" class="stepper-value" [(ngModel)]="item.p3" [disabled]="true">
+                <button type="button" class="btn-stepper btn-plus" (click)="incrementarInv(item, 3)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-plus"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="fraction-card">
+              <span class="fraction-tag">1/4</span>
+              <img src="/assets/img/RW-IT--ICONOS INVENTARIO-25_RW-BOTELLA 1-4.png" width="84" height="84" alt="Botella 1/4">
+              <div class="stepper-controls">
+                <button type="button" class="btn-stepper btn-minus" (click)="restarInv(item, 4)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-minus"></i>
+                </button>
+                <input type="number" class="stepper-value" [(ngModel)]="item.p4" [disabled]="true">
+                <button type="button" class="btn-stepper btn-plus" (click)="incrementarInv(item, 4)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fracciones PZA (Cajas) -->
+          <div class="fractions-grid" *ngIf="umedida.toLocaleLowerCase() === 'pza'">
+            <div class="fraction-card">
+              <span class="fraction-tag">1 Entera</span>
+              <img src="/assets/img/RW-IT--ICONOS INVENTARIO-25_RW-CAJA 1 .png" width="84" height="84" alt="Caja 1">
+              <div class="stepper-controls">
+                <button type="button" class="btn-stepper btn-minus" (click)="restarInv(item, 1)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-minus"></i>
+                </button>
+                <input type="number" class="stepper-value" [(ngModel)]="item.p1" [disabled]="true">
+                <button type="button" class="btn-stepper btn-plus" (click)="incrementarInv(item, 1)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-plus"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="fraction-card">
+              <span class="fraction-tag">3/4</span>
+              <img src="/assets/img/RW-IT--ICONOS INVENTARIO-25_RW- CAJA 3-4 .png" width="84" height="84" alt="Caja 3/4">
+              <div class="stepper-controls">
+                <button type="button" class="btn-stepper btn-minus" (click)="restarInv(item, 2)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-minus"></i>
+                </button>
+                <input type="number" class="stepper-value" [(ngModel)]="item.p2" [disabled]="true">
+                <button type="button" class="btn-stepper btn-plus" (click)="incrementarInv(item, 2)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-plus"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="fraction-card">
+              <span class="fraction-tag">1/2</span>
+              <img src="/assets/img/RW-IT--ICONOS INVENTARIO-25_ RW-CAJA 1-2.png" width="84" height="84" alt="Caja 1/2">
+              <div class="stepper-controls">
+                <button type="button" class="btn-stepper btn-minus" (click)="restarInv(item, 3)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-minus"></i>
+                </button>
+                <input type="number" class="stepper-value" [(ngModel)]="item.p3" [disabled]="true">
+                <button type="button" class="btn-stepper btn-plus" (click)="incrementarInv(item, 3)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-plus"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="fraction-card">
+              <span class="fraction-tag">1/4</span>
+              <img src="/assets/img/RW-IT--ICONOS INVENTARIO-25_RW-CAJA 1-4.png" width="84" height="84" alt="Caja 1/4">
+              <div class="stepper-controls">
+                <button type="button" class="btn-stepper btn-minus" (click)="restarInv(item, 4)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-minus"></i>
+                </button>
+                <input type="number" class="stepper-value" [(ngModel)]="item.p4" [disabled]="true">
+                <button type="button" class="btn-stepper btn-plus" (click)="incrementarInv(item, 4)" [disabled]="item.presentacion == '-1'">
+                  <i class="bx bx-plus"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Vista Captura Directa -->
+      <div class="rw-form-card" *ngIf="!vistaPorcentajes">
+        <div class="rw-card-header">
+          <div class="rw-card-title">
+            <i class="bx bx-list-ul"></i>
+            <span>CAPTURA DIRECTA POR UBICACIÓN</span>
+          </div>
+          <span class="rw-count-pill">{{ ubicaciones.length }} ubicaciones</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table rw-locations-table mb-0">
+            <thead>
+              <tr>
+                <th>UBICACIÓN</th>
+                <th style="width: 180px;">CANTIDAD</th>
+                <th class="text-center">UNIDAD DE MEDIDA</th>
+                <th class="text-center" style="width: 90px;">QUITAR</th>
+              </tr>
+            </thead>
+            <tbody id="bodytab">
+              <tr *ngFor="let item of ubicaciones; let i = index">
+                <td class="fw-bold text-dark">{{ item.ubicacion }}</td>
+                <td>
+                  <input
+                    class="form-control h-42 rw-input text-center"
+                    [(ngModel)]="item.uds"
+                    type="number"
+                    min="0"
+                    step="any"
+                    (input)="gettotal()">
+                </td>
+                <td class="text-center">
+                  <span class="unit-pill">{{ umedida }}</span>
+                </td>
+                <td class="text-center">
+                  <button
+                    type="button"
+                    class="btn-action-table btn-action-danger"
+                    title="Borrar ubicación"
+                    (click)="borrar(i)">
+                    <i class="bx bx-trash"></i>
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="ubicaciones.length === 0">
+                <td colspan="4" class="text-center text-muted py-4">
+                  No hay ubicaciones agregadas. Haz clic en "Agregar ubicación".
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Botón Agregar Ubicación -->
+      <div class="d-flex justify-content-start">
+        <button
+          type="button"
+          class="btn-rw-add-location"
+          (click)="addubicacion()">
+          <i class="bx bx-plus-circle"></i>
+          <span>AGREGAR UBICACIÓN</span>
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- Pie de acciones -->
+    <div class="d-flex justify-content-end gap-2 pt-2">
+      <button
+        type="button"
+        class="btn-rw-secondary"
+        (click)="onHide()">
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        class="btn-rw-cta rw-btn-mobile-full"
+        [disabled]="ubicaciones.length === 0 || loading"
+        (click)="guardarcalculoinv()">
+        <i class="bx bx-save"></i>
+        <span>GUARDAR CONTEO</span>
+      </button>
+    </div>
+
+  </div>
+</p-dialog>

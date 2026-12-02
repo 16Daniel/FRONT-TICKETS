@@ -1,21 +1,34 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, type OnInit } from '@angular/core';
 import { TableModule } from 'primeng/table';
-import Swal from 'sweetalert2';
 import { FormsModule } from '@angular/forms';
 import { InputSwitchModule } from 'primeng/inputswitch';
-import { ConfirmationService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { TooltipModule } from 'primeng/tooltip';
+import { ToastModule } from 'primeng/toast';
 
-import { ModalAgregarMedidaComponent } from '../../dialog/Modal-agregar-medida/Modal-agregar-medida.component';
-import { ITproducto } from '../../interfaces/Planecion';
-import { PlaneacionService } from '../../services/Planeacion.service';
+import { AgregarMedidaDialogComponent } from '../../dialog/agregar-medida-dialog/agregar-medida-dialog.component';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { ITproducto } from '../../models/producto.model';
+import { PlaneacionService } from '../../services/planeacion.service';
+import { SwalRw } from '../../../shared/helpers/swal-rw.helper';
 
 @Component({
   selector: 'app-diccionario-page',
   standalone: true,
-  imports: [CommonModule, TableModule, ModalAgregarMedidaComponent, FormsModule, InputSwitchModule, ConfirmDialogModule],
-  providers: [ConfirmationService],
+  imports: [
+    CommonModule,
+    TableModule,
+    AgregarMedidaDialogComponent,
+    PageHeaderComponent,
+    FormsModule,
+    InputSwitchModule,
+    ConfirmDialogModule,
+    TooltipModule,
+    ToastModule,
+  ],
+  providers: [ConfirmationService, MessageService],
   templateUrl: './diccionario-page.component.html',
   styleUrl: './diccionario-page.component.scss',
 })
@@ -25,166 +38,229 @@ export default class DiccionarioPageComponent implements OnInit {
   public diccionarioFiltro: ITproducto[] = [];
   public modalEditar: boolean = false;
   public itemSel: ITproducto | undefined;
+  public itemAEliminar: ITproducto | undefined;
 
   // filtros
-  public filtroCodart: string = "";
-  public filtroDescripcion: string = "";
-  public filtroReferencia: string = "";
-  public filtroNumIdentificacion: string = "";
-  public filtroRfc: string = ""
-  public filtroProveedor: string = "";
+  public filtroCodart: string = '';
+  public filtroDescripcion: string = '';
+  public filtroReferencia: string = '';
+  public filtroNumIdentificacion: string = '';
+  public filtroRfc: string = '';
+  public filtroProveedor: string = '';
   public filtroPlanecionFalse: boolean = true;
   public filtroPlanecionTrue: boolean = true;
 
-  constructor(public apiserv: PlaneacionService, public cdr: ChangeDetectorRef, private confirmationService: ConfirmationService,) { }
+  constructor(
+    public apiserv: PlaneacionService,
+    public cdr: ChangeDetectorRef,
+    private confirmationService: ConfirmationService,
+    private messageService: MessageService,
+  ) {}
 
   ngOnInit(): void {
     this.getDiccionario();
   }
 
-  getDiccionario() {
-    this.loading = true;
-    Swal.showLoading();
-    this.apiserv.getDiccionario().subscribe({
-      next: data => {
-        this.diccionario = data;
-        this.diccionarioFiltro = data;
-        this.loading = false;
-        Swal.close();
-        this.cdr.detectChanges();
-      },
-      error: error => {
-        Swal.close();
-        console.log(error);
-      }
-    });
-
+  get totalPlaneacionActiva(): number {
+    return this.diccionarioFiltro.filter((x) => x.planeacion === true).length;
   }
 
-  getDiccionario2() {
-    this.loading = true;
-    Swal.showLoading();
-    this.apiserv.getDiccionario().subscribe({
-      next: data => {
-        this.diccionario = data;
-        this.loading = false;
-        Swal.close();
-        this.cdr.detectChanges();
-      },
-      error: error => {
-        Swal.close();
-        console.log(error);
-      }
-    });
-
+  get totalSinPlaneacion(): number {
+    return this.diccionarioFiltro.filter((x) => x.planeacion === false).length;
   }
 
-  abrirModalEditar(item: ITproducto) {
-    this.itemSel = item;
+  get hayFiltrosActivos(): boolean {
+    return Boolean(
+      this.filtroCodart.trim() ||
+      this.filtroDescripcion.trim() ||
+      this.filtroReferencia.trim() ||
+      this.filtroNumIdentificacion.trim() ||
+      this.filtroRfc.trim() ||
+      this.filtroProveedor.trim() ||
+      !this.filtroPlanecionFalse ||
+      !this.filtroPlanecionTrue
+    );
+  }
+
+  getDiccionario(): void {
+    this.loading = true;
+    SwalRw.loading({
+      badge: 'Consultando',
+      title: 'Cargando diccionario',
+      text: 'Obteniendo equivalencias de artículos...',
+    });
+
+    this.apiserv.getDiccionario().subscribe({
+      next: (data) => {
+        this.diccionario = data;
+        this.aplicarFiltros();
+        this.loading = false;
+        SwalRw.close();
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        this.loading = false;
+        SwalRw.close();
+        console.error(error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo cargar el diccionario.',
+        });
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  getDiccionario2(): void {
+    this.loading = true;
+    SwalRw.loading({
+      badge: 'Actualizando',
+      title: 'Actualizando tabla',
+      text: 'Sincronizando cambios del diccionario...',
+    });
+
+    this.apiserv.getDiccionario().subscribe({
+      next: (data) => {
+        this.diccionario = data;
+        this.aplicarFiltros();
+        this.loading = false;
+        SwalRw.close();
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        this.loading = false;
+        SwalRw.close();
+        console.error(error);
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  abrirModalEditar(item: ITproducto): void {
+    this.itemSel = { ...item };
     this.modalEditar = true;
   }
 
-  filtrarCodigointerno() {
-    if (this.filtroCodart == "") {
-      this.diccionarioFiltro = this.diccionario;
-    } else {
-      this.diccionarioFiltro = this.diccionario.filter(x => x.codarticulo != null && x.codarticulo.includes(this.filtroCodart));
-    }
+  cerrarModalEditar(): void {
+    this.modalEditar = false;
+    this.itemSel = undefined;
   }
 
-  filtrarDescripcion() {
-    if (this.filtroDescripcion == "") {
-      this.diccionarioFiltro = this.diccionario;
-    } else {
-      this.diccionarioFiltro = this.diccionario.filter(x => x.descripcion != null && x.descripcion.toLowerCase().includes(this.filtroDescripcion.toLowerCase()));
-    }
+  aplicarFiltros(): void {
+    const cod = this.filtroCodart.trim().toLowerCase();
+    const desc = this.filtroDescripcion.trim().toLowerCase();
+    const ref = this.filtroReferencia.trim().toLowerCase();
+    const numId = this.filtroNumIdentificacion.trim().toLowerCase();
+    const rfc = this.filtroRfc.trim().toLowerCase();
+    const prov = this.filtroProveedor.trim().toLowerCase();
+
+    this.diccionarioFiltro = this.diccionario.filter((x) => {
+      if (cod && !(x.codarticulo ?? '').toLowerCase().includes(cod)) return false;
+      if (desc && !(x.descripcion ?? '').toLowerCase().includes(desc)) return false;
+      if (ref && !(x.refproveedor ?? '').toLowerCase().includes(ref)) return false;
+      if (numId && !(x.noIdentificacion ?? '').toLowerCase().includes(numId)) return false;
+      if (rfc && !(x.rfc ?? '').toLowerCase().includes(rfc)) return false;
+      if (prov && !(x.nomProveedor ?? '').toLowerCase().includes(prov)) return false;
+
+      if (x.planeacion === true && !this.filtroPlanecionTrue) return false;
+      if (x.planeacion === false && !this.filtroPlanecionFalse) return false;
+
+      return true;
+    });
   }
 
-  filtrarReferencia() {
-    if (this.filtroReferencia == "") {
-      this.diccionarioFiltro = this.diccionario;
-    } else {
-      this.diccionarioFiltro = this.diccionario.filter(x => x.refproveedor != null && x.refproveedor.includes(this.filtroReferencia));
-    }
+  limpiarFiltros(): void {
+    this.filtroCodart = '';
+    this.filtroDescripcion = '';
+    this.filtroReferencia = '';
+    this.filtroNumIdentificacion = '';
+    this.filtroRfc = '';
+    this.filtroProveedor = '';
+    this.filtroPlanecionFalse = true;
+    this.filtroPlanecionTrue = true;
+    this.aplicarFiltros();
   }
 
-  filtrarNumIdentificacion() {
-    if (this.filtroNumIdentificacion == "") {
-      this.diccionarioFiltro = this.diccionario;
-    } else {
-      this.diccionarioFiltro = this.diccionario.filter(x => x.noIdentificacion != null && x.noIdentificacion.toLowerCase().includes(this.filtroNumIdentificacion.toLowerCase()));
-    }
+  filtrarCodigointerno(): void {
+    this.aplicarFiltros();
   }
 
-  filtrarRfc() {
-    if (this.filtroRfc == "") {
-      this.diccionarioFiltro = this.diccionario;
-    } else {
-      this.diccionarioFiltro = this.diccionario.filter(x => x.rfc != null && x.rfc.toLowerCase().includes(this.filtroRfc.toLowerCase()));
-    }
+  filtrarDescripcion(): void {
+    this.aplicarFiltros();
   }
 
-
-  filtrarProveedor() {
-    if (this.filtroProveedor == "") {
-      this.diccionarioFiltro = this.diccionario;
-    } else {
-      this.diccionarioFiltro = this.diccionario.filter(x => x.nomProveedor != null && x.nomProveedor.toLowerCase().includes(this.filtroProveedor.toLowerCase()));
-    }
+  filtrarReferencia(): void {
+    this.aplicarFiltros();
   }
 
-  confirmarEliminacion(item: ITproducto) {
+  filtrarNumIdentificacion(): void {
+    this.aplicarFiltros();
+  }
+
+  filtrarRfc(): void {
+    this.aplicarFiltros();
+  }
+
+  filtrarProveedor(): void {
+    this.aplicarFiltros();
+  }
+
+  filtroPlaneacion(): void {
+    this.aplicarFiltros();
+  }
+
+  confirmarEliminacion(item: ITproducto): void {
+    this.itemAEliminar = item;
     this.confirmationService.confirm({
-      header: 'Confirmación',
-      message:
-        '¿Está segur@ que desea eliminar?',
-      acceptIcon: 'pi pi-check mr-2',
-      rejectIcon: 'pi pi-times mr-2',
-      acceptButtonStyleClass: 'btn bg-p-b p-3',
-      rejectButtonStyleClass: 'btn btn-light me-3 p-3',
+      header: '¿Eliminar registro?',
+      message: '¿Está seguro que desea eliminar este registro del diccionario?',
+      acceptLabel: 'Sí, eliminar',
+      rejectLabel: 'Cancelar',
+      acceptIcon: 'pi pi-trash',
+      rejectIcon: 'pi pi-times',
+      acceptButtonStyleClass: 'btn-confirm-accept',
+      rejectButtonStyleClass: 'btn-confirm-reject',
       accept: () => {
         this.eliminar(item.rfc, item.noIdentificacion);
       },
-      reject: () => { },
-    });
-  }
-
-  eliminar(rfc: string, id: string) {
-    this.loading = true;
-    Swal.showLoading();
-    this.apiserv.eliminarRegistro(rfc, id).subscribe({
-      next: data => {
-        this.loading = false;
-        Swal.close();
-        this.getDiccionario();
-        Swal.fire({
-          position: "top-end",
-          icon: "success",
-          title: "¡ELIMINADO CORRECTAMENTE!",
-          showConfirmButton: false,
-          timer: 1500
-        });
+      reject: () => {
+        this.itemAEliminar = undefined;
       },
-      error: error => {
-        this.loading = false;
-        Swal.close();
-        console.log(error);
-      }
     });
   }
 
-  filtroPlaneacion() {
-    this.diccionarioFiltro = [];
+  eliminar(rfc: string, id: string): void {
+    this.loading = true;
+    SwalRw.loading({
+      badge: 'Eliminando',
+      title: 'Eliminando registro',
+      text: 'Procesando solicitud...',
+    });
 
-    if (this.filtroPlanecionFalse == true) {
-      let temp = this.diccionario.filter(x => x.planeacion == false);
-      this.diccionarioFiltro.push(...temp);
-    }
-
-    if (this.filtroPlanecionTrue == true) {
-      let temp = this.diccionario.filter(x => x.planeacion == true);
-      this.diccionarioFiltro.push(...temp);
-    }
+    this.apiserv.eliminarRegistro(rfc, id).subscribe({
+      next: () => {
+        this.itemAEliminar = undefined;
+        SwalRw.close();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Correcto',
+          detail: '¡Eliminado correctamente!',
+        });
+        this.getDiccionario();
+      },
+      error: (error) => {
+        this.loading = false;
+        this.itemAEliminar = undefined;
+        SwalRw.close();
+        console.error(error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo eliminar el registro.',
+        });
+        this.cdr.detectChanges();
+      },
+    });
   }
-
 }

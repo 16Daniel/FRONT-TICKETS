@@ -1,37 +1,23 @@
-/* En el archivo CSS/SCSS de tu componente */
-::ng-deep .p-tabview .p-tabview-nav {
-  /* Estilos para el contenedor de pestañas */
-  border: none !important;
+$rw-canvas: #f4f6fa;
+
+:host {
+  display: block;
 }
 
-::ng-deep .p-tabview .p-tabview-nav li {
-  /* Estilos para cada item de pestaña */
-  margin-right: 5px !important;
+.delivery-page-wrapper {
+  background-color: $rw-canvas;
+  min-height: calc(100vh - 64px);
+  padding: 1.5rem 1.5rem 4rem;
+  width: 100%;
 }
 
-::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link {
-  /* Estilos para los enlaces de las pestañas */
-  background-color: #ffffff !important;
-  border: 1px solid #ffffff !important;
-  color: #495057 !important;
-  padding: 0.75rem 1.25rem !important;
-  text-decoration: none !important;
+.delivery-content-container {
+  max-width: 1650px;
+  margin: 0 auto;
 }
 
-::ng-deep .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
-  /* Estilos para la pestaña activa */
-  background-color: white !important;
-  color: rgb(0, 0, 0) !important;
-  border-bottom: solid 3px #a200ff !important;
-}
-
-::ng-deep .p-tabview .p-tabview-nav li .p-tabview-nav-link:hover {
-  /* Estilos al hover */
-  background-color: #dee2e6 !important;
-  border-color: #dee2e6 !important;
-}
-
-::ng-deep .p-tabview .p-tabview-nav{
-    display: flex in !important;
-    justify-content: center !important;
+@media (max-width: 768px) {
+  .delivery-page-wrapper {
+    padding: 1rem 0.85rem 3rem;
+  }
 }

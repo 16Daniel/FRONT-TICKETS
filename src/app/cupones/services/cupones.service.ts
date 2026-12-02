@@ -3,10 +3,10 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environments';
 import { BatchResponse } from '../interfaces/batch-response.interface';
-import { BatchDto } from '../interfaces/batch.interface';
-import { LoteInfo } from '../interfaces/lote-info.interface';
+import { BatchDto } from '../models/batch.model';
+import { LoteInfo } from '../models/lote-info.model';
 import { HttpHeaders } from '@angular/common/http';
-import { AidaConfig } from '../interfaces/aida-config.interface';
+import { AidaConfig } from '../models/aida-config.model';
 
 @Injectable({
   providedIn: 'root'

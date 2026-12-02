@@ -1,0 +1,265 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '56rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '1199px': '92vw', '575px': '100vw' }"
+  [maximizable]="true"
+  [draggable]="false"
+  styleClass="editar-medida-dialog rw-dialog-mobile-fullscreen"
+  (onHide)="onHide()">
+
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx bx-ruler text-danger"></i>
+        <span>Editar Unidades de Medida</span>
+      </h4>
+      <span
+        *ngIf="itemumedidaupdate?.codarticulo || itemumedidaupdate?.noIdentificacion"
+        class="rw-ref-pill">
+        {{ itemumedidaupdate?.codarticulo || itemumedidaupdate?.noIdentificacion }}
+      </span>
+    </div>
+  </ng-template>
+
+  <form
+    *ngIf="itemumedidaupdate != undefined"
+    #form="ngForm"
+    (ngSubmit)="actualizarDiccionario()"
+    class="editar-medida-body">
+
+    <!-- Tarjeta 1: Información del Artículo -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-package"></i>
+          <span>INFORMACIÓN DEL ARTÍCULO</span>
+        </div>
+        <span *ngIf="itemumedidaupdate.refproveedor" class="rw-meta-pill">
+          Ref: {{ itemumedidaupdate.refproveedor }}
+        </span>
+      </div>
+
+      <div class="rw-form-grid">
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="proveedorInput">PROVEEDOR</label>
+          <input
+            id="proveedorInput"
+            class="form-control h-42 rw-input-readonly"
+            type="text"
+            [value]="itemumedidaupdate.nomProveedor || '-'"
+            disabled>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="rfcInput">RFC PROVEEDOR</label>
+          <input
+            id="rfcInput"
+            class="form-control h-42 rw-input-readonly"
+            type="text"
+            [value]="itemumedidaupdate.rfc || '-'"
+            disabled>
+        </div>
+
+        <div class="rw-field-item rw-field-full">
+          <label class="rw-field-label" for="descripcionInput">ARTÍCULO / DESCRIPCIÓN</label>
+          <input
+            id="descripcionInput"
+            class="form-control h-42 rw-input-readonly"
+            type="text"
+            [value]="itemumedidaupdate.descripcion || '-'"
+            disabled>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="codArticuloInput">CÓDIGO INTERNO (ICG)</label>
+          <input
+            id="codArticuloInput"
+            class="form-control h-42 rw-input-readonly"
+            type="text"
+            [value]="itemumedidaupdate.codarticulo || '-'"
+            disabled>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="noIdentificacionInput">NO. IDENTIFICACIÓN</label>
+          <input
+            id="noIdentificacionInput"
+            class="form-control h-42 rw-input-readonly"
+            type="text"
+            [value]="itemumedidaupdate.noIdentificacion || '-'"
+            disabled>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta 2: XML y Pedido de Proveedor -->
+    <div class="rw-form-card rw-card-accent-warning">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-file text-warning-rw"></i>
+          <span>XML Y PEDIDO DE PROVEEDOR</span>
+        </div>
+        <span class="rw-section-pill pill-warning">ORIGEN XML / PEDIDO</span>
+      </div>
+
+      <div class="rw-form-grid">
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="pUmedidaInput">UNIDAD DE MEDIDA</label>
+          <input
+            id="pUmedidaInput"
+            class="form-control h-42 rw-input"
+            type="text"
+            placeholder="Ej. KG, PZA, CAJA..."
+            name="p_umedida"
+            [(ngModel)]="itemumedidaupdate.p_umedida">
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="pUdsInput">UNIDADES</label>
+          <input
+            id="pUdsInput"
+            class="form-control h-42 rw-input"
+            type="number"
+            step="any"
+            placeholder="0"
+            name="p_uds"
+            [(ngModel)]="itemumedidaupdate.p_uds">
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta 3: Albarán de Compra -->
+    <div class="rw-form-card rw-card-accent-success">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-receipt text-success-rw"></i>
+          <span>ALBARÁN DE COMPRA</span>
+        </div>
+        <span class="rw-section-pill pill-success">RECEPCIÓN</span>
+      </div>
+
+      <div class="rw-form-grid">
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="umedidaInput">UNIDAD DE MEDIDA</label>
+          <input
+            id="umedidaInput"
+            class="form-control h-42 rw-input"
+            type="text"
+            placeholder="Ej. KG, PZA, CAJA..."
+            name="umedida"
+            [(ngModel)]="itemumedidaupdate.umedida">
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="udsInput">UNIDADES</label>
+          <input
+            id="udsInput"
+            class="form-control h-42 rw-input"
+            type="number"
+            step="any"
+            placeholder="0"
+            name="uds"
+            [(ngModel)]="itemumedidaupdate.uds">
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta 4: Inventarios -->
+    <div class="rw-form-card rw-card-accent-danger">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-box text-danger-rw"></i>
+          <span>INVENTARIOS</span>
+        </div>
+        <span class="rw-section-pill pill-danger">ALMACÉN</span>
+      </div>
+
+      <div class="rw-form-grid">
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="iUmedidaInput">UNIDAD DE MEDIDA</label>
+          <input
+            id="iUmedidaInput"
+            class="form-control h-42 rw-input"
+            type="text"
+            placeholder="Ej. KG, PZA, GR..."
+            name="i_umedida"
+            [(ngModel)]="itemumedidaupdate.i_umedida">
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="iUdsInput">UNIDADES</label>
+          <input
+            id="iUdsInput"
+            class="form-control h-42 rw-input"
+            type="number"
+            step="any"
+            placeholder="0"
+            name="i_uds"
+            [(ngModel)]="itemumedidaupdate.i_uds">
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta 5: Switch Planeación -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-slider-alt"></i>
+          <span>CONFIGURACIÓN DE PLANEACIÓN</span>
+        </div>
+      </div>
+
+      <div class="tarjeta-switch-planeacion" [class.is-active]="itemumedidaupdate.planeacion">
+        <div class="switch-info-group">
+          <div class="switch-icon-circle">
+            <i class="bx bx-check-shield"></i>
+          </div>
+          <div class="switch-text-content">
+            <label class="switch-title" for="switchPlaneacion">
+              ¿Incluir en Planeación?
+            </label>
+            <span class="switch-helper">
+              Activa esta opción si este artículo y sus equivalencias deben considerarse en el módulo de planeación.
+            </span>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <span class="status-pill" [ngClass]="itemumedidaupdate.planeacion ? 'status-active' : 'status-inactive'">
+            <span class="status-dot"></span>
+            {{ itemumedidaupdate.planeacion ? 'ACTIVA' : 'INACTIVA' }}
+          </span>
+          <div class="form-check form-switch m-0 d-flex align-items-center">
+            <input
+              class="form-check-input switch-rw m-0"
+              type="checkbox"
+              role="switch"
+              id="switchPlaneacion"
+              name="planeacion"
+              [(ngModel)]="itemumedidaupdate.planeacion">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie de acciones -->
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        class="btn-rw-secondary"
+        [disabled]="guardando"
+        (click)="onHide()">
+        Cancelar
+      </button>
+
+      <button
+        type="submit"
+        class="btn-rw-cta rw-btn-mobile-full"
+        [disabled]="guardando">
+        <i class="bx" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : 'bx-save'"></i>
+        <span>{{ guardando ? 'ACTUALIZANDO...' : 'GUARDAR CAMBIOS' }}</span>
+      </button>
+    </div>
+  </form>
+</p-dialog>

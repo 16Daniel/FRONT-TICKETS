@@ -1,36 +1,46 @@
 import { ChangeDetectorRef, Component, type OnInit } from '@angular/core';
-import { CatMarcasDelivery, ClientesDelivery } from '../../interfaces/diccionariodelivery';
-import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { TableModule } from 'primeng/table';
 import { DialogModule } from 'primeng/dialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
-import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
-import { ToolbarModule } from 'primeng/toolbar';
-import { InputNumberModule } from "primeng/inputnumber";
-import { DropdownModule } from "primeng/dropdown";
+import { InputNumberModule } from 'primeng/inputnumber';
+import { DropdownModule } from 'primeng/dropdown';
+import { TooltipModule } from 'primeng/tooltip';
+
+import { CatMarcasDelivery } from '../../models/cat-marcas-delivery.model';
+import { ClientesDelivery } from '../../models/clientes-delivery.model';
+import { DiccionariodeliveryService } from '../../services/diccionariodelivery.service';
 
 @Component({
   selector: 'app-tab-clientes-delivery',
   standalone: true,
-  imports: [TableModule, DialogModule, ConfirmDialogModule, ToastModule, ButtonModule, InputTextModule, FormsModule, CommonModule, ToolbarModule, InputNumberModule, DropdownModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TableModule,
+    DialogModule,
+    ConfirmDialogModule,
+    ToastModule,
+    InputNumberModule,
+    DropdownModule,
+    TooltipModule,
+  ],
   providers: [MessageService, ConfirmationService],
   templateUrl: './tab-clientes-delivery.html',
   styleUrl: './tab-clientes-delivery.scss',
 })
 export class TabClientesDelivery implements OnInit {
   clientes: ClientesDelivery[] = [];
-  cliente!: ClientesDelivery;
+  cliente?: ClientesDelivery;
   clienteDialog: boolean = false;
   submitted: boolean = false;
-  catmarcas:CatMarcasDelivery[] = []; 
+  catmarcas: CatMarcasDelivery[] = [];
 
   constructor(
-    private clientesService:DiccionariodeliveryService,
+    private clientesService: DiccionariodeliveryService,
     private messageService: MessageService,
     private confirmationService: ConfirmationService,
     public cdr: ChangeDetectorRef,
@@ -38,104 +48,141 @@ export class TabClientesDelivery implements OnInit {
 
   ngOnInit(): void {
     this.cargarClientes();
-    this.cargarMarcas(); 
+    this.cargarMarcas();
   }
 
-    cargarMarcas()
-      {
-        
-            this.clientesService.getMarcasDelivery().subscribe({
-              next: (data) => {
-                this.catmarcas = data;
-                this.cdr.detectChanges(); 
-              },
-              error: (err) => 
-                {
-                  console.error('Error al cargar datos', err)
-                }
-            });
-      }
-
-  cargarClientes() {
-    this.clientesService.getClientes().subscribe({
-      next: (data) => this.clientes = data,
-      error: () => this.messageService.add({ 
-        severity: 'error', summary: 'Error', detail: 'No se pudieron cargar los clientes', life: 3000 
-      })
+  cargarMarcas(): void {
+    this.clientesService.getMarcasDelivery().subscribe({
+      next: (data) => {
+        this.catmarcas = data;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Error al cargar datos', err);
+      },
     });
   }
 
-  openNew() {
+  cargarClientes(): void {
+    this.clientesService.getClientes().subscribe({
+      next: (data) => (this.clientes = data),
+      error: () =>
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudieron cargar los clientes',
+          life: 3000,
+        }),
+    });
+  }
+
+  openNew(): void {
     this.cliente = { marca: 0, plataforma: '', codcliente: 0, diseñoTicket: '' };
     this.submitted = false;
     this.clienteDialog = true;
   }
 
-  editCliente(cliente: ClientesDelivery) {
+  editCliente(cliente: ClientesDelivery): void {
     this.cliente = { ...cliente };
+    this.submitted = false;
     this.clienteDialog = true;
   }
 
-  deleteCliente(cliente: ClientesDelivery) {
+  deleteCliente(cliente: ClientesDelivery): void {
     this.confirmationService.confirm({
+      key: 'confirmTabClientes',
       message: `¿Estás seguro de que deseas eliminar al cliente con código ${cliente.codcliente}?`,
-      header: 'Confirmar Eliminación',
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Sí',
-      rejectLabel: 'No',
+      header: '¿Eliminar cliente?',
+      acceptLabel: 'Sí, eliminar',
+      rejectLabel: 'Cancelar',
+      acceptIcon: 'pi pi-trash',
+      rejectIcon: 'pi pi-times',
+      acceptButtonStyleClass: 'btn-confirm-accept',
+      rejectButtonStyleClass: 'btn-confirm-reject',
       accept: () => {
         if (cliente.id) {
           this.clientesService.eliminarCliente(cliente.id).subscribe({
             next: () => {
-              this.clientes = this.clientes.filter(val => val.id !== cliente.id);
-              this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Cliente eliminado correctamente', life: 3000 });
+              this.clientes = this.clientes.filter((val) => val.id !== cliente.id);
+              this.messageService.add({
+                severity: 'success',
+                summary: 'Correcto',
+                detail: 'Cliente eliminado correctamente',
+                life: 3000,
+              });
             },
-            error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo eliminar el cliente', life: 3000 })
+            error: () =>
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'No se pudo eliminar el cliente',
+                life: 3000,
+              }),
           });
         }
-      }
+      },
     });
   }
 
-  hideDialog() {
+  hideDialog(): void {
     this.clienteDialog = false;
     this.submitted = false;
   }
 
-  saveCliente() {
+  saveCliente(): void {
     this.submitted = true;
 
-    // Validación elemental de campos obligatorios
-    if (this.cliente.marca && this.cliente.plataforma?.trim() && this.cliente.codcliente) {
-      if (this.cliente.id) {
-        // Modo Edición
-        this.clientesService.updateCliente(this.cliente).subscribe({
+    if (this.cliente && this.cliente.marca && this.cliente.plataforma?.trim() && this.cliente.codcliente) {
+      const clienteActual = this.cliente;
+      if (clienteActual.id) {
+        this.clientesService.updateCliente(clienteActual).subscribe({
           next: () => {
-            const index = this.clientes.findIndex(c => c.id === this.cliente.id);
-            this.clientes[index] = this.cliente;
-            this.clientes = [...this.clientes];
-            this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Cliente actualizado', life: 3000 });
+            const index = this.clientes.findIndex((c) => c.id === clienteActual.id);
+            if (index >= 0) {
+              this.clientes[index] = clienteActual;
+              this.clientes = [...this.clientes];
+            }
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Correcto',
+              detail: 'Cliente actualizado',
+              life: 3000,
+            });
             this.clienteDialog = false;
           },
-          error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al actualizar cliente', life: 3000 })
+          error: () =>
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Error al actualizar cliente',
+              life: 3000,
+            }),
         });
       } else {
-        // Modo Creación
-        this.clientesService.agregarCliente(this.cliente).subscribe({
+        this.clientesService.agregarCliente(clienteActual).subscribe({
           next: () => {
-            this.cargarClientes(); // Recargamos la lista completa para reflejar el ID asignado por BD
-            this.messageService.add({ severity: 'success', summary: 'Éxito', detail: 'Cliente registrado con éxito', life: 3000 });
+            this.cargarClientes();
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Correcto',
+              detail: 'Cliente registrado con éxito',
+              life: 3000,
+            });
             this.clienteDialog = false;
           },
-          error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Error al registrar cliente', life: 3000 })
+          error: () =>
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Error',
+              detail: 'Error al registrar cliente',
+              life: 3000,
+            }),
         });
       }
     }
   }
 
-  getNombreMarca(id:number)
-  {
-    return this.catmarcas.filter(x=> x.id == id)[0].nombre; 
+  getNombreMarca(id: number): string {
+    return this.catmarcas.find((x) => x.id == id)?.nombre || '-';
   }
-
 }

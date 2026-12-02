@@ -1,110 +1,282 @@
-<div class="pt-5">
-    <div class="pt-3 container">
-        <div class="m-2 mt-3 bg-white p-3">
+<div class="cupones-page-wrapper">
+  <div class="cupones-content-container">
 
-            <div class="d-flex justify-content-between align-items-center">
-                <h1>ADMINISTRADOR DE CUPONES</h1>
+    <!-- Encabezado de Página Reutilizable -->
+    <app-page-header
+      subtitle="PROMOCIONES Y BENEFICIOS"
+      title="Administrador de Cupones">
+    </app-page-header>
+
+    <!-- Tarjetas KPI Semánticas (Flotando sobre el lienzo #F4F6FA) -->
+    <div class="cupones-kpi-grid mb-4">
+      <div class="kpi-card kpi-info">
+        <div class="kpi-icon"><i class="bx bx-layer"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Lotes Registrados</span>
+          <span class="kpi-value">{{ lotesHistorial.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-admin">
+        <div class="kpi-icon"><i class="bx bx-purchase-tag"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Cupones Totales</span>
+          <span class="kpi-value">{{ totalCuponesGenerados | number }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-warning">
+        <div class="kpi-icon"><i class="bx bx-check-double"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Cupones Usados</span>
+          <span class="kpi-value">{{ totalCuponesUsados | number }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-success">
+        <div class="kpi-icon"><i class="bx bx-badge-check"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Disponibles</span>
+          <span class="kpi-value">{{ totalCuponesDisponibles | number }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layout Principal: Generador + Aida (Izquierda) / Historial (Derecha) -->
+    <div class="cupones-main-grid">
+
+      <!-- Columna Izquierda -->
+      <div class="cupones-side-column">
+
+        <!-- Tarjeta Generador de Cupones -->
+        <div class="cupones-panel-card">
+          <div class="table-card-header mb-3">
+            <div class="table-title-group">
+              <i class="bx bx-plus-circle"></i>
+              <span>GENERAR LOTE DE CUPONES</span>
+            </div>
+          </div>
+
+          <div class="rw-form-stack">
+            <div class="rw-field-item">
+              <label class="rw-field-label" for="loteDropdown">LOTE</label>
+              <p-dropdown
+                inputId="loteDropdown"
+                [options]="lotesDropdown"
+                placeholder="Seleccionar lote..."
+                appendTo="body"
+                styleClass="rw-dropdown-h42 w-100"
+                [style]="{ width: '100%' }"
+                [showClear]="true"
+                [(ngModel)]="loteSeleccionado">
+              </p-dropdown>
+              <small class="rw-field-helper">
+                Se usará como prefijo del código (ej. <code>RW-01-XXXXX</code>)
+              </small>
             </div>
 
-            <div class="form-group">
-                <label for="lote">Lote</label>
-
-                <p-dropdown [options]="lotesDropdown" placeholder="SELECCIONAR LOTE" [style]="{width:'100%'}"
-                    [showClear]="true" [(ngModel)]="loteSeleccionado">
-                </p-dropdown>
-
-                <small>Se usará como parte del código (RW-01-XXXXX)</small>
+            <div class="rw-field-item">
+              <label class="rw-field-label" for="cantidadInput">CANTIDAD</label>
+              <input
+                id="cantidadInput"
+                type="number"
+                min="1"
+                placeholder="Cantidad de cupones..."
+                class="form-control h-42 rw-input"
+                [(ngModel)]="cantidad">
             </div>
 
-            <div class="form-group">
-                <label for="cantidad">Cantidad</label>
-
-                <input pInputText type="number" placeholder="CANTIDAD DE CUPONES" style="width:100%; height:48px;"
-                    [(ngModel)]="cantidad">
-            </div>
-
-            <div class="preview">
-                <h4>Ejemplo de códigos generados:</h4>
-                <pre>
-RW-01-00001
+            <div class="preview-code-box">
+              <div class="preview-header">
+                <i class="bx bx-code-alt"></i>
+                <span>EJEMPLO DE CÓDIGOS GENERADOS</span>
+              </div>
+              <pre>RW-01-00001
 RW-01-00002
 RW-01-00003
 ...
-RW-01-01000
-            </pre>
+RW-01-01000</pre>
             </div>
 
-            <p-button label="Generar cupones" styleClass="p-button-primary" [style]="{width:'100%'}"
-                (onClick)="generar()" [loading]="isGenerating" [disabled]="!loteSeleccionado || !cantidad">
-            </p-button>
-
+            <button
+              type="button"
+              class="btn-rw-cta w-100"
+              [disabled]="!loteSeleccionado || !cantidad || cantidad <= 0 || isGenerating"
+              (click)="generar()">
+              <i class="bx" [ngClass]="isGenerating ? 'bx-loader-alt bx-spin' : 'bx-purchase-tag'"></i>
+              <span>{{ isGenerating ? 'GENERANDO CUPONES...' : 'GENERAR CUPONES' }}</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Resultado -->
-        <div class="card p-3 m-2 mt-3" style="border-left: 5px solid #22c55e; background: #f0fdf4;" *ngIf="resultado">
-            <h3 style="color:#16a34a;">✔ {{ resultado.message || 'Lote de cupones generado exitosamente' }}</h3>
-
-            <div class="result-info">
-                <p><strong>Lote:</strong> {{ resultado.lote }}</p>
-                <p><strong>Cantidad:</strong> {{ resultado.cantidad }}</p>
-                <p><strong>Inicio:</strong> {{ resultado.cupon_inicial || 'N/A' }}</p>
-                <p><strong>Fin:</strong> {{ resultado.cupon_final || 'N/A' }}</p>
+        <!-- Resultado de Generación -->
+        <div class="cupones-result-card" *ngIf="resultado">
+          <div class="result-header">
+            <div class="result-icon">
+              <i class="bx bx-check-circle"></i>
             </div>
+            <div>
+              <span class="result-badge">LOTE GENERADO</span>
+              <h6 class="result-title">
+                {{ resultado.message || 'Lote de cupones generado exitosamente' }}
+              </h6>
+            </div>
+          </div>
+
+          <div class="result-grid">
+            <div class="result-stat">
+              <span class="stat-label">LOTE</span>
+              <span class="stat-value">{{ resultado.lote }}</span>
+            </div>
+            <div class="result-stat">
+              <span class="stat-label">CANTIDAD</span>
+              <span class="stat-value">{{ resultado.cantidad }}</span>
+            </div>
+            <div class="result-stat">
+              <span class="stat-label">INICIO</span>
+              <span class="stat-value mono">{{ resultado.cupon_inicial || 'N/A' }}</span>
+            </div>
+            <div class="result-stat">
+              <span class="stat-label">FIN</span>
+              <span class="stat-value mono">{{ resultado.cupon_final || 'N/A' }}</span>
+            </div>
+          </div>
         </div>
 
-        <!-- Configuración Aida -->
-        <div class="m-2 mt-3 bg-white p-3">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h1>CONFIGURACIÓN AIDA</h1>
+        <!-- Tarjeta Configuración Aida -->
+        <div class="cupones-panel-card">
+          <div class="table-card-header mb-3">
+            <div class="table-title-group">
+              <i class="bx bx-cog"></i>
+              <span>CONFIGURACIÓN AIDA</span>
             </div>
-            <div *ngIf="aidaConfig; else loadingAida" class="d-flex justify-content-between align-items-center">
-                <p class="mb-0"><strong>Referencia:</strong> {{ aidaConfig.codigoProducto }}</p>
-                <p-button label="Cambiar Referencia" size="small" (onClick)="accionAida()"></p-button>
+          </div>
+
+          <div *ngIf="aidaConfig; else loadingAida" class="aida-config-box">
+            <div class="aida-info">
+              <span class="aida-label">REFERENCIA ACTIVA</span>
+              <span class="aida-value">{{ aidaConfig.codigoProducto }}</span>
             </div>
-            <ng-template #loadingAida>
-                <p>Cargando configuración...</p>
-            </ng-template>
+
+            <button
+              type="button"
+              class="btn-rw-secondary"
+              (click)="accionAida()">
+              <i class="bx bx-edit"></i>
+              <span>CAMBIAR REFERENCIA</span>
+            </button>
+          </div>
+
+          <ng-template #loadingAida>
+            <div class="aida-loading-inline">
+              <i class="bx bx-loader-alt bx-spin"></i>
+              <span>Cargando configuración Aida...</span>
+            </div>
+          </ng-template>
         </div>
 
-        <!-- Historial -->
-        <div class="m-2 mt-3 bg-white p-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <h1>HISTORIAL DE LOTES</h1>
-            </div>
-            <p-table [value]="lotesHistorial" responsiveLayout="scroll">
-                <ng-template pTemplate="header">
-                    <tr>
-                        <th>Lote</th>
-                        <th>Referencia</th>
-                        <th>Cantidad Total</th>
-                        <th>Cantidad Usada</th>
-                        <th>Acción</th>
-                    </tr>
-                </ng-template>
+      </div>
 
-                <ng-template pTemplate="body" let-lote>
-                    <tr>
-                        <td>{{ lote.lote }}</td>
-                        <td>{{ lote.referencia }}</td>
-                        <td>{{ lote.cantidad_cupones_totales }}</td>
-                        <td>{{ lote.cantidad_cupones_usados }}</td>
-                        <td>
-                            <p-button label="Cambiar Referencia" size="small"
-                                (onClick)="abrirModalReferencia(lote)"></p-button>
-                        </td>
-                    </tr>
-                </ng-template>
-            </p-table>
-
+      <!-- Columna Derecha: Historial de Lotes -->
+      <div class="cupones-panel-card">
+        <div class="table-card-header mb-3">
+          <div class="table-title-group">
+            <i class="bx bx-history"></i>
+            <span>HISTORIAL DE LOTES</span>
+            <span class="table-count-pill">{{ lotesHistorial.length }}</span>
+          </div>
         </div>
+
+        <p-table
+          [value]="lotesHistorial"
+          [tableStyle]="{ 'min-width': '44rem' }"
+          [scrollable]="true"
+          scrollHeight="64vh"
+          styleClass="p-datatable-gridlines table-tk cupones-table">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>LOTE</th>
+              <th>REFERENCIA</th>
+              <th class="text-end">TOTAL</th>
+              <th class="text-end">USADOS</th>
+              <th class="text-end">DISPONIBLES</th>
+              <th class="text-center">USO</th>
+              <th class="text-center" style="width: 110px;">ACCIÓN</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-lote>
+            <tr class="cupon-row">
+              <td>
+                <span class="code-pill">{{ lote.lote }}</span>
+              </td>
+              <td>
+                <span class="ref-pill" *ngIf="lote.referencia">{{ lote.referencia }}</span>
+                <span class="text-muted" *ngIf="!lote.referencia">-</span>
+              </td>
+              <td class="text-end fw-bold text-dark">
+                {{ lote.cantidad_cupones_totales | number }}
+              </td>
+              <td class="text-end fw-semibold text-warning-rw">
+                {{ lote.cantidad_cupones_usados | number }}
+              </td>
+              <td class="text-end fw-bold text-success-rw">
+                {{ (lote.cantidad_cupones_totales - lote.cantidad_cupones_usados) | number }}
+              </td>
+              <td class="text-center">
+                <span
+                  class="usage-pill"
+                  [ngClass]="getPorcentajeUso(lote) >= 90 ? 'usage-danger' : (getPorcentajeUso(lote) >= 60 ? 'usage-warning' : 'usage-success')">
+                  {{ getPorcentajeUso(lote) | number:'1.0-0' }}%
+                </span>
+              </td>
+              <td class="text-center">
+                <button
+                  type="button"
+                  class="btn-action-table btn-action-info"
+                  pTooltip="Cambiar referencia"
+                  tooltipPosition="top"
+                  (click)="abrirModalReferencia(lote)">
+                  <i class="bx bx-edit"></i>
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="7">
+                <div class="cupones-empty-state">
+                  <i class="bx bx-purchase-tag"></i>
+                  <h6>Sin lotes registrados</h6>
+                  <p>No se encontraron lotes de cupones en el historial.</p>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
 
     </div>
 
-    <app-lote-referencia-dialog [mostrarModal]="mostrarModalReferencia" [lote]="loteAEditar"
-        (closeEvent)="cerrarModalReferencia($event)">
-    </app-lote-referencia-dialog>
-
-    <app-aida-referencia-dialog [mostrarModal]="mostrarModalAida" [configActual]="aidaConfig"
-        (closeEvent)="cerrarModalAida($event)">
-    </app-aida-referencia-dialog>
+  </div>
 </div>
+
+<p-toast
+  [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
+  [showTransformOptions]="'translateX(100%)'"
+  [showTransitionOptions]="'500ms'"
+  [hideTransitionOptions]="'500ms'">
+</p-toast>
+
+<app-lote-referencia-dialog
+  [mostrarModal]="mostrarModalReferencia"
+  [lote]="loteAEditar"
+  (closeEvent)="cerrarModalReferencia($event)">
+</app-lote-referencia-dialog>
+
+<app-aida-referencia-dialog
+  [mostrarModal]="mostrarModalAida"
+  [configActual]="aidaConfig"
+  (closeEvent)="cerrarModalAida($event)">
+</app-aida-referencia-dialog>

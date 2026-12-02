@@ -1,8 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, Input, type OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, type OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TableModule } from 'primeng/table';
-import Swal from 'sweetalert2';
+import { ToastModule } from 'primeng/toast';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { TooltipModule } from 'primeng/tooltip';
+import { DropdownModule } from 'primeng/dropdown';
+import { ConfirmationService, MessageService } from 'primeng/api';
 
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
+import { SwalRw } from '../../../shared/helpers/swal-rw.helper';
 import { PreciosaycService } from '../../services/preciosayc.service';
 import { PreciosAyc } from '../../models/precios-ayc.model';
 import { colorPrecioayc } from '../../models/color-precio-ayc.model';
@@ -12,7 +19,19 @@ import { PreciosAycDialogComponent } from '../../dialogs/precios-ayc-dialog/prec
 @Component({
   selector: 'app-precios-ayc-page',
   standalone: true,
-  imports: [CommonModule, TableModule, AgregarPrecioAycDialogComponent, PreciosAycDialogComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TableModule,
+    ToastModule,
+    ConfirmDialogModule,
+    TooltipModule,
+    DropdownModule,
+    PageHeaderComponent,
+    AgregarPrecioAycDialogComponent,
+    PreciosAycDialogComponent,
+  ],
+  providers: [ConfirmationService, MessageService],
   templateUrl: './precios-ayc-page.component.html',
   styleUrl: './precios-ayc-page.component.scss',
 })
@@ -22,145 +41,182 @@ export default class PreciosAycPageComponent implements OnInit {
 
   public preciosdata: PreciosAyc[] = [];
   public itemReg: PreciosAyc | undefined;
+  public itemAEliminar: PreciosAyc | undefined;
   public dataColores: colorPrecioayc[] = [];
-  constructor(public preciosaycService: PreciosaycService, public cdr: ChangeDetectorRef) { }
 
-  ngOnInit(): void { this.obtenerColores(); this.obtenerPrecios(); }
+  public textoBusqueda: string = '';
+  public regionFiltro: string | undefined;
 
+  constructor(
+    public preciosaycService: PreciosaycService,
+    public cdr: ChangeDetectorRef,
+    private confirmationService: ConfirmationService,
+    private messageService: MessageService,
+  ) {}
 
-  obtenerColores() {
+  ngOnInit(): void {
+    this.obtenerColores();
+    this.obtenerPrecios();
+  }
+
+  get regionesDisponibles(): { label: string; value: string }[] {
+    const regiones = [...new Set(this.preciosdata.map((x) => x.grupo).filter(Boolean))];
+    return regiones.map((r) => ({ label: r, value: r }));
+  }
+
+  get preciosFiltrados(): PreciosAyc[] {
+    const texto = this.textoBusqueda.trim().toLowerCase();
+    return this.preciosdata.filter((item) => {
+      if (this.regionFiltro && item.grupo !== this.regionFiltro) {
+        return false;
+      }
+      if (texto) {
+        const suc = (item.nombreSuc ?? '').toLowerCase();
+        const reg = (item.grupo ?? '').toLowerCase();
+        return suc.includes(texto) || reg.includes(texto);
+      }
+      return true;
+    });
+  }
+
+  obtenerColores(): void {
     this.preciosaycService.getColoresPreciosAYC().subscribe({
       next: (data) => {
         this.dataColores = data;
         this.cdr.detectChanges();
       },
       error: (error) => {
-        console.log(error);
-        Swal.fire("Oops...", "Error al procesar la solicitud", "error");
+        console.error(error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Error al obtener catálogo de colores y precios.',
+        });
       },
     });
   }
-  abrirModalAgregar() {
+
+  abrirModalAgregar(): void {
     this.itemReg = undefined;
     this.modalAgregar = true;
   }
 
-  abrirModalEditar(item: PreciosAyc) {
-    this.itemReg = item;
+  abrirModalEditar(item: PreciosAyc): void {
+    this.itemReg = { ...item };
     this.modalAgregar = true;
   }
 
-  abrirModalColores() {
+  cerrarModalAgregar(): void {
+    this.modalAgregar = false;
+    this.itemReg = undefined;
+  }
+
+  abrirModalColores(): void {
     this.modalcolores = true;
   }
 
-  obtenerPrecios() {
-    Swal.fire({
-      target: document.body,
-      allowOutsideClick: false,
-      icon: 'info',
-      text: 'Espere por favor...',
-      didOpen: () => Swal.showLoading(),
-      customClass: {
-        container: 'swal-topmost'
-      }
+  obtenerPrecios(): void {
+    SwalRw.loading({
+      badge: 'Consultando',
+      title: 'Cargando precios AYC',
+      text: 'Obteniendo matriz de tarifas por sucursal...',
     });
 
     this.preciosaycService.getPreciosAYC().subscribe({
       next: (data) => {
         this.preciosdata = data;
-        console.log(data);
-        Swal.close();
+        SwalRw.close();
         this.cdr.detectChanges();
       },
       error: (error) => {
-        console.log(error);
-        Swal.fire("Oops...", "Error al procesar la solicitud", "error");
+        SwalRw.close();
+        console.error(error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Error al procesar la solicitud.',
+        });
       },
     });
   }
 
-  confirmarEliminar(id: number) {
-    Swal.fire({
-      title: "ESTÁS SEGURO?",
-      text: "ESTÁS SEGURO QUE DESEAS ELIMINAR?",
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Sí, eliminar!",
-      customClass: {
-        container: 'swal-topmost'
-      }
-    }).then((result) => {
-      if (result.isConfirmed) {
-        this.eliminar(id);
-      }
+  confirmarEliminar(item: PreciosAyc): void {
+    this.itemAEliminar = item;
+    this.confirmationService.confirm({
+      key: 'confirmPrecioSucursalAyc',
+      header: '¿Eliminar precios AYC?',
+      message: '¿Está seguro que desea eliminar la configuración de precios AYC de esta sucursal?',
+      acceptLabel: 'Sí, eliminar',
+      rejectLabel: 'Cancelar',
+      acceptIcon: 'pi pi-trash',
+      rejectIcon: 'pi pi-times',
+      acceptButtonStyleClass: 'btn-confirm-accept',
+      rejectButtonStyleClass: 'btn-confirm-reject',
+      accept: () => {
+        this.eliminar(item.id!);
+      },
+      reject: () => {
+        this.itemAEliminar = undefined;
+      },
     });
   }
 
-  eliminar(id: number) {
-
+  eliminar(id: number): void {
     this.preciosaycService.eliminarPreciosAYC(id).subscribe({
-      next: (data) => {
-        Swal.fire({
-          position: "top-end",
-          icon: "success",
-          title: "Eliminado correctamente",
-          showConfirmButton: false,
-          timer: 1500,
-          customClass: {
-            container: 'swal-topmost'
-          }
+      next: () => {
+        this.itemAEliminar = undefined;
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Correcto',
+          detail: 'Eliminado correctamente.',
         });
         this.obtenerPrecios();
         this.cdr.detectChanges();
       },
       error: (error) => {
-        console.log(error);
-        Swal.fire("Oops...", "Error al procesar la solicitud", "error");
+        this.itemAEliminar = undefined;
+        console.error(error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Error al procesar la solicitud.',
+        });
       },
     });
   }
 
   obtenerColor(id: number): string {
-    let color = "";
-    let temp = this.dataColores.filter(x => x.id == id);
-    if (temp.length > 0) { color = temp[0].color; }
-    return color;
+    const found = this.dataColores.find((x) => x.id == id);
+    return found ? found.color : '';
   }
 
   obtenerPrecio(id: number): string {
-    let precio = "";
-    let temp = this.dataColores.filter(x => x.id == id);
-    if (temp.length > 0) { precio = temp[0].precio.toString(); }
-    return precio;
+    const found = this.dataColores.find((x) => x.id == id);
+    return found ? found.precio.toString() : '';
   }
 
   getTextColor(hexColor: string): string {
-    // Convertir HEX a RGB
-    let r, g, b;
-    if (hexColor.startsWith('#')) {
-      const hex = hexColor.substring(1);
-      if (hex.length === 3) {
-        r = parseInt(hex[0] + hex[0], 16);
-        g = parseInt(hex[1] + hex[1], 16);
-        b = parseInt(hex[2] + hex[2], 16);
-      } else if (hex.length === 6) {
-        r = parseInt(hex.substring(0, 2), 16);
-        g = parseInt(hex.substring(2, 4), 16);
-        b = parseInt(hex.substring(4, 6), 16);
-      } else {
-        return '#000000'; // fallback
-      }
+    if (!hexColor || !hexColor.startsWith('#')) {
+      return '#000000';
+    }
+    const hex = hexColor.substring(1);
+    let r = 0;
+    let g = 0;
+    let b = 0;
+
+    if (hex.length === 3) {
+      r = parseInt(hex[0] + hex[0], 16);
+      g = parseInt(hex[1] + hex[1], 16);
+      b = parseInt(hex[2] + hex[2], 16);
+    } else if (hex.length === 6) {
+      r = parseInt(hex.substring(0, 2), 16);
+      g = parseInt(hex.substring(2, 4), 16);
+      b = parseInt(hex.substring(4, 6), 16);
     } else {
-      // Si no es HEX, asumimos que ya es RGB o nombre de color; podrías ampliar el parser
       return '#000000';
     }
 
-    // Calcular brillo (fórmula de luminancia)
-    const brightness = (0.299 * r + 0.587 * g + 0.114 * b);
+    const brightness = 0.299 * r + 0.587 * g + 0.114 * b;
     return brightness > 128 ? '#000000' : '#ffffff';
   }
-
 }

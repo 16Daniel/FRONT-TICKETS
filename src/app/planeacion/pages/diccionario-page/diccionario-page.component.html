@@ -1,140 +1,376 @@
-<div class="pt-5">
-<h3 class="text-center">DICCIONARIO REBEL</h3>
+<div class="diccionario-page-wrapper">
+  <div class="diccionario-content-container">
 
-<div class="m-3 p-3 rounded-3 bg-white">
-  <h5 class="text-center">FILTROS</h5>
-  <p>&nbsp;</p>
-    <div class="row justify-content-center">
-       <div class="col-auto">
-        <p>
-        CÓDIGO INTERNO
-        </p>
-        <input type="text" class="form-control h-42 ifiltro"  [(ngModel)]="filtroCodart" (ngModelChange)="filtrarCodigointerno()">
-       </div>
+    <!-- Encabezado de Página Reutilizable -->
+    <app-page-header
+      subtitle="PLANEACIÓN Y COMPRAS"
+      title="Diccionario Rebel">
+      <button
+        type="button"
+        class="btn-rw-refresh"
+        [disabled]="loading"
+        (click)="getDiccionario()">
+        <i class="bx" [ngClass]="loading ? 'bx-loader-alt bx-spin' : 'bx-refresh'"></i>
+        <span>ACTUALIZAR</span>
+      </button>
+    </app-page-header>
 
-        <div class="col-auto">
-        <p>
-        DESCRIPCIÓN
-        </p>
-        <input type="text" class="form-control h-42 ifiltro" [(ngModel)]="filtroDescripcion" (ngModelChange)="filtrarDescripcion()">
-       </div>
-
-       <div class="col-auto">
-        <p>
-        REFERENCIA
-        </p>
-        <input type="text" class="form-control h-42 ifiltro" [(ngModel)]="filtroReferencia" (ngModelChange)="filtrarReferencia()">
-       </div>
-
-        <div class="col-auto">
-        <p>
-        NUM. IDENTIFICACIÓN
-        </p>
-        <input type="text" class="form-control h-42 ifiltro" [(ngModel)]="filtroNumIdentificacion" (ngModelChange)="filtrarNumIdentificacion()">
-       </div>
-
-        <div class="col-auto">
-        <p>
-        RFC
-        </p>
-        <input type="text" class="form-control h-42 ifiltro" [(ngModel)]="filtroRfc" (ngModelChange)="filtrarRfc()">
-       </div>
-
-        <div class="col-auto">
-        <p>
-        PROVEEDOR
-        </p>
-        <input type="text" class="form-control h-42 ifiltro" [(ngModel)]="filtroProveedor" (ngModelChange)="filtrarProveedor()">
-       </div>
-
-       <div class="col-auto">
-         <p>
-        PLANEACIÓN
-        </p>
-        <div class="h-42 p-2">
-           <span>  <i class='bx bx-x-circle bx-sm text-danger'></i>&nbsp;<p-inputSwitch [(ngModel)]="filtroPlanecionFalse" (ngModelChange)="filtroPlaneacion()" /></span>&nbsp;
-           <span>  <i class='bx bx-check-circle bx-sm text-success'></i>&nbsp;<p-inputSwitch [(ngModel)]="filtroPlanecionTrue" (ngModelChange)="filtroPlaneacion()" /></span>
+    <!-- Tarjetas KPI Semánticas (Flotando sobre el lienzo #F4F6FA) -->
+    <div class="diccionario-kpi-grid mb-4">
+      <div class="kpi-card kpi-info">
+        <div class="kpi-icon"><i class="bx bx-book-open"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Total Artículos</span>
+          <span class="kpi-value">{{ diccionario.length }}</span>
         </div>
-       </div>
-       
-    </div>
-</div>
+      </div>
 
-<div class="m-3" *ngIf="loading == false">
-<p-table [value]="diccionarioFiltro" 
-[tableStyle]="{'min-width': '60rem', 'padding':'10px'}" [scrollable]="true" scrollHeight="700px"
-        styleClass="p-datatable-gridlines" 
+      <div class="kpi-card kpi-admin">
+        <div class="kpi-icon"><i class="bx bx-filter-alt"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">En Resultados</span>
+          <span class="kpi-value">{{ diccionarioFiltro.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-success">
+        <div class="kpi-icon"><i class="bx bx-check-circle"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Con Planeación</span>
+          <span class="kpi-value">{{ totalPlaneacionActiva }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-danger">
+        <div class="kpi-icon"><i class="bx bx-x-circle"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Sin Planeación</span>
+          <span class="kpi-value">{{ totalSinPlaneacion }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta de Filtros de Búsqueda -->
+    <div class="diccionario-filter-card mb-4">
+      <div class="filter-card-header">
+        <div class="filter-card-title">
+          <i class="bx bx-filter-alt"></i>
+          <span>FILTROS DE BÚSQUEDA</span>
+        </div>
+
+        <div class="filter-actions-group">
+          <button
+            type="button"
+            class="btn-rw-secondary"
+            *ngIf="hayFiltrosActivos"
+            (click)="limpiarFiltros()">
+            <i class="bx bx-eraser"></i>
+            <span>LIMPIAR FILTROS</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="filters-grid">
+        <div class="filter-field">
+          <label class="rw-form-label" for="filtroCodart">Código Interno</label>
+          <div class="filter-input-wrap">
+            <i class="bx bx-barcode input-icon"></i>
+            <input
+              id="filtroCodart"
+              type="text"
+              class="rw-filter-input"
+              placeholder="Buscar código..."
+              [(ngModel)]="filtroCodart"
+              (ngModelChange)="filtrarCodigointerno()">
+          </div>
+        </div>
+
+        <div class="filter-field">
+          <label class="rw-form-label" for="filtroDescripcion">Descripción</label>
+          <div class="filter-input-wrap">
+            <i class="bx bx-search input-icon"></i>
+            <input
+              id="filtroDescripcion"
+              type="text"
+              class="rw-filter-input"
+              placeholder="Nombre del artículo..."
+              [(ngModel)]="filtroDescripcion"
+              (ngModelChange)="filtrarDescripcion()">
+          </div>
+        </div>
+
+        <div class="filter-field">
+          <label class="rw-form-label" for="filtroReferencia">Referencia</label>
+          <div class="filter-input-wrap">
+            <i class="bx bx-tag input-icon"></i>
+            <input
+              id="filtroReferencia"
+              type="text"
+              class="rw-filter-input"
+              placeholder="Buscar referencia..."
+              [(ngModel)]="filtroReferencia"
+              (ngModelChange)="filtrarReferencia()">
+          </div>
+        </div>
+
+        <div class="filter-field">
+          <label class="rw-form-label" for="filtroNumId">Num. Identificación</label>
+          <div class="filter-input-wrap">
+            <i class="bx bx-id-card input-icon"></i>
+            <input
+              id="filtroNumId"
+              type="text"
+              class="rw-filter-input"
+              placeholder="ID producto XML..."
+              [(ngModel)]="filtroNumIdentificacion"
+              (ngModelChange)="filtrarNumIdentificacion()">
+          </div>
+        </div>
+
+        <div class="filter-field">
+          <label class="rw-form-label" for="filtroRfc">RFC</label>
+          <div class="filter-input-wrap">
+            <i class="bx bx-buildings input-icon"></i>
+            <input
+              id="filtroRfc"
+              type="text"
+              class="rw-filter-input"
+              placeholder="Buscar RFC..."
+              [(ngModel)]="filtroRfc"
+              (ngModelChange)="filtrarRfc()">
+          </div>
+        </div>
+
+        <div class="filter-field">
+          <label class="rw-form-label" for="filtroProveedor">Proveedor</label>
+          <div class="filter-input-wrap">
+            <i class="bx bx-store input-icon"></i>
+            <input
+              id="filtroProveedor"
+              type="text"
+              class="rw-filter-input"
+              placeholder="Nombre proveedor..."
+              [(ngModel)]="filtroProveedor"
+              (ngModelChange)="filtrarProveedor()">
+          </div>
+        </div>
+
+        <div class="filter-field filter-field-planeacion">
+          <label class="rw-form-label">Estado en Planeación</label>
+          <div class="planeacion-switches-box">
+            <label class="planeacion-toggle-item is-off" for="switchFiltroFalse">
+              <span class="toggle-label-group">
+                <i class="bx bx-x-circle"></i>
+                <span>Inactiva</span>
+              </span>
+              <p-inputSwitch
+                inputId="switchFiltroFalse"
+                [(ngModel)]="filtroPlanecionFalse"
+                (ngModelChange)="filtroPlaneacion()">
+              </p-inputSwitch>
+            </label>
+
+            <label class="planeacion-toggle-item is-on" for="switchFiltroTrue">
+              <span class="toggle-label-group">
+                <i class="bx bx-check-circle"></i>
+                <span>Activa</span>
+              </span>
+              <p-inputSwitch
+                inputId="switchFiltroTrue"
+                [(ngModel)]="filtroPlanecionTrue"
+                (ngModelChange)="filtroPlaneacion()">
+              </p-inputSwitch>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenedor Principal (Tabla de Diccionario) -->
+    <div class="diccionario-panel-card" *ngIf="!loading">
+      <div class="table-card-header mb-3">
+        <div class="table-title-group">
+          <i class="bx bx-table"></i>
+          <span>CATÁLOGO DE EQUIVALENCIAS</span>
+          <span class="table-count-pill">{{ diccionarioFiltro.length }}</span>
+        </div>
+
+        <div class="legend-pills">
+          <span class="legend-item legend-info"><span class="dot"></span>ICG</span>
+          <span class="legend-item legend-warning"><span class="dot"></span>XML y Pedido</span>
+          <span class="legend-item legend-success"><span class="dot"></span>Albarán</span>
+          <span class="legend-item legend-danger"><span class="dot"></span>Inventarios</span>
+        </div>
+      </div>
+
+      <p-table
+        [value]="diccionarioFiltro"
+        [tableStyle]="{ 'min-width': '96rem' }"
+        [scrollable]="true"
+        scrollHeight="58vh"
+        styleClass="p-datatable-gridlines table-tk diccionario-table"
         [paginator]="true"
         [rows]="100"
->
-    <ng-template pTemplate="header">
-        <tr>
-            <th colspan="6" class="bg-primary text-light">ICG</th>
-            <th colspan="5" class="bg-orange text-light" >XML Y PEDIDO DE PROVEEDOR</th>
-            <th colspan="2" class="bg-success text-light">ALBARÁN DE COMPRA</th>
-            <th colspan="2" class="bg-danger text-light">INVENTARIOS</th>
-            <th colspan="2" class="bg-purple text-light">ACCIONES</th>
-        </tr>
-        <tr>
-            <th class="bg-primary bg-opacity-25">CÓDIGO INTERNO</th>
-            <th class="bg-primary bg-opacity-25">REFERENCIA</th>
-            <th class="bg-primary bg-opacity-25">ARÍCULO</th>
-            <th class="bg-primary bg-opacity-25">UNIDADES</th>
-            <th class="bg-primary bg-opacity-25">UNIDAD DE MEDIDA</th>
-            <th class="bg-primary bg-opacity-25">PLANEACIÓN</th>
+        [rowsPerPageOptions]="[50, 100, 250]"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} artículos">
+        <ng-template pTemplate="header">
+          <tr class="group-header-row">
+            <th colspan="6" class="group-th group-icg">
+              <i class="bx bx-chip"></i> ICG
+            </th>
+            <th colspan="5" class="group-th group-xml">
+              <i class="bx bx-file"></i> XML Y PEDIDO DE PROVEEDOR
+            </th>
+            <th colspan="2" class="group-th group-albaran">
+              <i class="bx bx-receipt"></i> ALBARÁN DE COMPRA
+            </th>
+            <th colspan="2" class="group-th group-inventarios">
+              <i class="bx bx-box"></i> INVENTARIOS
+            </th>
+            <th colspan="1" class="group-th group-acciones">
+              <i class="bx bx-cog"></i> ACCIONES
+            </th>
+          </tr>
+          <tr class="sub-header-row">
+            <th class="sub-th sub-icg">CÓDIGO INTERNO</th>
+            <th class="sub-th sub-icg">REFERENCIA</th>
+            <th class="sub-th sub-icg text-start">ARTÍCULO</th>
+            <th class="sub-th sub-icg">UNIDADES</th>
+            <th class="sub-th sub-icg">U. MEDIDA</th>
+            <th class="sub-th sub-icg">PLANEACIÓN</th>
 
-            <th class="bg-orange-25">RFC</th>
-            <th class="bg-orange-25">PROVEEDOR</th>
-            <th class="bg-orange-25">NÚMERO DE IDENTIFICACIÓN</th>
-            <th class="bg-orange-25">UNIDADES</th>
-            <th class="bg-orange-25">UNIDAD DE MEDIDA</th>
+            <th class="sub-th sub-xml">RFC</th>
+            <th class="sub-th sub-xml text-start">PROVEEDOR</th>
+            <th class="sub-th sub-xml">NO. IDENTIFICACIÓN</th>
+            <th class="sub-th sub-xml">UNIDADES</th>
+            <th class="sub-th sub-xml">U. MEDIDA</th>
 
-              <th class="bg-success bg-opacity-25">UNIDADES</th>
-            <th class="bg-success bg-opacity-25">UNIDAD DE MEDIDA</th>
+            <th class="sub-th sub-albaran">UNIDADES</th>
+            <th class="sub-th sub-albaran">U. MEDIDA</th>
 
-              <th class="bg-danger bg-opacity-25">UNIDADES</th>
-            <th class="bg-danger bg-opacity-25">UNIDAD DE MEDIDA</th>
+            <th class="sub-th sub-inventarios">UNIDADES</th>
+            <th class="sub-th sub-inventarios">U. MEDIDA</th>
 
-            <th class="bg-purple-25">EDITAR</th>
-            <th class="bg-purple-25">ELIMINAR</th>
-        </tr>
+            <th class="sub-th sub-acciones" style="width: 105px;">GESTIONAR</th>
+          </tr>
+        </ng-template>
 
-    </ng-template>
-    <ng-template pTemplate="body" let-product>
-        <tr>
-            <td>{{ product.codarticulo }}</td>
-            <td>{{ product.refproveedor }}</td>
-            <td>{{ product.descripcion }}</td>
-            <td>{{ product.medidareferencia }}</td>
-            <td>{{ product.unidadmedida }}</td>
+        <ng-template pTemplate="body" let-product>
+          <tr class="diccionario-row">
             <td>
-                <i class='bx bx-check-circle bx-sm text-success' *ngIf="product.planeacion == true"></i>
-                <i class='bx bx-x-circle bx-sm text-danger' *ngIf="product.planeacion == false"></i>
+              <span class="code-pill">{{ product.codarticulo || '-' }}</span>
             </td>
-            
-            <td>{{ product.rfc }}</td>
-            <td>{{ product.nomProveedor }}</td>
-            <td>{{ product.noIdentificacion }}</td>
-            <td>{{ product.p_uds }}</td>
-            <td>{{ product.p_umedida }}</td>
+            <td class="text-muted fw-semibold">{{ product.refproveedor || '-' }}</td>
+            <td class="text-start desc-cell fw-semibold">{{ product.descripcion || '-' }}</td>
+            <td class="fw-bold text-dark">{{ product.medidareferencia ?? '-' }}</td>
+            <td>
+              <span class="unit-pill unit-icg" *ngIf="product.unidadmedida">{{ product.unidadmedida }}</span>
+              <span class="text-muted" *ngIf="!product.unidadmedida">-</span>
+            </td>
+            <td>
+              <span
+                class="status-pill"
+                [ngClass]="product.planeacion ? 'status-success' : 'status-danger'">
+                <i class="bx" [ngClass]="product.planeacion ? 'bx-check-circle' : 'bx-x-circle'"></i>
+                {{ product.planeacion ? 'Activa' : 'Inactiva' }}
+              </span>
+            </td>
 
-            <td>{{ product.uds }}</td>
-            <td>{{ product.umedida }}</td>
+            <td class="mono-cell">{{ product.rfc || '-' }}</td>
+            <td class="text-start provider-cell">{{ product.nomProveedor || '-' }}</td>
+            <td>
+              <span class="code-pill code-pill-muted">{{ product.noIdentificacion || '-' }}</span>
+            </td>
+            <td class="fw-bold text-dark">{{ product.p_uds ?? '-' }}</td>
+            <td>
+              <span class="unit-pill unit-xml" *ngIf="product.p_umedida">{{ product.p_umedida }}</span>
+              <span class="text-muted" *ngIf="!product.p_umedida">-</span>
+            </td>
 
-            <td>{{ product.i_uds }}</td>
-            <td>{{ product.i_umedida }}</td>
+            <td class="fw-bold text-dark">{{ product.uds ?? '-' }}</td>
+            <td>
+              <span class="unit-pill unit-albaran" *ngIf="product.umedida">{{ product.umedida }}</span>
+              <span class="text-muted" *ngIf="!product.umedida">-</span>
+            </td>
 
+            <td class="fw-bold text-dark">{{ product.i_uds ?? '-' }}</td>
+            <td>
+              <span class="unit-pill unit-inventarios" *ngIf="product.i_umedida">{{ product.i_umedida }}</span>
+              <span class="text-muted" *ngIf="!product.i_umedida">-</span>
+            </td>
 
-            <td><button class="btn btn-primary" (click)="abrirModalEditar(product)"><i class='bx bx-edit bx-sm'></i></button></td>
-            <td><button class="btn btn-danger" (click)="confirmarEliminacion(product)"><i class='bx bx-trash bx-sm'></i></button></td>
-        </tr>
-    </ng-template>
-</p-table>
+            <td>
+              <div class="d-flex justify-content-center align-items-center gap-2">
+                <button
+                  type="button"
+                  class="btn-action-table btn-action-info"
+                  (click)="abrirModalEditar(product)"
+                  pTooltip="Editar unidades de medida"
+                  tooltipPosition="top">
+                  <i class="bx bx-edit"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn-action-table btn-action-danger"
+                  (click)="confirmarEliminacion(product)"
+                  pTooltip="Eliminar registro"
+                  tooltipPosition="top">
+                  <i class="bx bx-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="16">
+              <div class="diccionario-empty-state">
+                <i class="bx bx-book-open"></i>
+                <h6>Sin registros encontrados</h6>
+                <p>No hay artículos en el diccionario que coincidan con los filtros aplicados.</p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+  </div>
 </div>
 
-</div>
+<p-toast
+  [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
+  [showTransformOptions]="'translateX(100%)'"
+  [showTransitionOptions]="'500ms'"
+  [hideTransitionOptions]="'500ms'">
+</p-toast>
 
-<app-modal-agregar-medida [visible]="modalEditar" [itemumedidaupdate]="itemSel" (closeEvent)="modalEditar = false" (actualizartabla)="getDiccionario2()">  
-</app-modal-agregar-medida>
+<app-agregar-medida-dialog
+  [visible]="modalEditar"
+  [itemumedidaupdate]="itemSel"
+  (closeEvent)="cerrarModalEditar()"
+  (actualizartabla)="getDiccionario2()">
+</app-agregar-medida-dialog>
 
-<p-confirmDialog />
+<p-confirmDialog
+  styleClass="dialog-confirm-rw"
+  [style]="{ width: '460px', maxWidth: '92vw' }">
+  <ng-template pTemplate="message" let-message>
+    <div class="confirm-content-wrapper">
+      <div class="confirm-badge badge-danger">
+        <i class="bx bx-trash"></i>
+        <span>ELIMINAR REGISTRO</span>
+      </div>
+      <p class="confirm-desc">{{ message.message }}</p>
+      <div class="confirm-callout" *ngIf="itemAEliminar">
+        <i class="bx bx-info-circle"></i>
+        <span>
+          <strong>{{ itemAEliminar.descripcion }}</strong><br>
+          RFC: {{ itemAEliminar.rfc }} · ID: {{ itemAEliminar.noIdentificacion }}
+        </span>
+      </div>
+    </div>
+  </ng-template>
+</p-confirmDialog>

@@ -1,24 +1,79 @@
-<p-dialog header="CAMBIAR REFERENCIA" [(visible)]="mostrarModal"
-    [modal]="true" [style]="{ 'width': '95vh', 'max-width': '500px' }" [maximizable]="true" (onHide)="onHide()">
-    <form #form="ngForm" (ngSubmit)="enviar(form)">
+<p-dialog
+  [(visible)]="mostrarModal"
+  [modal]="true"
+  [style]="{ width: '34rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '575px': '100vw' }"
+  [draggable]="false"
+  styleClass="cupones-modal-dialog rw-dialog-mobile-fullscreen"
+  (onHide)="onHide()">
 
-        <p class="fw-bold mb-3" *ngIf="lote">LOTE SELECCIONADO: {{lote.lote}}</p>
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx bx-purchase-tag text-danger"></i>
+        <span>Cambiar Referencia de Lote</span>
+      </h4>
+      <span *ngIf="lote?.lote" class="rw-ref-pill">
+        Lote {{ lote.lote }}
+      </span>
+    </div>
+  </ng-template>
 
-        <p class="fw-bold">NUEVA REFERENCIA</p>
-        <input class="form-control" style="height: 48px;" placeholder="ESCRIBE LA REFERENCIA"
-            [(ngModel)]="referencia" name="referencia"
-            [ngClass]="{'is-invalid': formRefCtrl.invalid && formRefCtrl.touched}" #formRefCtrl="ngModel"
-            required>
-        <small *ngIf="formRefCtrl.invalid && formRefCtrl.touched" class="text-danger">
-            Campo requerido.
-        </small>
-        <p></p>
-
-        <div class="d-flex justify-content-end mt-3">
-            <button class="btn bg-p-b p-3 text-white" type="submit" style="background-color: var(--primary-color, #0f172a);">
-                <i class='bx bx-send'></i>
-                <label class="ms-2 mb-0" style="cursor: pointer;">CONFIRMAR</label>
-            </button>
+  <form #form="ngForm" (ngSubmit)="enviar(form)" class="cupones-modal-body">
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-link-alt"></i>
+          <span>DATOS DEL LOTE</span>
         </div>
-    </form>
+      </div>
+
+      <div class="rw-form-grid-1">
+        <div class="rw-field-item" *ngIf="lote">
+          <label class="rw-field-label" for="loteSelInput">LOTE SELECCIONADO</label>
+          <input
+            id="loteSelInput"
+            class="form-control h-42 rw-input-readonly"
+            type="text"
+            [value]="lote.lote + (lote.referencia ? ' (Ref. actual: ' + lote.referencia + ')' : '')"
+            disabled>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="loteRefNuevaInput">NUEVA REFERENCIA</label>
+          <input
+            id="loteRefNuevaInput"
+            class="form-control h-42 rw-input"
+            type="number"
+            placeholder="Escribe la nueva referencia..."
+            [(ngModel)]="referencia"
+            name="referencia"
+            [ngClass]="{ 'p-invalid': formRefCtrl.invalid && formRefCtrl.touched }"
+            #formRefCtrl="ngModel"
+            required>
+          <small *ngIf="formRefCtrl.invalid && formRefCtrl.touched" class="p-error">
+            Campo requerido.
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        class="btn-rw-secondary"
+        [disabled]="guardando"
+        (click)="onHide()">
+        Cancelar
+      </button>
+
+      <button
+        type="submit"
+        class="btn-rw-cta rw-btn-mobile-full"
+        [disabled]="guardando">
+        <i class="bx" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : 'bx-check-circle'"></i>
+        <span>{{ guardando ? 'ACTUALIZANDO...' : 'CONFIRMAR' }}</span>
+      </button>
+    </div>
+  </form>
 </p-dialog>
