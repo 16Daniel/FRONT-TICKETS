@@ -48,6 +48,26 @@
         styleClass="p-button-danger action-btn-custom btn-icon-mobile">
       </p-button>
 
+      <div class="switches-toggle-group">
+        <span class="switches-title">
+          <i class="bx bx-wrench"></i> Agrupar:
+        </span>
+
+        <label class="toggle-pill-item" [class.is-active]="agruparPorPrioridad">
+          <input
+            type="checkbox"
+            class="toggle-checkbox"
+            [ngModel]="agruparPorPrioridad"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="cambiarAgrupacionPorPrioridad($event)"
+            aria-label="Agrupar tickets por prioridad">
+          <span class="toggle-pill-btn">
+            <i class="bx bx-sort-alt-2"></i>
+            <span>Prioridad</span>
+          </span>
+        </label>
+      </div>
+
       <p-button
         class="btn-crear-wrap btn-ticket-rapido-wrap"
         label="TICKET RÁPIDO"
@@ -91,26 +111,6 @@
       <div class="filter-menu-heading">
         <strong>VISTA DE TICKETS</strong>
         <span>Organiza y filtra los tickets del área</span>
-      </div>
-
-      <div class="ticket-grouping-control">
-        <div class="filter-menu-section-label">AGRUPAR POR</div>
-        <div class="ticket-grouping-switch">
-          <span [class.is-active]="!agruparPorPrioridad">Sucursales</span>
-          <div class="form-check form-switch m-0">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              role="switch"
-              id="agruparPorPrioridad"
-              name="agruparPorPrioridad"
-              [ngModel]="agruparPorPrioridad"
-              [ngModelOptions]="{ standalone: true }"
-              (ngModelChange)="cambiarAgrupacionPorPrioridad($event)"
-              aria-label="Cambiar agrupación entre sucursales y prioridad">
-          </div>
-          <span [class.is-active]="agruparPorPrioridad">Prioridad</span>
-        </div>
       </div>
 
       <div class="filter-menu-section-label">FILTROS RÁPIDOS</div>
