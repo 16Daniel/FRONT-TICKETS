@@ -10,7 +10,7 @@ import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { MantenimientosSistemasService } from '../../services/mantenimientos-sistemas.service';
 import { DatesHelperService } from '../../../shared/helpers/dates-helper.service';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
-import { MantenimientoSys } from '../../interfaces/mantenimiento-sys.interface';
+import { MantenimientoSys } from '../../models/mantenimiento-sys.model';
 import { TablaMantenimientosSistemasComponent } from '../tabla-mantenimientos-sistemas/tabla-mantenimientos-sistemas.component';
 import { TablaDispositivosSucursalComponent } from '../tabla-dispositivos-sucursal/tabla-dispositivos-sucursal.component';
 

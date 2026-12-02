@@ -3,7 +3,7 @@ import { Component, Input } from '@angular/core';
 
 import { MantenimientoFactoryService } from '../../services/maintenance-factory.service';
 import { UsuarioSucursalService } from '../../../sucursales/services/usuario-sucursal.service';
-import ModalEventDetailComponent from '../../dialogs/modal-event-detail/modal-event-detail.component';
+import DetalleVisitaDialogComponent from '../../dialogs/detalle-visita-dialog/detalle-visita-dialog.component';
 import { Ticket } from '../../../tickets/models/ticket.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
@@ -12,7 +12,7 @@ import { SucursalProgramada } from '../../interfaces/sucursal-programada.interfa
 @Component({
   selector: 'app-tarjeta-sucursal-por-visitar',
   standalone: true,
-  imports: [CommonModule, ModalEventDetailComponent],
+  imports: [CommonModule, DetalleVisitaDialogComponent],
   templateUrl: './tarjeta-sucursal-por-visitar.component.html',
   styleUrl: './tarjeta-sucursal-por-visitar.component.scss'
 })

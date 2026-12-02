@@ -71,7 +71,7 @@
   </full-calendar>
 </div>
 
-<app-modal-event-detail
+<app-detalle-visita-dialog
   *ngIf="showModalEventeDetail"
   [showModalEventeDetail]="showModalEventeDetail"
   (closeEvent)="showModalEventeDetail = false"
@@ -80,4 +80,4 @@
   [comentario]="comentario"
   [usuariosHelp]="usuariosHelp"
   [usuarioSeleccionado]="usuarioSeleccionado">
-</app-modal-event-detail>
+</app-detalle-visita-dialog>

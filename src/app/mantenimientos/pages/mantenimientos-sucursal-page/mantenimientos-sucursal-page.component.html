@@ -125,23 +125,23 @@
 </div>
 
 <!-- Modales de Historial y Check -->
-<app-modal-ten-xten-maintenance-history
+<app-historial-visitas-sistemas-dialog
   *ngIf="mostrarModalHistorialMantenimientos"
   [showModalHistorialMantenimientos]="mostrarModalHistorialMantenimientos"
   (closeEvent)="mostrarModalHistorialMantenimientos = false">
-</app-modal-ten-xten-maintenance-history>
+</app-historial-visitas-sistemas-dialog>
 
-<app-historial-mantenimiento-sys-av-dialog
+<app-historial-visitas-av-dialog
   *ngIf="mostrarModalHistorialMantenimientosAV"
   [showModalHistorialMantenimientos]="mostrarModalHistorialMantenimientosAV"
   (closeEvent)="mostrarModalHistorialMantenimientosAV = false">
-</app-historial-mantenimiento-sys-av-dialog>
+</app-historial-visitas-av-dialog>
 
-<app-modal-maintenance-mtto-history
+<app-historial-visitas-mantenimiento-dialog
   *ngIf="mostrarModalHistorialMantenimientosMtto"
   [showModalHistorialMantenimientos]="mostrarModalHistorialMantenimientosMtto"
   (closeEvent)="mostrarModalHistorialMantenimientosMtto = false">
-</app-modal-maintenance-mtto-history>
+</app-historial-visitas-mantenimiento-dialog>
 
 <app-modal-ten-xten-maintenance-check
   *ngIf="mostrarModalMtooTI"

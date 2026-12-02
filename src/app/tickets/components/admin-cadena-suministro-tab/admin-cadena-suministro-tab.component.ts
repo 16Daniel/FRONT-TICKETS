@@ -24,14 +24,14 @@ import { SucursalesService } from '../../../sucursales/services/sucursales.servi
 import { DatesHelperService } from '../../../shared/helpers/dates-helper.service';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { MaintenanceAvService } from '../../../mantenimientos/services/maintenance-av.service';
-import { MantenimientoAudioVideo } from '../../../mantenimientos/interfaces/mantenimiento-audio-video.interface';
+import { MantenimientoAudioVideo } from '../../../mantenimientos/models/mantenimiento-audio-video.model';
 import { MantenimientosSistemasService } from '../../../mantenimientos/services/mantenimientos-sistemas.service';
 import { ComprasService } from '../../../compras/services/compras.service';
 import { CrearTicketDialogComponent } from '../../dialogs/crear-ticket-dialog/crear-ticket-dialog.component';
 import { SolicitarCompraDialogComponent } from '../../../compras/dialogs/solicitar-compra-dialog/solicitar-compra-dialog.component';
 import { AcordeonMantenimientosAudioVideoComponent } from '../../../mantenimientos/components/acordeon-mantenimientos-audio-video/acordeon-mantenimientos-audio-video.component';
 import { AcordeonMantenimientosSistemasComponent } from "../../../mantenimientos/components/acordeon-mantenimientos-sistemas/acordeon-mantenimientos-sistemas.component";
-import { MantenimientoSys } from '../../../mantenimientos/interfaces/mantenimiento-sys.interface';
+import { MantenimientoSys } from '../../../mantenimientos/models/mantenimiento-sys.model';
 import { HistorialTicketsDialogComponent } from '../../dialogs/historial-tickets-dialog/historial-tickets-dialog.component';
 import { CatalogoProveedoresTickets } from "../../../compras/dialogs/catalogo-proveedores-tickets/catalogo-proveedores-tickets";
 

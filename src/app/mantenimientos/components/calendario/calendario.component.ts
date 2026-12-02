@@ -11,7 +11,7 @@ import Swal from 'sweetalert2';
 
 import { VisitasService } from '../../services/visitas.service';
 import { MantenimientoFactoryService } from '../../services/maintenance-factory.service';
-import ModalEventDetailComponent from '../../dialogs/modal-event-detail/modal-event-detail.component';
+import DetalleVisitaDialogComponent from '../../dialogs/detalle-visita-dialog/detalle-visita-dialog.component';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { Ticket } from '../../../tickets/models/ticket.model';
 import { GuardiasService } from '../../../tickets/services/guardias.service';
@@ -22,7 +22,7 @@ import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { DatesHelperService } from '../../../shared/helpers/dates-helper.service';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { SucursalProgramada } from '../../interfaces/sucursal-programada.interface';
-import { ColorUsuario } from '../../interfaces/color-usuario.interface';
+import { ColorUsuario } from '../../models/color-usuario.model';
 import { MantenimientosSistemasService } from '../../services/mantenimientos-sistemas.service';
 import { MaintenanceAvService } from '../../services/maintenance-av.service';
 import { AreasService } from '../../../areas/services/areas.service';
@@ -31,7 +31,7 @@ import { Area } from '../../../areas/models/area.model';
 @Component({
   selector: 'app-calendario',
   standalone: true,
-  imports: [CommonModule, FullCalendarModule, ModalEventDetailComponent],
+  imports: [CommonModule, FullCalendarModule, DetalleVisitaDialogComponent],
   templateUrl: './calendario.component.html',
   styleUrl: './calendario.component.scss'
 })

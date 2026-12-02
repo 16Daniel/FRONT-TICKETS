@@ -20,7 +20,6 @@ import { Guardia } from '../../../tickets/models/guardia.model';
 import { Area } from '../../../areas/models/area.model';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { ComentarioVisita } from '../../interfaces/comentario-visita.interface';
-import { VisitaProgramada } from '../../interfaces/visita-programada.interface';
 import { ParticipanteChat } from '../../../shared/interfaces/participante-chat.model';
 
 import { TicketsService } from '../../../tickets/services/tickets.service';
@@ -34,6 +33,7 @@ import { ActivosFijosService } from '../../../activos-fijos/services/activos-fij
 import { DatesHelperService } from '../../../shared/helpers/dates-helper.service';
 import { MaintenanceAvService } from '../../services/maintenance-av.service';
 import { DispositivosSucursalesService } from '../../services/dispositivos-sucursales.service';
+import { VisitaProgramada } from '../../models/visita-programada.model';
 
 @Component({
   selector: 'app-constructor-calendario-page',

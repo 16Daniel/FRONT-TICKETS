@@ -15,7 +15,7 @@ import { DatesHelperService } from '../../../shared/helpers/dates-helper.service
 import { TicketsService } from '../../../tickets/services/tickets.service';
 import { SeleccionarTicketActivoFijoDialogComponent } from '../seleccionar-ticket-activo-fijo-dialog/seleccionar-ticket-activo-fijo-dialog.component';
 import { ActivoFijo } from '../../models/activo-fijo.model';
-import { MantenimientoActivoFijo } from '../../../mantenimientos/interfaces/mantenimiento-activo-fijo.interface';
+import { MantenimientoActivoFijo } from '../../models/mantenimiento-activo-fijo.model';
 
 @Component({
   selector: 'app-mantenimientos-activo-fijo-dialog',

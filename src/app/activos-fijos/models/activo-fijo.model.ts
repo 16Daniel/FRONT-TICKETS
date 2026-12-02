@@ -1,4 +1,4 @@
-import { MantenimientoActivoFijo } from "../../mantenimientos/interfaces/mantenimiento-activo-fijo.interface";
+import { MantenimientoActivoFijo } from "./mantenimiento-activo-fijo.model";
 
 export class ActivoFijo {
     id?: string;

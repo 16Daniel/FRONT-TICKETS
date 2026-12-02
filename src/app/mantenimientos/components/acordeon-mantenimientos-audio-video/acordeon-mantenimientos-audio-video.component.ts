@@ -9,7 +9,7 @@ import { Usuario } from '../../../usuarios/models/usuario.model';
 import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { DatesHelperService } from '../../../shared/helpers/dates-helper.service';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
-import { MantenimientoAudioVideo } from '../../interfaces/mantenimiento-audio-video.interface';
+import { MantenimientoAudioVideo } from '../../models/mantenimiento-audio-video.model';
 import { MaintenanceAvService } from '../../services/maintenance-av.service';
 import { TablaMantenimientosAudioVideoComponent } from "../tabla-mantenimientos-audio-video/tabla-mantenimientos-audio-video.component";
 import { NivelesAudioComponent } from '../niveles-audio/niveles-audio.component';

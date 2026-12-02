@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { addDoc, arrayUnion, collection, collectionData, deleteDoc, doc, Firestore, getDocs, limit, onSnapshot, orderBy, query, Timestamp, updateDoc, where } from '@angular/fire/firestore';
 import { combineLatest, forkJoin, from, map, Observable, of } from 'rxjs';
 import { IMantenimientoService } from '../interfaces/manteinance.interface';
-import { MantenimientoAudioVideo } from '../interfaces/mantenimiento-audio-video.interface';
+import { MantenimientoAudioVideo } from '../models/mantenimiento-audio-video.model';
 import { CreateMantenimientoDto } from '../interfaces/create-mantenimeinto.interface';
 
 @Injectable({
