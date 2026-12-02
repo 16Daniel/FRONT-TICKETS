@@ -9,13 +9,13 @@ import { MantenimientoAudioVideo } from '../../models/mantenimiento-audio-video.
 import { MaintenanceAvService } from '../../services/maintenance-av.service';
 
 @Component({
-  selector: 'app-subir-imagen-sys-av-dialog',
+  selector: 'app-subir-imagenes-visita-av-dialog',
   standalone: true,
   imports: [DialogModule, CommonModule],
-  templateUrl: './subir-imagenes-sys-av-dialog.component.html',
-  styleUrl: './subir-imagenes-sys-av-dialog.component.scss'
+  templateUrl: './subir-imagenes-visita-av-dialog.component.html',
+  styleUrl: './subir-imagenes-visita-av-dialog.component.scss'
 })
-export class SubirImagenesSysAvComponent {
+export class SubirImagenesVisitaAvDialogComponent {
   @Input() mostrarModal: boolean = false;
   @Input() mantenimiento: MantenimientoAudioVideo | undefined;
   @Input() titulo: string | undefined;

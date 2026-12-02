@@ -13,12 +13,13 @@ import { MessageService } from 'primeng/api';
 import { Timestamp } from '@angular/fire/firestore';
 import { TooltipModule } from 'primeng/tooltip';
 
-import { ProgressBarComponent } from '../../components/progress-bar/progress-bar.component';
 import { MantenimientosSistemasService } from '../../services/mantenimientos-sistemas.service';
-import { MantenimientoSys } from '../../models/mantenimiento-sys.model';
+import { MantenimientoAudioVideo } from '../../models/mantenimiento-audio-video.model';
+import { ProgressBar80Component } from '../../components/progress-bar-80/progress-bar-80.component';
+import { MaintenanceAvService } from '../../services/maintenance-av.service';
 
 @Component({
-  selector: 'app-modal-ten-xten-maintenance-check',
+  selector: 'app-check-visita-av-dialog',
   standalone: true,
   imports: [
     DialogModule,
@@ -26,33 +27,33 @@ import { MantenimientoSys } from '../../models/mantenimiento-sys.model';
     FormsModule,
     CommonModule,
     ReactiveFormsModule,
-    ProgressBarComponent,
-    TooltipModule
+    TooltipModule,
+    ProgressBar80Component
   ],
-  templateUrl: './modal-ten-xten-maintenance-check.component.html',
-  styleUrl: './modal-ten-xten-maintenance-check.component.scss',
+  templateUrl: './check-visita-av-dialog.component.html',
+  styleUrl: './check-visita-av-dialog.component.scss',
 })
-export class ModalTenXtenMaintenanceCheckComponent {
-  private _mostrarModalMtooTI: boolean = false;
-  @Input() set mostrarModalMtooTI(val: boolean) {
-    this._mostrarModalMtooTI = val;
+export class CheckVisitaAvDialogComponent {
+  private _mostrarModalAV: boolean = false;
+  @Input() set mostrarModalAV(val: boolean) {
+    this._mostrarModalAV = val;
     if (val) {
       this.cargarDatos();
     }
   }
-  get mostrarModalMtooTI(): boolean {
-    return this._mostrarModalMtooTI;
+  get mostrarModalAV(): boolean {
+    return this._mostrarModalAV;
   }
-  @Output() mostrarModalMtooTIChange = new EventEmitter<boolean>();
+  @Output() mostrarModalAVChange = new EventEmitter<boolean>();
 
-  private _mantenimientoActivo: MantenimientoSys | null = null;
-  @Input() set mantenimientoActivo(val: MantenimientoSys | null) {
+  private _mantenimientoActivo: MantenimientoAudioVideo | null = null;
+  @Input() set mantenimientoActivo(val: MantenimientoAudioVideo | null) {
     this._mantenimientoActivo = val;
-    if (this.mostrarModalMtooTI) {
+    if (this.mostrarModalAV) {
       this.cargarDatos();
     }
   }
-  get mantenimientoActivo(): MantenimientoSys | null {
+  get mantenimientoActivo(): MantenimientoAudioVideo | null {
     return this._mantenimientoActivo;
   }
   @Output() closeEvent = new EventEmitter<boolean>();
@@ -63,50 +64,41 @@ export class ModalTenXtenMaintenanceCheckComponent {
 
   opcionesDeMantenimiento = [
     {
-      label: 'MANTENIMIENTO CAJA',
-      controlName: 'mantenimientoCaja',
-      tooltip: 'Área y cableado de caja acomodados y mantenimiento de PC'
+      label: 'REVISIÓN PANTALLAS Y SOPORTE',
+      controlName: 'mantenimientoPantallasSoporte',
+      tooltip: 'Verificación física de televisores: sin pixeles muertos, golpes ni leds visibles, y soportes bien fijados.',
     },
     {
-      label: 'MANTENIMIENTO DE IMPRESORAS',
-      controlName: 'mantenimientoImpresoras',
-      tooltip: 'Impresoras funcionando correctamente y en buen estado',
+      label: 'REVISIÓN SEÑAL DE VIDEO',
+      controlName: 'mantenimientoSenalVideo',
+      tooltip: 'Comprobación de que la señal de video llegue correctamente a todas las pantallas, sin intermitencias.',
     },
     {
-      label: 'MANTENIMIENTO DE RACK',
-      controlName: 'mantenimientoRack',
-      tooltip: 'Área y cableado de sistemas en rack acomodados',
+      label: 'REVISIÓN FÍSICA Y FUNCIONAL DE BOCINAS',
+      controlName: 'mantenimientoFuncionalBocinas',
+      tooltip: 'Inspección del estado físico de las bocinas, fijación firme y ausencia de golpes o daños.',
     },
     {
-      label: 'MANTENIMIENTO DE PDV / TABLETAS',
-      controlName: 'mantenimientoPuntosVentaTabletas',
-      tooltip: 'Área y cableado de PDV acomodados / tabletas completas y en buen estado',
+      label: 'REVISIÓN TRANSMISIÓN DE AUDIO',
+      controlName: 'mantenimientoTransmisionAudio',
+      tooltip: 'Niveles óptimos, sin interferencias, correcta ecualización y temperatura del amplificador.',
     },
     {
-      label: 'MANTENIMIENTO DE INTERNET',
-      controlName: 'mantenimientoInternet',
-      tooltip: 'Garantizar 2 enlaces estables y nombres de red correctos',
+      label: 'REVISIÓN Y ORDENAMIENTO DE CABLEADO',
+      controlName: 'mantenimientoOrdenamientoCableado',
+      tooltip: 'Inspección de cableado: detección de falsos contactos, funcionamiento de splitters y peinado de cables.',
     },
     {
-      label: 'MANTENIMIENTO DE CCTV',
-      controlName: 'mantenimientoCCTV',
-      tooltip: 'Área y cableado de CCTV acomodados con cámaras en línea',
-    },
-    {
-      label: 'MANTENIMIENTO DE NO-BREAKS',
-      controlName: 'mantenimientoNoBrakes',
-      tooltip: 'Garantizar que los equipos cuenten con No-Break y estén funcionando',
-    },
-    {
-      label: 'MANTENIMIENTO TIEMPOS EN COCINA',
-      controlName: 'mantenimientoTiemposCocina',
-      tooltip: 'Área y cableado de tiempos en cocina acomodados y funcionamiento verificado',
+      label: 'REVISIÓN DE NIVELES',
+      controlName: 'mantenimientoNiveles',
+      tooltip: 'Verificación de los niveles óptimos de audio y transmisión en las diferentes zonas de la sucursal.',
     },
   ];
 
   constructor(
     private fb: FormBuilder,
     private mantenimientosSistemasService: MantenimientosSistemasService,
+    private maintenanceAvService: MaintenanceAvService,
     private messageService: MessageService
   ) {
     this.crearFormulario();
@@ -166,7 +158,7 @@ export class ModalTenXtenMaintenanceCheckComponent {
 
     this.guardando = true;
     try {
-      const mantenimiento: MantenimientoSys = {
+      const mantenimiento: MantenimientoAudioVideo = {
         ...this.formularioDeMantenimiento.value,
         id: this.mantenimientoActivo?.id,
         participantesChat: this.mantenimientoActivo?.participantesChat,
@@ -177,8 +169,8 @@ export class ModalTenXtenMaintenanceCheckComponent {
         estatus: false,
       };
 
-      await this.mantenimientosSistemasService.update(mantenimiento.id, mantenimiento);
-      this.showMessage('success', 'Éxito', 'Registro de mantenimiento guardado correctamente');
+      await this.maintenanceAvService.update(mantenimiento.id, mantenimiento);
+      this.showMessage('success', 'Éxito', 'Registro de mantenimiento AV guardado correctamente');
       this.closeEvent.emit(false);
     } catch (error) {
       console.error(error);
@@ -189,8 +181,8 @@ export class ModalTenXtenMaintenanceCheckComponent {
   }
 
   onHide() {
-    this.mostrarModalMtooTI = false;
-    this.mostrarModalMtooTIChange.emit(false);
+    this.mostrarModalAV = false;
+    this.mostrarModalAVChange.emit(false);
     this.closeEvent.emit(false);
   }
 

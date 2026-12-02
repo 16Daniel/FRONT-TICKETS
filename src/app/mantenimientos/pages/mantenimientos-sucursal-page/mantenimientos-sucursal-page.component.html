@@ -143,26 +143,26 @@
   (closeEvent)="mostrarModalHistorialMantenimientosMtto = false">
 </app-historial-visitas-mantenimiento-dialog>
 
-<app-modal-ten-xten-maintenance-check
+<app-check-visita-sistemas-dialog
   *ngIf="mostrarModalMtooTI"
   [mostrarModalMtooTI]="mostrarModalMtooTI"
   (closeEvent)="mostrarModalMtooTI = false"
   [mantenimientoActivo]="mantenimientoActivo">
-</app-modal-ten-xten-maintenance-check>
+</app-check-visita-sistemas-dialog>
 
-<app-check-mantenimiento-sis-av-dialog
+<app-check-visita-av-dialog
   *ngIf="mostrarModalAV"
   [mostrarModalAV]="mostrarModalAV"
   (closeEvent)="mostrarModalAV = false"
   [mantenimientoActivo]="mantenimientoAVActivo">
-</app-check-mantenimiento-sis-av-dialog>
+</app-check-visita-av-dialog>
 
-<app-modal-mateinance-mtto-check
+<app-check-visita-mantenimiento-dialog
   *ngIf="mostrarModalManteinance"
   [showModal]="mostrarModalManteinance"
   (closeEvent)="mostrarModalManteinance = false"
   [mantenimientosActivos]="mantenimientosActivos">
-</app-modal-mateinance-mtto-check>
+</app-check-visita-mantenimiento-dialog>
 
 <p-toast
   [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"

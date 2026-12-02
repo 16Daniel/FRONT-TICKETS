@@ -9,12 +9,12 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { Subscription } from 'rxjs';
 
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
-import { ModalTenXtenMaintenanceCheckComponent } from '../../dialogs/modal-ten-xten-maintenance-check/modal-ten-xten-maintenance-check.component';
+import { CheckVisitaSistemasDialogComponent } from '../../dialogs/check-visita-sistemas-dialog/check-visita-sistemas-dialog.component';
 import { HistorialVisitasSistemasDialogComponent } from '../../dialogs/historial-visitas-sistemas-dialog/historial-visitas-sistemas-dialog.component';
-import { CheckMantenimientoSisAvComponent } from '../../dialogs/check-mantenimiento-sis-av-dialog/check-mantenimiento-sis-av-dialog.component';
+import { CheckVisitaAvDialogComponent } from '../../dialogs/check-visita-av-dialog/check-visita-av-dialog.component';
 import { HistorialVisitasAvDialogComponent } from '../../dialogs/historial-visitas-av-dialog/historial-visitas-av-dialog.component';
 import { HistorialVisitasMantenimientoDialogComponent } from '../../dialogs/historial-visitas-mantenimiento-dialog/historial-visitas-mantenimiento-dialog.component';
-import { ModalMateinanceMttoCheckComponent } from '../../dialogs/modal-mateinance-mtto-check/modal-mateinance-mtto-check.component';
+import { CheckVisitaMantenimientoDialogComponent } from '../../dialogs/check-visita-mantenimiento-dialog/check-visita-mantenimiento-dialog.component';
 
 import { TablaMantenimientosSistemasComponent } from '../../components/tabla-mantenimientos-sistemas/tabla-mantenimientos-sistemas.component';
 import { TablaMantenimientosAudioVideoComponent } from '../../components/tabla-mantenimientos-audio-video/tabla-mantenimientos-audio-video.component';
@@ -46,12 +46,12 @@ import { OpcionTabMantenimiento, TipoMantenimientoTab } from '../mantenimientos-
     ToastModule,
     TooltipModule,
     PageHeaderComponent,
-    ModalTenXtenMaintenanceCheckComponent,
+    CheckVisitaSistemasDialogComponent,
     HistorialVisitasSistemasDialogComponent,
-    CheckMantenimientoSisAvComponent,
+    CheckVisitaAvDialogComponent,
     HistorialVisitasAvDialogComponent,
     HistorialVisitasMantenimientoDialogComponent,
-    ModalMateinanceMttoCheckComponent,
+    CheckVisitaMantenimientoDialogComponent,
     TablaMantenimientosSistemasComponent,
     TablaMantenimientosAudioVideoComponent,
     TablaMantenimientosMantenimientoComponent,

@@ -101,14 +101,16 @@ $rw-canvas: #f4f6fa;
     flex-wrap: nowrap;
     gap: 0.5rem;
 
-    ::ng-deep p-button {
+    .btn-crear-wrap {
       flex: 1 1 auto;
+      min-width: 0;
       display: flex;
     }
 
     ::ng-deep .action-btn-custom:not(.btn-ticket-rapido) {
       width: 100% !important;
       height: 42px !important;
+      white-space: nowrap;
       justify-content: center !important;
     }
   }

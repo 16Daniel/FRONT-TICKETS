@@ -176,24 +176,24 @@
 <app-comentarios-finales-visita-dialog *ngIf="mostrarModalComentarios" [mostrarModal]="mostrarModalComentarios"
   [mantenimiento]="mantenimientoSeleccionado" (closeEvent)="mostrarModalComentarios = false"></app-comentarios-finales-visita-dialog>
 
-<app-subir-imagen-sys-av-dialog *ngIf="mostrarModalSubirImagen" [mostrarModal]="mostrarModalSubirImagen"
+<app-subir-imagenes-visita-av-dialog *ngIf="mostrarModalSubirImagen" [mostrarModal]="mostrarModalSubirImagen"
   (closeEvent)="mostrarModalSubirImagen = false" [titulo]="tituloEvidencia"
-  [mantenimiento]="mantenimientoSeleccionado"></app-subir-imagen-sys-av-dialog>
+  [mantenimiento]="mantenimientoSeleccionado"></app-subir-imagenes-visita-av-dialog>
 
-<app-subir-imagen-sys-av-dialog-2 *ngIf="mostrarModalSubirImagen2" [mostrarModal]="mostrarModalSubirImagen2"
+<app-subir-imagenes-visita-av-dialog-2 *ngIf="mostrarModalSubirImagen2" [mostrarModal]="mostrarModalSubirImagen2"
   (closeEvent)="mostrarModalSubirImagen2 = false" [titulo]="tituloEvidencia"
-  [mantenimiento]="mantenimientoSeleccionado"></app-subir-imagen-sys-av-dialog-2>
+  [mantenimiento]="mantenimientoSeleccionado"></app-subir-imagenes-visita-av-dialog-2>
 
 <app-modal-visor-varias-imagenes *ngIf="mostrarModalVisorImagen" [mostrarModal]="mostrarModalVisorImagen"
   [titulo]="tituloVisor!" (closeEvent)="mostrarModalVisorImagen = false" [imagenes]="imagenes"
   (imagenEliminadaEvent)="onEliminarImagen($event)"
   [mostrarBotonEliminar]="usuario.idRol == '4' || usuario.idRol == '1' || usuario.idRol == '5'"></app-modal-visor-varias-imagenes>
 
-<app-visor-imagenes-sys-av-dialog [mostrarModal]="mostrarModalVisorImagenAV"
+<app-visor-imagenes-visita-av-dialog [mostrarModal]="mostrarModalVisorImagenAV"
   [imagenesPorDispositivo]="imagenesPorDispositivo" [titulo]="tituloVisor!" [mostrarBotonEliminar]="true"
   (closeEvent)="mostrarModalVisorImagenAV = false" (imagenEliminadaEvent)="onEliminarImagen($event)"
   [evidencias]="evidencias">
-</app-visor-imagenes-sys-av-dialog>
+</app-visor-imagenes-visita-av-dialog>
 
 <app-chat-visita-av-dialog *ngIf="mostrarModalChat" [mostrarModal]="mostrarModalChat"
   (closeEvent)="mostrarModalChat = false"

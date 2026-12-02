@@ -5,7 +5,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import Swal from 'sweetalert2';
 
 import { ComentariosFinalesVisitaDialogComponent } from '../../dialogs/comentarios-finales-visita-dialog/comentarios-finales-visita-dialog.component';
-import { ModalSysMttoImguploaderComponent } from '../../dialogs/modal-sys-mtto-imguploader/modal-sys-mtto-imguploader.component';
+import { SubirImagenesVisitaSistemasDialogComponent } from '../../dialogs/subir-imagenes-visita-sistemas-dialog/subir-imagenes-visita-sistemas-dialog.component';
 import { ModalVisorVariasImagenesComponent } from '../../../shared/dialogs/modal-visor-varias-imagenes/modal-visor-varias-imagenes.component';
 import { ChatVisitaDialogComponent } from '../../dialogs/chat-visita-dialog/chat-visita-dialog.component';
 import { Usuario } from '../../../usuarios/models/usuario.model';
@@ -24,7 +24,7 @@ import { MantenimientoFactoryService } from '../../services/maintenance-factory.
     TooltipModule,
     CommonModule,
     ComentariosFinalesVisitaDialogComponent,
-    ModalSysMttoImguploaderComponent,
+    SubirImagenesVisitaSistemasDialogComponent,
     ModalVisorVariasImagenesComponent,
     ChatVisitaDialogComponent
   ],

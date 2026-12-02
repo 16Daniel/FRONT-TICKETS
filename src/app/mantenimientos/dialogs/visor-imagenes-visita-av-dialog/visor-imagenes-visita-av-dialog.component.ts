@@ -11,13 +11,13 @@ export interface EvidenciaSysAv {
 }
 
 @Component({
-  selector: 'app-visor-imagenes-sys-av-dialog',
+  selector: 'app-visor-imagenes-visita-av-dialog',
   standalone: true,
   imports: [DialogModule, CommonModule, TooltipModule],
-  templateUrl: './visor-imagenes-sys-av-dialog.component.html',
-  styleUrls: ['./visor-imagenes-sys-av-dialog.component.scss']
+  templateUrl: './visor-imagenes-visita-av-dialog.component.html',
+  styleUrls: ['./visor-imagenes-visita-av-dialog.component.scss']
 })
-export class VisorImagenesSysAvComponent {
+export class VisorImagenesVisitaAvDialogComponent {
   private _mostrarModal: boolean = false;
   @Input() set mostrarModal(val: boolean) {
     this._mostrarModal = val;

@@ -8,13 +8,13 @@ import { MantenimientosSistemasService } from '../../services/mantenimientos-sis
 import { MantenimientoSys } from '../../models/mantenimiento-sys.model';
 
 @Component({
-  selector: 'app-modal-sys-mtto-imguploader',
+  selector: 'app-subir-imagenes-visita-sistemas-dialog',
   standalone: true,
   imports: [DialogModule, CommonModule],
-  templateUrl: './modal-sys-mtto-imguploader.component.html',
-  styleUrl: './modal-sys-mtto-imguploader.component.scss'
+  templateUrl: './subir-imagenes-visita-sistemas-dialog.component.html',
+  styleUrl: './subir-imagenes-visita-sistemas-dialog.component.scss'
 })
-export class ModalSysMttoImguploaderComponent {
+export class SubirImagenesVisitaSistemasDialogComponent {
   @Input() mostrarModal: boolean = false;
   @Input() mantenimiento: MantenimientoSys | undefined;
   @Input() titulo: string | undefined;

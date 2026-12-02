@@ -12,9 +12,9 @@ import { MantenimientosSistemasService } from '../../services/mantenimientos-sis
 import { MantenimientoFactoryService } from '../../services/maintenance-factory.service';
 import { MantenimientoAudioVideo } from '../../models/mantenimiento-audio-video.model';
 import { ChatVisitaAvDialogComponent } from '../../dialogs/chat-visita-av-dialog/chat-visita-av-dialog.component';
-import { EvidenciaSysAv, VisorImagenesSysAvComponent } from '../../dialogs/visor-imagenes-sys-av-dialog/visor-imagenes-sys-av-dialog.component';
-import { SubirImagenesSysAv2Component } from '../../dialogs/subir-imagenes-sys-av-dialog-2/subir-imagenes-sys-av-dialog-2.component';
-import { SubirImagenesSysAvComponent } from '../../dialogs/subir-imagenes-sys-av-dialog/subir-imagenes-sys-av-dialog.component';
+import { EvidenciaSysAv, VisorImagenesVisitaAvDialogComponent } from '../../dialogs/visor-imagenes-visita-av-dialog/visor-imagenes-visita-av-dialog.component';
+import { SubirImagenesVisitaAvDialog2Component } from '../../dialogs/subir-imagenes-visita-av-dialog-2/subir-imagenes-visita-av-dialog-2.component';
+import { SubirImagenesVisitaAvDialogComponent } from '../../dialogs/subir-imagenes-visita-av-dialog/subir-imagenes-visita-av-dialog.component';
 import { MaintenanceAvService } from '../../services/maintenance-av.service';
 
 @Component({
@@ -28,9 +28,9 @@ import { MaintenanceAvService } from '../../services/maintenance-av.service';
     ComentariosFinalesVisitaDialogComponent,
     ModalVisorVariasImagenesComponent,
     ChatVisitaAvDialogComponent,
-    SubirImagenesSysAvComponent,
-    SubirImagenesSysAv2Component,
-    VisorImagenesSysAvComponent
+    SubirImagenesVisitaAvDialogComponent,
+    SubirImagenesVisitaAvDialog2Component,
+    VisorImagenesVisitaAvDialogComponent
   ],
   templateUrl: './tabla-mantenimientos-audio-video.component.html',
 })

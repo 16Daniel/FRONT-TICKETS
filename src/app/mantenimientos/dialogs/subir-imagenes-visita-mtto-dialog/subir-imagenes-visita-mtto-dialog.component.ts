@@ -8,13 +8,13 @@ import { MaintenanceMtooService } from '../../services/maintenance-mtto.service'
 import { MantenimientoMtto } from '../../models/mantenimiento-mtto.model';
 
 @Component({
-  selector: 'app-modal-maintenance-mtto-imguploader',
+  selector: 'app-subir-imagenes-visita-mtto-dialog',
   standalone: true,
   imports: [DialogModule, CommonModule],
-  templateUrl: './modal-maintenance-mtto-imguploader.component.html',
-  styleUrl: './modal-maintenance-mtto-imguploader.component.scss'
+  templateUrl: './subir-imagenes-visita-mtto-dialog.component.html',
+  styleUrl: './subir-imagenes-visita-mtto-dialog.component.scss'
 })
-export class ModalMaintenanceMttoImguploaderComponent {
+export class SubirImagenesVisitaMttoDialogComponent {
   @Input() mostrarModal: boolean = false;
   @Input() mantenimiento: MantenimientoMtto | undefined;
   @Input() titulo: string | undefined;

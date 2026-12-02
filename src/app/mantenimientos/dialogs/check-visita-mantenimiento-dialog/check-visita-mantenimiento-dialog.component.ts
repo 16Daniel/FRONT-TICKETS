@@ -13,7 +13,7 @@ import { DatesHelperService } from '../../../shared/helpers/dates-helper.service
 import { MantenimientoMtto } from '../../models/mantenimiento-mtto.model';
 
 @Component({
-  selector: 'app-modal-mateinance-mtto-check',
+  selector: 'app-check-visita-mantenimiento-dialog',
   standalone: true,
   imports: [
     DialogModule,
@@ -24,11 +24,12 @@ import { MantenimientoMtto } from '../../models/mantenimiento-mtto.model';
     ProgressBar80Component,
     TooltipModule,
     AccordionModule
-  ], templateUrl: './modal-mateinance-mtto-check.component.html',
-  styleUrl: './modal-mateinance-mtto-check.component.scss'
+  ],
+  templateUrl: './check-visita-mantenimiento-dialog.component.html',
+  styleUrl: './check-visita-mantenimiento-dialog.component.scss'
 })
 
-export class ModalMateinanceMttoCheckComponent implements OnInit {
+export class CheckVisitaMantenimientoDialogComponent implements OnInit {
   @Input() showModal: boolean = false;
   @Input() mantenimientosActivos: MantenimientoMtto[] = [];
   @Output() closeEvent = new EventEmitter<boolean>();
