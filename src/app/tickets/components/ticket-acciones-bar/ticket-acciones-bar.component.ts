@@ -6,7 +6,6 @@ import { Ticket } from '../../models/ticket.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { TicketsService } from '../../services/tickets.service';
 import { TicketDetailHelperService } from '../../services/ticket-detail-helper.service';
-import { SeleccionarUsuarioEspecialistaComponent } from '../../../usuarios/dialogs/seleccionar-usuario-especialista-dialog/seleccionar-usuario-especialista-dialog.component';
 import { CategoriasService } from '../../services/categorias.service';
 import { Categoria } from '../../models/categoria.model';
 import { Subcategoria } from '../../interfaces/subcategoria.interface';
@@ -22,16 +21,13 @@ import { Bitacora } from '../../../shared/interfaces/bitacora.model';
 @Component({
   selector: 'app-ticket-acciones-bar',
   standalone: true,
-  imports: [CommonModule, SeleccionarUsuarioEspecialistaComponent],
+  imports: [CommonModule],
   templateUrl: './ticket-acciones-bar.component.html',
   styleUrl: './ticket-acciones-bar.component.scss',
 })
 export class TicketAccionesBarComponent {
   @Input() ticket!: Ticket;
   @Input() usuario!: Usuario;
-
-  mostrarModalEspecialistas = false;
-  idSucursalEspecialista = '';
 
   constructor(
     private ticketsService: TicketsService,
@@ -47,7 +43,7 @@ export class TicketAccionesBarComponent {
 
   get hasVisibleActions(): boolean {
     return (
-      this.showBtnAsignar ||
+      this.showBtnAsignarEspecialista ||
       this.showBtnTrabajar ||
       this.showBtnValidar ||
       this.showBtnFinalizar ||
@@ -56,25 +52,26 @@ export class TicketAccionesBarComponent {
     );
   }
 
-  get showBtnAsignar(): boolean {
+  get showBtnAsignarEspecialista(): boolean {
     return (
-      this.usuario?.idArea === '4' &&
-      this.usuario?.idRol === '5' &&
-      this.ticket?.idEstatusTicket === '2' &&
-      !this.ticket?.esAsignadoEspecialista
+      String(this.usuario?.idArea) === '4' &&
+      String(this.usuario?.idRol) === '4'
     );
   }
 
   get showBtnTrabajar(): boolean {
     return (
-      this.usuario?.idRol === '4' &&
+      ['4', '7'].includes(String(this.usuario?.idRol)) &&
       !!this.ticket?.idEstatusTicket &&
       ['1', '4', '6'].includes(this.ticket.idEstatusTicket)
     );
   }
 
   get showBtnValidar(): boolean {
-    return this.usuario?.idRol === '4' && this.ticket?.idEstatusTicket === '2';
+    return (
+      ['4', '7'].includes(String(this.usuario?.idRol)) &&
+      this.ticket?.idEstatusTicket === '2'
+    );
   }
 
   get showBtnFinalizar(): boolean {
@@ -163,9 +160,75 @@ export class TicketAccionesBarComponent {
       .catch((error) => console.error(error));
   }
 
-  onClickAsignarEspecialista(): void {
-    this.idSucursalEspecialista = this.ticket?.idSucursal;
-    this.mostrarModalEspecialistas = true;
+  async onClickAsignarEspecialista(): Promise<void> {
+    if (!this.ticket?.id) return;
+
+    let especialistas = this.UsuariosService.usuarios.filter(
+      (u) => !u.eliminado && String(u.idRol) === '7' && String(u.idArea) === '4'
+    );
+
+    if (especialistas.length === 0) {
+      try {
+        especialistas = await firstValueFrom(
+          this.UsuariosService.getUsuariosPorRol(['7'], '4').pipe(take(1))
+        );
+      } catch (error) {
+        console.error('Error al obtener especialistas:', error);
+      }
+    }
+
+    especialistas = [...especialistas].sort((a, b) => {
+      const nombreA = `${a.nombre || ''} ${a.apellidoP || ''} ${a.apellidoM || ''}`.trim();
+      const nombreB = `${b.nombre || ''} ${b.apellidoP || ''} ${b.apellidoM || ''}`.trim();
+      return nombreA.localeCompare(nombreB, 'es');
+    });
+
+    if (especialistas.length === 0) {
+      this.showMessage('warn', 'Sin especialistas', 'No hay usuarios especialistas disponibles');
+      return;
+    }
+
+    const especialistaSeleccionado = await this.helper.mostrarSwalAsignarEspecialista(
+      especialistas,
+      this.ticket.idInvolucrados || []
+    );
+
+    if (!especialistaSeleccionado?.id) return;
+
+    const idEspecialista = String(especialistaSeleccionado.id);
+    const involucradosPrevios = Array.isArray(this.ticket.idInvolucrados)
+      ? [...this.ticket.idInvolucrados]
+      : [];
+
+    if (involucradosPrevios.map(String).includes(idEspecialista)) {
+      this.showMessage('info', 'Especialista ya asignado', 'El especialista ya forma parte de los involucrados');
+      return;
+    }
+
+    const involucradosActualizados = [...involucradosPrevios, idEspecialista];
+    this.ticket.idInvolucrados = involucradosActualizados;
+
+    try {
+      await this.ticketsService.update({
+        id: this.ticket.id,
+        idInvolucrados: involucradosActualizados,
+      });
+
+      const nombreEspecialista = `${especialistaSeleccionado.nombre || ''} ${especialistaSeleccionado.apellidoP || ''} ${especialistaSeleccionado.apellidoM || ''}`
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      await this.helper.registrarBitacoraSistema(
+        this.ticket.id,
+        `Especialista asignado: <b>${nombreEspecialista || idEspecialista}</b>`
+      );
+
+      this.showMessage('success', 'Éxito', 'Especialista asignado correctamente');
+    } catch (error) {
+      console.error('Error al asignar especialista:', error);
+      this.ticket.idInvolucrados = involucradosPrevios;
+      this.showMessage('error', 'Error', 'No fue posible asignar el especialista');
+    }
   }
 
   async onClickFinalizar(ticket: Ticket | any): Promise<void> {

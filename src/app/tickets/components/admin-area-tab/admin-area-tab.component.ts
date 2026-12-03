@@ -232,10 +232,9 @@ export class AdminAreaTabComponent implements OnInit, OnDestroy {
         return String(t.idArea) === String(user.idArea);
       }
       const esResponsable = String(t.idResponsable) === idUsuarioStr;
-      const esEspecialista = String(t.idUsuarioEspecialista) === idUsuarioStr;
       const esInvolucrado = Array.isArray(t.idInvolucrados) &&
         t.idInvolucrados.map(String).includes(idUsuarioStr);
-      return esResponsable || esEspecialista || esInvolucrado;
+      return esResponsable || esInvolucrado;
     });
   }
 
@@ -419,10 +418,6 @@ export class AdminAreaTabComponent implements OnInit, OnDestroy {
 
   private aplicarFiltrosVista(): void {
     let lista = [...this.todosLostickets];
-
-    if (this.usergroup?.idRol === '7') {
-      lista = lista.filter(x => x.idUsuarioEspecialista == this.usergroup!.id);
-    }
 
     if (this.filtroActivo === 'slaAtencion') {
       lista = lista.filter(t => this.tieneSlaAtencionVencido(t));

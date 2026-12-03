@@ -178,10 +178,6 @@ export default class SpecialistHomePageComponent implements OnInit, OnChanges {
       acceptButtonStyleClass: 'btn bg-p-b p-3',
       rejectButtonStyleClass: 'btn btn-light me-3 p-3',
       accept: () => {
-        ticket.idUsuarioEspecialista = '';
-        ticket.esAsignadoEspecialista = false;
-
-
         this.ticketsService
           .update(ticket)
           .then(() => {

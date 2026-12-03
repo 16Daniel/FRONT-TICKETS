@@ -136,14 +136,19 @@ export class TicketsTabComponent implements OnInit, OnDestroy {
             this.tickets = data;
             this.todosLosTickets = data;
             this.ultimoNuevoTicket = ticketMasReciente;
-            this.notificationService.enviarNotificacion('NUEVO TICKET ASIGNADO', 'SUCURSAL: ' + this.sucursales.filter(x => x.id == this.ultimoNuevoTicket?.idSucursal)[0].nombre);
-            this.showMessage('info', 'NUEVO TICKET ASIGNADO', 'SUCURSAL: ' + this.sucursales.filter(x => x.id == this.ultimoNuevoTicket?.idSucursal)[0].nombre, 100000);
+            const nombreSucursal =
+              this.todasSucursales.find(
+                (x) => String(x.id) === String(this.ultimoNuevoTicket?.idSucursal)
+              )?.nombre || '';
+            this.notificationService.enviarNotificacion('NUEVO TICKET ASIGNADO', 'SUCURSAL: ' + nombreSucursal);
+            this.showMessage('info', 'NUEVO TICKET ASIGNADO', 'SUCURSAL: ' + nombreSucursal, 100000);
           }
           else {
             this.tickets = data;
             this.todosLosTickets = data;
           }
 
+          this.actualizarSucursalesVisibles();
           this.paginaCargaPrimeraVez = false;
           this.loading = false;
           this.cdr.detectChanges();
@@ -217,22 +222,43 @@ export class TicketsTabComponent implements OnInit, OnDestroy {
       this.usuarioSucursalService.usuarioSucursal$,
     ]).subscribe(([result]) => {
       this.todasSucursales = result;
-
-      if (this.usuario.esGuardia) {
-        this.sucursales = result;
-      } else {
-        const idsSoporte = this.usuarioSucursalService.obtenerSucursalesPorUsuario(
-          'SOPORTE',
-          String(this.usuario.id),
-          this.usuario.idArea
-        );
-
-        this.sucursales = result.filter(sucursal =>
-          idsSoporte.includes(String(sucursal.id))
-        );
-      }
-
+      this.actualizarSucursalesVisibles();
       this.cdr.detectChanges();
     });
+  }
+
+  private actualizarSucursalesVisibles(): void {
+    if (!this.todasSucursales.length) {
+      this.sucursales = [];
+      return;
+    }
+
+    if (this.usuario.esGuardia) {
+      this.sucursales = this.todasSucursales;
+      return;
+    }
+
+    const idsSoporte = this.usuarioSucursalService.obtenerSucursalesPorUsuario(
+      'SOPORTE',
+      String(this.usuario.id),
+      this.usuario.idArea
+    );
+
+    if (String(this.usuario.idRol) === '7') {
+      const idsSucursalesDeTickets = new Set(
+        this.tickets.map((t) => String(t.idSucursal))
+      );
+
+      this.sucursales = this.todasSucursales.filter(
+        (sucursal) =>
+          idsSoporte.includes(String(sucursal.id)) ||
+          idsSucursalesDeTickets.has(String(sucursal.id))
+      );
+      return;
+    }
+
+    this.sucursales = this.todasSucursales.filter((sucursal) =>
+      idsSoporte.includes(String(sucursal.id))
+    );
   }
 }
