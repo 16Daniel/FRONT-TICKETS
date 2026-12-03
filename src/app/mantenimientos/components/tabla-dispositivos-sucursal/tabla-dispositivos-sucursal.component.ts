@@ -30,7 +30,7 @@ import {
   obtenerTiposDispositivoPorArea,
 } from '../../interfaces/tipos-dispositivo.constants';
 import { Dispositivo } from '../../interfaces/dispositivo.model';
-import { EstatusTPV } from '../../interfaces/estatus-tpv.interface';
+import { EstatusTPV } from '../../models/estatus-tpv.model';
 import { StatusTpvsDevicesService } from '../../services/status-tpvs-devices.service';
 
 @Component({

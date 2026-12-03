@@ -1,0 +1,748 @@
+/* ==========================================================================
+   Rebel Wings Brand Identity & Functional Data Semáforo (DESIGN-SYSTEM.md)
+   ========================================================================== */
+$rw-primary: #d3152a;
+$rw-accent: #fdb813;
+$rw-dark: #1e1e24;
+$rw-canvas: #f4f6fa;
+$rw-soft-tint: #fff1f2;
+
+/* Semáforo Funcional de Datos (STRICT SEPARATION) */
+$status-critical: #ef4444;
+$status-warning: #f59e0b;
+$status-success: #10b981;
+$status-admin: #8a00da;
+$status-info: #0f62fe;
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.proveedores-page-wrapper {
+  background-color: $rw-canvas;
+  min-height: calc(100vh - 64px);
+  padding: 1.5rem 1.5rem 4rem;
+  width: 100%;
+}
+
+.proveedores-content-container {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   KPI Strip flotante sobre el canvas #F4F6FA
+   ========================================================================== */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(180px, 260px));
+  gap: 1rem;
+}
+
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 0.9rem 1.15rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+  }
+
+  &.kpi-card-selected {
+    border-color: rgba($status-warning, 0.45);
+    background: #fffdf7;
+  }
+}
+
+.kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+
+  &.kpi-icon-info {
+    background-color: #eff6ff;
+    color: $status-info;
+    border: 1px solid rgba($status-info, 0.18);
+  }
+
+  &.kpi-icon-success {
+    background-color: #ecfdf5;
+    color: $status-success;
+    border: 1px solid rgba($status-success, 0.2);
+  }
+
+  &.kpi-icon-warning {
+    background-color: #fffbeb;
+    color: $status-warning;
+    border: 1px solid rgba($status-warning, 0.25);
+  }
+
+  &.kpi-icon-neutral {
+    background-color: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+  }
+}
+
+.kpi-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kpi-label {
+  font-size: 0.725rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.kpi-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: $rw-dark;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+/* ==========================================================================
+   Toolbar Flotante (Búsqueda + Selector Cápsula + CTA Corporativo)
+   ========================================================================== */
+.proveedores-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.toolbar-search {
+  flex: 0 1 320px;
+  min-width: 240px;
+}
+
+.search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+
+  .search-icon {
+    position: absolute;
+    left: 0.9rem;
+    color: #94a3b8;
+    font-size: 1.15rem;
+    pointer-events: none;
+  }
+
+  .proveedores-search-input {
+    width: 100%;
+    padding: 0.6rem 2.3rem 0.6rem 2.45rem;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: $rw-dark;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+
+    &::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $rw-primary;
+      box-shadow: 0 0 0 3px rgba(211, 21, 42, 0.12);
+    }
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 0.6rem;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: #f1f5f9;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+      background: $rw-soft-tint;
+      color: $rw-primary;
+    }
+  }
+}
+
+.toolbar-add-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+
+.dropdown-wrap {
+  flex: 1 1 320px;
+  max-width: 440px;
+  min-width: 240px;
+}
+
+/* ==========================================================================
+   Select Control Cápsula (.table-select-custom — DESIGN-SYSTEM.md Rule #5)
+   ========================================================================== */
+::ng-deep .table-select-custom.proveedores-dropdown {
+  width: 100% !important;
+  min-height: 42px !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  transition: all 0.2s ease !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 0.4rem !important;
+
+  &:hover:not(.p-disabled) {
+    border-color: #94a3b8 !important;
+    background-color: #f8fafc !important;
+  }
+
+  &.p-focus {
+    border-color: $rw-primary !important;
+    box-shadow: 0 0 0 3px rgba(211, 21, 42, 0.12) !important;
+  }
+
+  .p-dropdown-label {
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    color: $rw-dark !important;
+    padding: 0.45rem 0.75rem !important;
+    text-align: center !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.4rem !important;
+
+    &.p-placeholder {
+      color: #64748b !important;
+      font-weight: 500 !important;
+    }
+  }
+
+  .p-dropdown-clear-icon {
+    color: #94a3b8 !important;
+    right: 2.3rem !important;
+
+    &:hover {
+      color: $rw-primary !important;
+    }
+  }
+
+  .p-dropdown-trigger {
+    width: 2.2rem !important;
+    color: #64748b !important;
+  }
+}
+
+.selected-option-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  overflow: hidden;
+
+  .selected-option-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: $rw-dark;
+    font-weight: 700;
+  }
+
+  .selected-option-code {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: $rw-primary;
+    background: $rw-soft-tint;
+    border: 1px solid #fecdd3;
+    border-radius: 999px;
+    padding: 0.08rem 0.5rem;
+  }
+}
+
+.dropdown-option-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.15rem 0;
+
+  .option-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: $rw-dark;
+  }
+
+  .option-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.74rem;
+    color: #64748b;
+  }
+
+  .option-code {
+    font-weight: 700;
+    color: $status-info;
+  }
+}
+
+/* ==========================================================================
+   Botones (CTA Brand Red #D3152A, Secondary Floating, Critical #EF4444)
+   ========================================================================== */
+.btn-rw-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 42px;
+  padding: 0 1.25rem;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, $rw-primary 0%, #b91022 100%);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 4px 14px rgba(211, 21, 42, 0.26);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+  i {
+    font-size: 1.15rem;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #e01930 0%, #c41326 100%);
+    box-shadow: 0 6px 18px rgba(211, 21, 42, 0.36);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(211, 21, 42, 0.2);
+  }
+
+  &:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+}
+
+.btn-rw-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 42px;
+  padding: 0 1.15rem;
+  border-radius: 12px;
+  border: 1px solid rgba($status-critical, 0.35);
+  background-color: #fef2f2;
+  color: $status-critical;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+  i {
+    font-size: 1.1rem;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    background-color: $status-critical;
+    border-color: $status-critical;
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(239, 68, 68, 0.26);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.btn-rw-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 38px;
+  padding: 0 1rem;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: $rw-dark;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  cursor: pointer;
+  transition: all 0.18s ease;
+
+  i {
+    font-size: 1.1rem;
+    color: $rw-primary;
+  }
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    border-color: #94a3b8;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* ==========================================================================
+   Tabla con Filas Tipo Tarjeta Flotante (DESIGN-SYSTEM.md Rule #4)
+   ========================================================================== */
+.proveedores-table-section {
+  width: 100%;
+}
+
+::ng-deep .proveedores-floating-table {
+  background: transparent !important;
+
+  .p-datatable-wrapper {
+    background: transparent !important;
+    overflow-x: auto;
+  }
+
+  .p-datatable-table {
+    border-collapse: separate !important;
+    border-spacing: 0 0.55rem !important;
+    background: transparent !important;
+    width: 100% !important;
+  }
+
+  .p-datatable-thead > tr > th {
+    background: transparent !important;
+    color: #64748b !important;
+    font-size: 0.725rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    padding: 0.5rem 0.9rem !important;
+    border: none !important;
+    vertical-align: middle !important;
+
+    .p-sortable-column-icon {
+      color: #94a3b8 !important;
+      font-size: 0.75rem !important;
+      margin-left: 0.3rem;
+    }
+
+    &.p-highlight {
+      color: $rw-primary !important;
+
+      .p-sortable-column-icon {
+        color: $rw-primary !important;
+      }
+    }
+  }
+
+  /* Filas tipo tarjeta flotante */
+  .p-datatable-tbody > tr:not(.empty-row) {
+    background: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, background-color 0.2s ease !important;
+    cursor: pointer;
+
+    > td {
+      padding: 0.8rem 0.9rem !important;
+      font-size: 0.875rem !important;
+      color: $rw-dark !important;
+      border-top: 1px solid #e2e8f0 !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+      border-left: none !important;
+      border-right: none !important;
+      vertical-align: middle !important;
+      background: transparent !important;
+
+      &:first-child {
+        border-top-left-radius: 14px !important;
+        border-bottom-left-radius: 14px !important;
+        border-left: 1px solid #e2e8f0 !important;
+      }
+
+      &:last-child {
+        border-top-right-radius: 14px !important;
+        border-bottom-right-radius: 14px !important;
+        border-right: 1px solid #e2e8f0 !important;
+      }
+    }
+
+    &:hover {
+      transform: translateY(-2px) !important;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08) !important;
+
+      > td {
+        border-color: #cbd5e1 !important;
+      }
+    }
+
+    /* Estado seleccionado: Soft Brand Tint #FFF1F2 (sobrescribe el #00b0ff global) */
+    &.p-highlight {
+      background: $rw-soft-tint !important;
+      color: $rw-dark !important;
+      box-shadow: 0 4px 12px rgba(211, 21, 42, 0.1) !important;
+
+      > td {
+        color: $rw-dark !important;
+        border-color: #fecdd3 !important;
+      }
+    }
+  }
+
+  /* Checkbox acorde a la marca */
+  .p-checkbox .p-checkbox-box {
+    border-radius: 6px !important;
+    border-color: #cbd5e1 !important;
+
+    &.p-highlight {
+      border-color: $rw-primary !important;
+      background: $rw-primary !important;
+    }
+  }
+
+  /* Empty row como tarjeta flotante */
+  .p-datatable-tbody > tr.empty-row {
+    background: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+
+    > td {
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 14px !important;
+      padding: 0 !important;
+    }
+  }
+}
+
+/* Celdas internas */
+.codigo-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background-color: #eff6ff;
+  color: $status-info;
+  border: 1px solid rgba($status-info, 0.18);
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.proveedor-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.proveedor-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: $rw-soft-tint;
+  border: 1px solid #fecdd3;
+  color: $rw-primary;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.proveedor-nombre {
+  font-weight: 700;
+  color: $rw-dark;
+  line-height: 1.3;
+}
+
+.rfc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.rfc-empty {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+/* Botón de acción en fila */
+.btn-action-table {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #64748b;
+  font-size: 1.15rem;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &.btn-action-danger {
+    background-color: #fef2f2;
+    color: $status-critical;
+    border-color: #fecaca;
+
+    &:hover:not(:disabled) {
+      background-color: $status-critical;
+      border-color: $status-critical;
+      color: #ffffff;
+    }
+  }
+}
+
+/* ==========================================================================
+   Estado Vacío / Cargando
+   ========================================================================== */
+.proveedores-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3.25rem 1.5rem;
+
+  .empty-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: $rw-soft-tint;
+    border: 1px solid #fecdd3;
+    color: $rw-primary;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.9rem;
+    margin-bottom: 0.9rem;
+
+    &.is-loading {
+      background-color: #eff6ff;
+      border-color: rgba($status-info, 0.22);
+      color: $status-info;
+    }
+  }
+
+  h4 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: $rw-dark;
+    margin: 0 0 0.35rem;
+  }
+
+  p {
+    font-size: 0.875rem;
+    color: #64748b;
+    max-width: 440px;
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+/* ==========================================================================
+   Responsividad
+   ========================================================================== */
+@media (max-width: 900px) {
+  .kpi-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .toolbar-search {
+    flex: 1 1 100%;
+    min-width: 100%;
+  }
+
+  .toolbar-add-controls {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .dropdown-wrap {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .proveedores-page-wrapper {
+    padding: 1rem 1rem 3rem;
+  }
+
+  .kpi-strip {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+
+  .btn-rw-cta,
+  .btn-rw-danger,
+  .btn-rw-secondary {
+    width: 100%;
+  }
+}

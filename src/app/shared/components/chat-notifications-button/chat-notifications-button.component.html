@@ -52,14 +52,14 @@
   [ticket]="ticket" (closeEvent)="cerrarChatTicket()">
 </app-detalle-ticket-dialog>
 
-<app-modal-maintenance-chat *ngIf="mostrarModalChatMantenimiento" [mostrarModal]="mostrarModalChatMantenimiento"
+<app-chat-visita-dialog *ngIf="mostrarModalChatMantenimiento" [mostrarModal]="mostrarModalChatMantenimiento"
   [idMnatenimiento]="mantenimiento?.id" [idArea]="idArea" (closeEvent)="cerrarChatMantenimiento()">
-</app-modal-maintenance-chat>
+</app-chat-visita-dialog>
 
-<app-chat-mantenimiento-sys-av-dialog *ngIf="mostrarModalChatMantenimientoAV"
+<app-chat-visita-av-dialog *ngIf="mostrarModalChatMantenimientoAV"
   [mostrarModal]="mostrarModalChatMantenimientoAV" [idMnatenimiento]="mantenimiento?.id"
   (closeEvent)="cerrarChatMantenimiento()">
-</app-chat-mantenimiento-sys-av-dialog>
+</app-chat-visita-av-dialog>
 
 <app-admin-compras-chat-dialog *ngIf="mostrarModalChatCompra" [showModalChatCompra]="mostrarModalChatCompra" [ticket]="compra"
   (closeEvent)="cerrarChatCompras()">

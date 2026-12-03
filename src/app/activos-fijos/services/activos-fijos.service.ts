@@ -14,7 +14,7 @@ import {
   where,
 } from '@angular/fire/firestore';
 import { ActivoFijo } from '../models/activo-fijo.model';
-import { MantenimientoActivoFijo } from '../../mantenimientos/interfaces/mantenimiento-activo-fijo.interface';
+import { MantenimientoActivoFijo } from '../models/mantenimiento-activo-fijo.model';
 
 @Injectable({
   providedIn: 'root'

@@ -9,12 +9,12 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { Subscription } from 'rxjs';
 
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
-import { ModalTenXtenMaintenanceCheckComponent } from '../../dialogs/systems/modal-ten-xten-maintenance-check/modal-ten-xten-maintenance-check.component';
-import { ModalTenXtenMaintenanceHistoryComponent } from '../../dialogs/systems/modal-ten-xten-maintenance-history/modal-ten-xten-maintenance-history.component';
-import { CheckMantenimientoSisAvComponent } from '../../dialogs/sistemas-av/check-mantenimiento-sis-av-dialog/check-mantenimiento-sis-av-dialog.component';
-import { HistorialMantenimeintoSysAvComponent } from '../../dialogs/sistemas-av/historial-mantenimiento-sys-av-dialog/historial-mantenimiento-sys-av-dialog.component';
-import { ModalMaintenanceMttoHistoryComponent } from '../../dialogs/manteinance/modal-maintenance-mtto-history/modal-maintenance-mtto-history.component';
-import { ModalMateinanceMttoCheckComponent } from '../../dialogs/manteinance/modal-mateinance-mtto-check/modal-mateinance-mtto-check.component';
+import { CheckVisitaSistemasDialogComponent } from '../../dialogs/check-visita-sistemas-dialog/check-visita-sistemas-dialog.component';
+import { HistorialVisitasSistemasDialogComponent } from '../../dialogs/historial-visitas-sistemas-dialog/historial-visitas-sistemas-dialog.component';
+import { CheckVisitaAvDialogComponent } from '../../dialogs/check-visita-av-dialog/check-visita-av-dialog.component';
+import { HistorialVisitasAvDialogComponent } from '../../dialogs/historial-visitas-av-dialog/historial-visitas-av-dialog.component';
+import { HistorialVisitasMantenimientoDialogComponent } from '../../dialogs/historial-visitas-mantenimiento-dialog/historial-visitas-mantenimiento-dialog.component';
+import { CheckVisitaMantenimientoDialogComponent } from '../../dialogs/check-visita-mantenimiento-dialog/check-visita-mantenimiento-dialog.component';
 
 import { TablaMantenimientosSistemasComponent } from '../../components/tabla-mantenimientos-sistemas/tabla-mantenimientos-sistemas.component';
 import { TablaMantenimientosAudioVideoComponent } from '../../components/tabla-mantenimientos-audio-video/tabla-mantenimientos-audio-video.component';
@@ -23,9 +23,9 @@ import { TablaDispositivosSucursalComponent } from '../../components/tabla-dispo
 
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
-import { MantenimientoSys } from '../../interfaces/mantenimiento-sys.interface';
-import { MantenimientoAudioVideo } from '../../interfaces/mantenimiento-audio-video.interface';
-import { MantenimientoMtto } from '../../interfaces/mantenimiento-mtto.interface';
+import { MantenimientoSys } from '../../models/mantenimiento-sys.model';
+import { MantenimientoAudioVideo } from '../../models/mantenimiento-audio-video.model';
+import { MantenimientoMtto } from '../../models/mantenimiento-mtto.model';
 
 import { MantenimientosSistemasService } from '../../services/mantenimientos-sistemas.service';
 import { MaintenanceAvService } from '../../services/maintenance-av.service';
@@ -46,12 +46,12 @@ import { OpcionTabMantenimiento, TipoMantenimientoTab } from '../mantenimientos-
     ToastModule,
     TooltipModule,
     PageHeaderComponent,
-    ModalTenXtenMaintenanceCheckComponent,
-    ModalTenXtenMaintenanceHistoryComponent,
-    CheckMantenimientoSisAvComponent,
-    HistorialMantenimeintoSysAvComponent,
-    ModalMaintenanceMttoHistoryComponent,
-    ModalMateinanceMttoCheckComponent,
+    CheckVisitaSistemasDialogComponent,
+    HistorialVisitasSistemasDialogComponent,
+    CheckVisitaAvDialogComponent,
+    HistorialVisitasAvDialogComponent,
+    HistorialVisitasMantenimientoDialogComponent,
+    CheckVisitaMantenimientoDialogComponent,
     TablaMantenimientosSistemasComponent,
     TablaMantenimientosAudioVideoComponent,
     TablaMantenimientosMantenimientoComponent,

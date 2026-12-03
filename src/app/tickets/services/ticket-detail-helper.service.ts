@@ -4,6 +4,7 @@ import Swal from 'sweetalert2';
 import { BitacoraService } from '../../shared/services/bitacora.service';
 import { ComitesService } from './comites.service';
 import { Comite } from '../models/comite.model';
+import { Usuario } from '../../usuarios/models/usuario.model';
 
 @Injectable({
   providedIn: 'root',
@@ -440,6 +441,73 @@ export class TicketDetailHelperService {
 
     if (result.isConfirmed && Array.isArray(result.value)) {
       return result.value;
+    }
+    return null;
+  }
+
+  private escapeHtml(value: string): string {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  async mostrarSwalAsignarEspecialista(
+    especialistas: Usuario[],
+    idsInvolucradosActuales: string[] = []
+  ): Promise<Usuario | null> {
+    const involucradosSet = new Set((idsInvolucradosActuales || []).map(String));
+
+    const opcionesHtml = especialistas
+      .map((u) => {
+        const idStr = String(u.id);
+        const nombreCompleto = `${u.nombre || ''} ${u.apellidoP || ''} ${u.apellidoM || ''}`
+          .replace(/\s+/g, ' ')
+          .trim();
+        const especialidad = u.especialidad ? ` — ${u.especialidad}` : '';
+        const yaAsignado = involucradosSet.has(idStr);
+        const etiqueta = `${nombreCompleto || u.email || idStr}${especialidad}${yaAsignado ? ' (Ya asignado)' : ''}`;
+        return `<option value="${this.escapeHtml(idStr)}" ${yaAsignado ? 'disabled' : ''}>${this.escapeHtml(etiqueta)}</option>`;
+      })
+      .join('');
+
+    const result = await Swal.fire({
+      title: 'Asignar a Especialista',
+      html: `
+        <div class="text-start" style="font-family: inherit;">
+          <label for="swal-especialista-select" class="form-label fw-bold mb-2" style="font-size: 0.9rem;">
+            Selecciona un especialista:
+          </label>
+          <select id="swal-especialista-select" class="form-select" style="border-radius: 8px; font-size: 0.92rem;">
+            <option value="" selected disabled>Selecciona un especialista...</option>
+            ${opcionesHtml}
+          </select>
+        </div>
+      `,
+      width: '500px',
+      showCancelButton: true,
+      confirmButtonColor: '#D3152A',
+      cancelButtonColor: '#1E1E24',
+      confirmButtonText: 'Asignar Especialista',
+      cancelButtonText: 'Cancelar',
+      customClass: {
+        container: 'swal-topmost',
+      },
+      preConfirm: () => {
+        const selectEl = document.getElementById('swal-especialista-select') as HTMLSelectElement | null;
+        const selectedId = selectEl?.value?.trim();
+        if (!selectedId) {
+          Swal.showValidationMessage('Debes seleccionar un especialista para continuar');
+          return false;
+        }
+        return selectedId;
+      },
+    });
+
+    if (result.isConfirmed && result.value) {
+      return especialistas.find((u) => String(u.id) === String(result.value)) || null;
     }
     return null;
   }

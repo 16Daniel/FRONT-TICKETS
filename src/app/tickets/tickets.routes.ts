@@ -66,6 +66,13 @@ export const TICKETS_ROUTES: Routes = [
       import('./pages/umbral-recurrencias-page/umbral-recurrencias-page.component').then(m => m.UmbralRecurrenciasPageComponent),
   },
   {
+    path: 'proveedores-cadena-suministro',
+    title: 'Proveedores Cadena de Suministro',
+    canActivate: [permissionGuard('proveedores_cadena_suministro.ver')],
+    loadComponent: () =>
+      import('./pages/proveedores-cadena-suministro-page/proveedores-cadena-suministro-page'),
+  },
+  {
     path: 'comites',
     canActivate: [permissionGuard(['comites.admin.ver', 'tickets.comites.ver'])],
     children: [

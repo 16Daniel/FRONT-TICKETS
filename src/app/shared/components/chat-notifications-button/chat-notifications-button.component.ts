@@ -5,7 +5,7 @@ import { MessageService } from 'primeng/api';
 import { Subscription } from 'rxjs';
 
 import { MensajesPendientesService } from '../../services/mensajes-pendientes.service';
-import { ModalMaintenanceChatComponent } from '../../../mantenimientos/dialogs/modal-maintenance-chat/modal-maintenance-chat.component';
+import { ChatVisitaDialogComponent } from '../../../mantenimientos/dialogs/chat-visita-dialog/chat-visita-dialog.component';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { TicketsService } from '../../../tickets/services/tickets.service';
 import { MantenimientoFactoryService } from '../../../mantenimientos/services/maintenance-factory.service';
@@ -14,7 +14,7 @@ import { Ticket } from '../../../tickets/models/ticket.model';
 import { MensajePendiente } from '../../interfaces/mensajes-pendientes.model';
 import { AdminComprasChatDialogComponent } from '../../../pagos/dialogs/admin-compras-chat-dialog/admin-compras-chat-dialog.component';
 import { MantenimientosSistemasService } from '../../../mantenimientos/services/mantenimientos-sistemas.service';
-import { ChatMantenimientoAudioVideoComponent } from '../../../mantenimientos/dialogs/sistemas-av/chat-mantenimiento-sys-av-dialog/chat-mantenimiento-sys-av-dialog.component';
+import { ChatVisitaAvDialogComponent } from '../../../mantenimientos/dialogs/chat-visita-av-dialog/chat-visita-av-dialog.component';
 import { MaintenanceAvService } from '../../../mantenimientos/services/maintenance-av.service';
 import { DetalleTicketDialogComponent } from '../../../tickets/dialogs/detalle-ticket-dialog/detalle-ticket-dialog.component';
 
@@ -24,9 +24,9 @@ import { DetalleTicketDialogComponent } from '../../../tickets/dialogs/detalle-t
   imports: [
     CommonModule,
     ButtonModule,
-    ModalMaintenanceChatComponent,
+    ChatVisitaDialogComponent,
     AdminComprasChatDialogComponent,
-    ChatMantenimientoAudioVideoComponent,
+    ChatVisitaAvDialogComponent,
     DetalleTicketDialogComponent
   ],
   providers: [MessageService],

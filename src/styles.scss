@@ -1491,29 +1491,6 @@ p-button.btn-ticket-rapido-wrap {
 }
 
 @media (max-width: 768px) {
-  p-button.btn-crear-ticket-wrap {
-    display: flex !important;
-    flex: 0 0 42px !important;
-    width: 42px !important;
-    min-width: 42px !important;
-  }
-
-  p-button.btn-crear-ticket-wrap .p-button {
-    width: 42px !important;
-    min-width: 42px !important;
-    height: 42px !important;
-    padding: 0 !important;
-    justify-content: center !important;
-  }
-
-  p-button.btn-crear-ticket-wrap .p-button-label {
-    display: none !important;
-  }
-
-  p-button.btn-crear-ticket-wrap .p-button-icon {
-    margin: 0 !important;
-  }
-
   p-button.btn-ticket-rapido-wrap {
     display: flex !important;
     flex: 0 0 42px !important;

@@ -49,5 +49,12 @@ export const GRUPO_PERMISOS_ADMINISTRACION: GrupoMenuPermiso = {
       permisoVista: 'categorias.ver',
       exactMatch: true,
     },
+    {
+      idMenu: 'admin_proveedores_cadena_suministro',
+      titulo: 'Proveedores Cadena de Suministro',
+      ruta: '/main/proveedores-cadena-suministro',
+      icono: 'bx bxs-truck',
+      permisoVista: 'proveedores_cadena_suministro.ver',
+    },
   ],
 };

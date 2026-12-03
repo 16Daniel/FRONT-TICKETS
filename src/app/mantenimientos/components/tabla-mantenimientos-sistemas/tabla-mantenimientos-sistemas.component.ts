@@ -4,14 +4,14 @@ import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import Swal from 'sweetalert2';
 
-import { ModalFinalCommentsComponent } from '../../dialogs/modal-final-comments/modal-final-comments.component';
-import { ModalSysMttoImguploaderComponent } from '../../dialogs/systems/modal-sys-mtto-imguploader/modal-sys-mtto-imguploader.component';
+import { ComentariosFinalesVisitaDialogComponent } from '../../dialogs/comentarios-finales-visita-dialog/comentarios-finales-visita-dialog.component';
+import { SubirImagenesVisitaSistemasDialogComponent } from '../../dialogs/subir-imagenes-visita-sistemas-dialog/subir-imagenes-visita-sistemas-dialog.component';
 import { ModalVisorVariasImagenesComponent } from '../../../shared/dialogs/modal-visor-varias-imagenes/modal-visor-varias-imagenes.component';
-import { ModalMaintenanceChatComponent } from '../../dialogs/modal-maintenance-chat/modal-maintenance-chat.component';
+import { ChatVisitaDialogComponent } from '../../dialogs/chat-visita-dialog/chat-visita-dialog.component';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { DatesHelperService } from '../../../shared/helpers/dates-helper.service';
 import { MantenimientosSistemasService } from '../../services/mantenimientos-sistemas.service';
-import { MantenimientoSys } from '../../interfaces/mantenimiento-sys.interface';
+import { MantenimientoSys } from '../../models/mantenimiento-sys.model';
 import { MantenimientoFactoryService } from '../../services/maintenance-factory.service';
 
 @Component({
@@ -23,10 +23,10 @@ import { MantenimientoFactoryService } from '../../services/maintenance-factory.
     TableModule,
     TooltipModule,
     CommonModule,
-    ModalFinalCommentsComponent,
-    ModalSysMttoImguploaderComponent,
+    ComentariosFinalesVisitaDialogComponent,
+    SubirImagenesVisitaSistemasDialogComponent,
     ModalVisorVariasImagenesComponent,
-    ModalMaintenanceChatComponent
+    ChatVisitaDialogComponent
   ],
 })
 export class TablaMantenimientosSistemasComponent {

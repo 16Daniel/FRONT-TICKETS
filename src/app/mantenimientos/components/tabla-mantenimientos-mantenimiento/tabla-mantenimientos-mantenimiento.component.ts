@@ -4,14 +4,14 @@ import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import Swal from 'sweetalert2';
 
-import { ModalMaintenanceMttoImguploaderComponent } from '../../dialogs/manteinance/modal-maintenance-mtto-imguploader/modal-maintenance-mtto-imguploader.component';
+import { SubirImagenesVisitaMttoDialogComponent } from '../../dialogs/subir-imagenes-visita-mtto-dialog/subir-imagenes-visita-mtto-dialog.component';
 import { ModalVisorVariasImagenesComponent } from '../../../shared/dialogs/modal-visor-varias-imagenes/modal-visor-varias-imagenes.component';
-import { ModalFinalCommentsComponent } from '../../dialogs/modal-final-comments/modal-final-comments.component';
-import { ModalMaintenanceChatComponent } from '../../dialogs/modal-maintenance-chat/modal-maintenance-chat.component';
+import { ComentariosFinalesVisitaDialogComponent } from '../../dialogs/comentarios-finales-visita-dialog/comentarios-finales-visita-dialog.component';
+import { ChatVisitaDialogComponent } from '../../dialogs/chat-visita-dialog/chat-visita-dialog.component';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { DatesHelperService } from '../../../shared/helpers/dates-helper.service';
 import { MaintenanceMtooService } from '../../services/maintenance-mtto.service';
-import { MantenimientoMtto } from '../../interfaces/mantenimiento-mtto.interface';
+import { MantenimientoMtto } from '../../models/mantenimiento-mtto.model';
 
 @Component({
   selector: 'app-tabla-mantenimientos-mantenimiento',
@@ -20,10 +20,10 @@ import { MantenimientoMtto } from '../../interfaces/mantenimiento-mtto.interface
     TableModule,
     TooltipModule,
     CommonModule,
-    ModalMaintenanceMttoImguploaderComponent,
+    SubirImagenesVisitaMttoDialogComponent,
     ModalVisorVariasImagenesComponent,
-    ModalFinalCommentsComponent,
-    ModalMaintenanceChatComponent
+    ComentariosFinalesVisitaDialogComponent,
+    ChatVisitaDialogComponent
   ],
   templateUrl: './tabla-mantenimientos-mantenimiento.component.html',
   styleUrl: './tabla-mantenimientos-mantenimiento.component.scss'

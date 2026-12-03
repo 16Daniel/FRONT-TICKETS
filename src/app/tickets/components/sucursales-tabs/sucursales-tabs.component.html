@@ -33,6 +33,8 @@
         
         <app-sucursal-area-tab
            [idArea]="area.id"
+           [nombreArea]="area.nombre"
+           [loading]="loading"
            [esEspectadorActivo]="esEspectadorActivo"
            [tickets]="filtrarTicketsPorArea(area.id)"
            [todosLosTickets]="todosLosTickets">
@@ -43,13 +45,10 @@
   }
 </p-tabView>
 
-<!-- Estado sin tickets general (si no hubiera ninguno y no estuviera cargando) -->
-<div class="d-flex flex-column align-items-center gap-3 bg-white m-4 justify-content-center p-5 shadow-sm rounded-3"
-  *ngIf="tickets.length == 0">
-  @if (loading) {
-  <i class="bx bx-loader bx-lg bx-spin" style="color: rgb(0, 153, 255)"></i>
-  }@else {
-  <i class="bx bx-file-blank bx-md" style="color: rgb(43, 92, 226)"></i>
-  <p>SIN TICKETS PENDIENTES</p>
-  }
-</div>
+<!-- Estado vacío de respaldo cuando aún no hay áreas activas -->
+<app-tickets-empty-state
+  *ngIf="areasTicket.length === 0 && tickets.length === 0"
+  [loading]="loading"
+  titulo="Sin tickets pendientes"
+  descripcion="Tu sucursal no tiene tickets activos o en proceso en este momento.">
+</app-tickets-empty-state>

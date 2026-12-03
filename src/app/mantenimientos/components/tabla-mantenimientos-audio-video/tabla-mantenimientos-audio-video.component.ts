@@ -4,17 +4,17 @@ import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import Swal from 'sweetalert2';
 
-import { ModalFinalCommentsComponent } from '../../dialogs/modal-final-comments/modal-final-comments.component';
+import { ComentariosFinalesVisitaDialogComponent } from '../../dialogs/comentarios-finales-visita-dialog/comentarios-finales-visita-dialog.component';
 import { ModalVisorVariasImagenesComponent } from '../../../shared/dialogs/modal-visor-varias-imagenes/modal-visor-varias-imagenes.component';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { DatesHelperService } from '../../../shared/helpers/dates-helper.service';
 import { MantenimientosSistemasService } from '../../services/mantenimientos-sistemas.service';
 import { MantenimientoFactoryService } from '../../services/maintenance-factory.service';
-import { MantenimientoAudioVideo } from '../../interfaces/mantenimiento-audio-video.interface';
-import { ChatMantenimientoAudioVideoComponent } from '../../dialogs/sistemas-av/chat-mantenimiento-sys-av-dialog/chat-mantenimiento-sys-av-dialog.component';
-import { EvidenciaSysAv, VisorImagenesSysAvComponent } from '../../dialogs/sistemas-av/visor-imagenes-sys-av-dialog/visor-imagenes-sys-av-dialog.component';
-import { SubirImagenesSysAv2Component } from '../../dialogs/sistemas-av/subir-imagenes-sys-av-dialog-2/subir-imagenes-sys-av-dialog-2.component';
-import { SubirImagenesSysAvComponent } from '../../dialogs/sistemas-av/subir-imagenes-sys-av-dialog/subir-imagenes-sys-av-dialog.component';
+import { MantenimientoAudioVideo } from '../../models/mantenimiento-audio-video.model';
+import { ChatVisitaAvDialogComponent } from '../../dialogs/chat-visita-av-dialog/chat-visita-av-dialog.component';
+import { EvidenciaSysAv, VisorImagenesVisitaAvDialogComponent } from '../../dialogs/visor-imagenes-visita-av-dialog/visor-imagenes-visita-av-dialog.component';
+import { SubirImagenesVisitaAvDialog2Component } from '../../dialogs/subir-imagenes-visita-av-dialog-2/subir-imagenes-visita-av-dialog-2.component';
+import { SubirImagenesVisitaAvDialogComponent } from '../../dialogs/subir-imagenes-visita-av-dialog/subir-imagenes-visita-av-dialog.component';
 import { MaintenanceAvService } from '../../services/maintenance-av.service';
 
 @Component({
@@ -25,12 +25,12 @@ import { MaintenanceAvService } from '../../services/maintenance-av.service';
     TableModule,
     TooltipModule,
     CommonModule,
-    ModalFinalCommentsComponent,
+    ComentariosFinalesVisitaDialogComponent,
     ModalVisorVariasImagenesComponent,
-    ChatMantenimientoAudioVideoComponent,
-    SubirImagenesSysAvComponent,
-    SubirImagenesSysAv2Component,
-    VisorImagenesSysAvComponent
+    ChatVisitaAvDialogComponent,
+    SubirImagenesVisitaAvDialogComponent,
+    SubirImagenesVisitaAvDialog2Component,
+    VisorImagenesVisitaAvDialogComponent
   ],
   templateUrl: './tabla-mantenimientos-audio-video.component.html',
 })

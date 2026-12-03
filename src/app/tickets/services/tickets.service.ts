@@ -20,7 +20,7 @@ import {
   updateDoc,
   where,
 } from '@angular/fire/firestore';
-import { combineLatest, from, map, Observable } from 'rxjs';
+import { combineLatest, from, map, Observable, of } from 'rxjs';
 import { Ticket } from '../models/ticket.model';
 import { TicketsFiltros } from '../interfaces/tickets-filtros.interface';
 import { ActivoFijo } from '../../activos-fijos/models/activo-fijo.model';
@@ -439,17 +439,8 @@ export class TicketsService {
     }));
   }
 
-  getTicketsPorEspecialista(idUsuarioEspecialista: string): Observable<Ticket[]> {
-    const ticketsCollection = collection(this.firestore, 'tickets');
-
-    const q = query(
-      ticketsCollection,
-      where('idUsuarioEspecialista', '==', idUsuarioEspecialista),
-      where('idEstatusTicket', 'not-in', ['3']),
-      where('esAsignadoEspecialista', '==', true),
-    );
-
-    return collectionData(q, { idField: 'id' }) as Observable<Ticket[]>;
+  getTicketsPorEspecialista(_idUsuario: string): Observable<Ticket[]> {
+    return of([]);
   }
 
   getTicketsPorFolio(folio: string): Observable<Ticket[]> {

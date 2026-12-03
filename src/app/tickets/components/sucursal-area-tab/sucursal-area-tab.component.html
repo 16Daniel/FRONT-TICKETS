@@ -17,12 +17,12 @@
 </div>
 
 <div class="actions-toolbar-row mt-3 mb-4">
-  <div class="actions-buttons-container justify-content-start flex-wrap gap-2">
+  <div class="actions-buttons-container justify-content-start gap-2">
     <!-- General Actions -->
-    <p-button class="btn-crear-ticket-wrap" label="CREAR TICKET" icon="pi pi-plus" ariaLabel="CREAR TICKET"
+    <p-button class="btn-crear-wrap btn-crear-ticket-wrap" label="CREAR TICKET" icon="pi pi-plus" ariaLabel="CREAR TICKET"
       title="CREAR TICKET" styleClass="p-button-primary action-btn-custom"
       (click)="onClickGenerarTicket(false)"></p-button>
-    <p-button class="btn-crear-wrap btn-ticket-rapido-wrap" label="TICKET RÁPIDO" icon="pi pi-bolt"
+    <p-button class="btn-ticket-rapido-wrap" label="TICKET RÁPIDO" icon="pi pi-bolt"
       ariaLabel="TICKET RÁPIDO" title="TICKET RÁPIDO" styleClass="action-btn-custom btn-ticket-rapido"
       (click)="onClickGenerarTicket(true)"></p-button>
 
@@ -31,6 +31,17 @@
     </p-button> -->
   </div>
 </div>
+
+<app-tickets-empty-state
+  *ngIf="tickets.length === 0"
+  [loading]="loading"
+  titulo="Sin tickets pendientes"
+  [descripcion]="nombreArea
+    ? 'Tu sucursal no tiene tickets activos en ' + nombreArea + ' en este momento.'
+    : 'Tu sucursal no tiene tickets activos en este momento.'"
+  [mostrarBotonCrear]="!loading"
+  (crearTicketClick)="onClickGenerarTicket(false)">
+</app-tickets-empty-state>
 
 <div *ngIf="tickets.length > 0" class="p-1 mt-3">
   <div class="m-0 pb-4" style="background-color: transparent">

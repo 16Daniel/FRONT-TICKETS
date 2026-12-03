@@ -64,7 +64,7 @@
           optionLabel="nombre"
           [filter]="true" 
           filterBy="nombre" 
-          [disabled]="desdeActivoFijo || idArea != '0'" 
+          [disabled]="desdeActivoFijo || !puedeSeleccionarArea" 
           [showClear]="false"
           placeholder="Seleccionar área..." 
           [style]="{width:'100%'}" 
