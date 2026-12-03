@@ -32,6 +32,17 @@
   </div>
 </div>
 
+<app-tickets-empty-state
+  *ngIf="tickets.length === 0"
+  [loading]="loading"
+  titulo="Sin tickets pendientes"
+  [descripcion]="nombreArea
+    ? 'Tu sucursal no tiene tickets activos en ' + nombreArea + ' en este momento.'
+    : 'Tu sucursal no tiene tickets activos en este momento.'"
+  [mostrarBotonCrear]="!loading"
+  (crearTicketClick)="onClickGenerarTicket(false)">
+</app-tickets-empty-state>
+
 <div *ngIf="tickets.length > 0" class="p-1 mt-3">
   <div class="m-0 pb-4" style="background-color: transparent">
     <app-acordeon-tickets-por-prioridad [tickets]="tickets" [esEspectadorActivo]="esEspectadorActivo"

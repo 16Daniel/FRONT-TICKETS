@@ -52,10 +52,23 @@ export class TicketAccionesBarComponent {
     );
   }
 
+  get tieneEspecialistaAsignado(): boolean {
+    const involucrados = this.ticket?.idInvolucrados;
+    if (!Array.isArray(involucrados) || involucrados.length === 0) {
+      return false;
+    }
+
+    const idsInvolucrados = new Set(involucrados.map(String));
+    return this.UsuariosService.usuarios.some(
+      (u) => String(u.idRol) === '7' && idsInvolucrados.has(String(u.id))
+    );
+  }
+
   get showBtnAsignarEspecialista(): boolean {
     return (
       String(this.usuario?.idArea) === '4' &&
-      String(this.usuario?.idRol) === '4'
+      String(this.usuario?.idRol) === '4' &&
+      !this.tieneEspecialistaAsignado
     );
   }
 

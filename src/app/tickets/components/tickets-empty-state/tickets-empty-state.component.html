@@ -1,0 +1,32 @@
+<section class="rw-empty-state-card" [class.is-loading-card]="loading" aria-live="polite">
+  @if (loading) {
+    <div class="empty-emblem is-loading">
+      <i class="bx bx-loader-alt bx-spin"></i>
+    </div>
+    <span class="empty-status-pill is-loading">
+      <span class="status-dot"></span>
+      {{ badgeCargandoTexto }}
+    </span>
+    <h4 class="empty-title">{{ tituloCargando }}</h4>
+    <p class="empty-description">{{ descripcionCargando }}</p>
+  } @else {
+    <div class="empty-emblem is-completed">
+      <i class="bx" [ngClass]="icono"></i>
+    </div>
+    <span class="empty-status-pill is-completed">
+      <span class="status-dot"></span>
+      {{ badgeTexto }}
+    </span>
+    <h4 class="empty-title">{{ titulo }}</h4>
+    <p class="empty-description">{{ descripcion }}</p>
+
+    <button
+      *ngIf="mostrarBotonCrear"
+      type="button"
+      class="btn-rw-empty-cta"
+      (click)="onCrearTicket()">
+      <i class="bx bx-plus"></i>
+      <span>{{ textoBotonCrear }}</span>
+    </button>
+  }
+</section>

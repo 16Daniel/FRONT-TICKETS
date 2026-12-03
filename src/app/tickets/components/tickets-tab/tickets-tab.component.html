@@ -115,22 +115,21 @@
     </div>
   </div>
 
-  <div class="d-flex flex-column align-items-center gap-3 bg-white m-4 justify-content-center p-5 shadow-sm rounded-3"
-    *ngIf="tickets.length == 0">
-    @if (loading) {
-    <i class="bx bx-loader bx-lg bx-spin" style="color: rgb(0, 153, 255)"></i>
-    }@else {
-    <i class="bx bx-file-blank bx-md" style="color: rgb(43, 92, 226)"></i>
-    <p>SIN TICKETS PENDIENTES</p>
-    }
-  </div>
+  <app-tickets-empty-state
+    *ngIf="tickets.length === 0 || (agruparPorPrioridad && ticketsDeSucursalesAsignadas.length === 0)"
+    [loading]="loading"
+    titulo="Sin tickets pendientes"
+    [descripcion]="usuario.esGuardia
+      ? 'No hay tickets pendientes por atender en modo guardia en este momento.'
+      : '¡Todo al día! No tienes tickets pendientes por atender en este momento.'">
+  </app-tickets-empty-state>
 
   <div *ngIf="tickets.length > 0 && !agruparPorPrioridad" class="p-1 mt-2">
     <app-priority-tickets-accordion-analyst [tickets]="tickets" [sucursales]="sucursales"
       (clickEvent)="abrirModalDetalleTicket($event)" [idArea]="usuario.idArea"></app-priority-tickets-accordion-analyst>
   </div>
 
-  <div *ngIf="tickets.length > 0 && agruparPorPrioridad" class="p-1 mt-2">
+  <div *ngIf="tickets.length > 0 && agruparPorPrioridad && ticketsDeSucursalesAsignadas.length > 0" class="p-1 mt-2">
     <app-acordeon-tickets-por-prioridad
       [tickets]="ticketsDeSucursalesAsignadas"
       [idArea]="usuario.idArea"

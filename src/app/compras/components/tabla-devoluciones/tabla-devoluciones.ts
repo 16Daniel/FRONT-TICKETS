@@ -21,7 +21,7 @@ import { SucursalesService } from '../../../sucursales/services/sucursales.servi
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { CalendarModule } from 'primeng/calendar';
-import { CatalogoProveedoresTickets } from "../../dialogs/catalogo-proveedores-tickets/catalogo-proveedores-tickets";
+// import { CatalogoProveedoresTickets } from "../../dialogs/catalogo-proveedores-tickets/catalogo-proveedores-tickets";
 import pdfMake from 'pdfmake/build/pdfmake';
 import * as pdfFonts from 'pdfmake/build/vfs_fonts';
 import { HttpClient,HttpHeaders } from '@angular/common/http';
@@ -44,7 +44,7 @@ if (vfsData) {
     DialogModule, ConfirmDialogModule, ToastModule, ImageModule,
     DevolucionFormComponent, FormsModule, CalendarModule,
     DropdownModule,
-    CatalogoProveedoresTickets
+    // CatalogoProveedoresTickets
 ],
   providers: [ConfirmationService, MessageService],
   templateUrl: './tabla-devoluciones.html'

@@ -12,6 +12,7 @@ import { SucursalesService } from '../../../sucursales/services/sucursales.servi
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { IconosNotificacionesTicketsComponent } from '../iconos-notificaciones-tickets/iconos-notificaciones-tickets.component';
 import { SucursalAreaTabComponent } from '../sucursal-area-tab/sucursal-area-tab.component';
+import { TicketsEmptyStateComponent } from '../tickets-empty-state/tickets-empty-state.component';
 import { Area } from '../../../areas/models/area.model';
 import { AreasService } from '../../../areas/services/areas.service';
 
@@ -24,7 +25,8 @@ import { AreasService } from '../../../areas/services/areas.service';
     FormsModule,
     MultiSelectModule,
     IconosNotificacionesTicketsComponent,
-    SucursalAreaTabComponent
+    SucursalAreaTabComponent,
+    TicketsEmptyStateComponent
   ],
   templateUrl: './sucursales-tabs.component.html',
   styleUrl: './sucursales-tabs.component.scss',

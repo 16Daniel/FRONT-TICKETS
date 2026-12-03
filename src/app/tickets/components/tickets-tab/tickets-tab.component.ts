@@ -27,6 +27,7 @@ import { HistorialTicketsDialogComponent } from '../../dialogs/historial-tickets
 import { IconosNotificacionesTicketsComponent } from '../iconos-notificaciones-tickets/iconos-notificaciones-tickets.component';
 import { TarjetaRendimientoSlaComponent, TotalesSlaDashboard } from '../tarjeta-rendimiento-sla/tarjeta-rendimiento-sla.component';
 import { AcordeonTicketsPorPrioridadComponent } from '../acordeon-tickets-por-prioridad/acordeon-tickets-por-prioridad.component';
+import { TicketsEmptyStateComponent } from '../tickets-empty-state/tickets-empty-state.component';
 
 @Component({
   selector: 'app-tickets-tab',
@@ -45,7 +46,8 @@ import { AcordeonTicketsPorPrioridadComponent } from '../acordeon-tickets-por-pr
     SolicitarCompraDialogComponent,
     IconosNotificacionesTicketsComponent,
     TarjetaRendimientoSlaComponent,
-    AcordeonTicketsPorPrioridadComponent
+    AcordeonTicketsPorPrioridadComponent,
+    TicketsEmptyStateComponent
   ],
   providers: [MessageService, ConfirmationService],
   templateUrl: './tickets-tab.component.html',

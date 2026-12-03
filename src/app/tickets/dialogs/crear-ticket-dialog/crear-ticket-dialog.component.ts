@@ -755,9 +755,14 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
   onHide = (): void => this.closeEvent.emit(false);
 
   obtenerResponsablesTicket(idSucursal: string, idArea: string): string[] {
-    return this.UsuariosService.obtenerResponsablesSucursal(
+    const soporteCategoria = resolverSoporteEfectivoCategoria(
+      this.formCategoria,
+      this.ticket.idSubcategoria
+    );
+    return this.UsuariosService.obtenerInvolucradosTicket(
       idSucursal,
       idArea,
+      soporteCategoria?.idsUsuariosSoporte,
       true
     ).map(usuario => usuario.id);
   }

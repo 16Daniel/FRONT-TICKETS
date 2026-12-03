@@ -16,6 +16,7 @@ import { CrearTicketDialogComponent } from '../../dialogs/crear-ticket-dialog/cr
 import { HistorialTicketsDialogComponent } from '../../dialogs/historial-tickets-dialog/historial-tickets-dialog.component';
 import { IconosNotificacionesTicketsComponent } from '../iconos-notificaciones-tickets/iconos-notificaciones-tickets.component';
 import { TarjetaRendimientoSlaComponent, TotalesSlaDashboard } from '../tarjeta-rendimiento-sla/tarjeta-rendimiento-sla.component';
+import { TicketsEmptyStateComponent } from '../tickets-empty-state/tickets-empty-state.component';
 import { TicketsService } from '../../services/tickets.service';
 import { MatrizUrgenciaService } from '../../services/matriz-urgencia.service';
 import { KpiRadarService } from '../../services/kpi-radar.service';
@@ -35,13 +36,16 @@ import { MatrizUrgencia } from '../../models/matriz-urgencia.model';
     AcordeonTicketsPorPrioridadComponent,
     FormsModule,
     IconosNotificacionesTicketsComponent,
-    TarjetaRendimientoSlaComponent
+    TarjetaRendimientoSlaComponent,
+    TicketsEmptyStateComponent
   ],
   templateUrl: './sucursal-area-tab.component.html',
   styleUrl: './sucursal-area-tab.component.scss',
 })
 export class SucursalAreaTabComponent implements OnInit, OnDestroy {
   @Input() idArea!: string;
+  @Input() nombreArea: string = '';
+  @Input() loading: boolean = false;
   @Input() tickets: Ticket[] = [];
   @Input() todosLosTickets: Ticket[] = [];
   @Input() esEspectadorActivo: boolean = false;
