@@ -41,13 +41,13 @@
           [(ngModel)]="sucursal.claUbicacion" name="claubicacion">
       </div>
 
-      <!-- Configuración de Usuarios de Soporte por Área -->
+      <!-- Configuración por Área -->
       <div class="col-12" *ngIf="areas.length > 0">
         <div class="soporte-config-card">
           <div class="soporte-config-header">
-            <label class="rw-form-label m-0">USUARIOS DE SOPORTE POR ÁREA</label>
+            <label class="rw-form-label m-0">CONFIGURACIÓN POR ÁREA</label>
             <small class="soporte-config-subtitle">
-              Selecciona los analistas de soporte y marca con la estrella al responsable principal.
+              Selecciona un área para asignar sus analistas de soporte, responsable principal y activar mantenimientos.
             </small>
           </div>
 
@@ -64,10 +64,17 @@
                 class="soporte-area-count">
                 {{ obtenerCantidadSoporteArea(area.id) }}
               </span>
+              <i
+                *ngIf="(usuario.idRol == '5' || usuario.idRol == '1') && esMantenimientoActivo(sucursal, area.id)"
+                class="bx bx-wrench soporte-area-maint-icon"
+                pTooltip="Mantenimientos activos en esta área"
+                tooltipPosition="top">
+              </i>
             </button>
           </div>
 
           <div class="mt-3">
+            <span class="soporte-principal-label d-block mb-2">Usuarios de soporte:</span>
             <p-multiSelect
               [options]="analistasAreaActual"
               [ngModel]="borradorAreaActual.idsUsuarios"
@@ -115,39 +122,40 @@
               </button>
             </div>
           </div>
-        </div>
-      </div>
 
-      <div class="col-12" *ngIf="usuario.idRol == '5' || usuario.idRol == '1'">
-        <div class="tarjeta-switch-mantenimiento" [class.is-active]="esMantenimientoActivo(sucursal)">
-          <div class="switch-info-group">
-            <div class="switch-icon-circle">
-              <i class="bx bx-wrench"></i>
-            </div>
-            <div class="switch-text-content">
-              <label class="switch-title" for="switchActivarMantenimientos">
-                ¿Activar mantenimientos?
-              </label>
-              <span class="switch-helper">
-                Habilita el seguimiento de mantenimientos preventivos para esta sucursal en tu área.
-              </span>
-            </div>
-          </div>
+          <!-- Switch de Mantenimientos por Área -->
+          <div class="mt-3 pt-3 border-top" *ngIf="(usuario.idRol == '5' || usuario.idRol == '1') && areaSoporteSeleccionadaId">
+            <div class="tarjeta-switch-mantenimiento" [class.is-active]="esMantenimientoActivo(sucursal, areaSoporteSeleccionadaId)">
+              <div class="switch-info-group">
+                <div class="switch-icon-circle">
+                  <i class="bx bx-wrench"></i>
+                </div>
+                <div class="switch-text-content">
+                  <label class="switch-title" [for]="'switchActivarMantenimientos_' + areaSoporteSeleccionadaId">
+                    ¿Activar mantenimientos en {{ nombreAreaSeleccionada }}?
+                  </label>
+                  <span class="switch-helper">
+                    Habilita el seguimiento de mantenimientos preventivos para esta sucursal en el área seleccionada.
+                  </span>
+                </div>
+              </div>
 
-          <div class="d-flex align-items-center gap-3">
-            <span class="status-pill" [ngClass]="esMantenimientoActivo(sucursal) ? 'status-active' : 'status-inactive'">
-              <span class="status-dot"></span>
-              {{ esMantenimientoActivo(sucursal) ? 'ACTIVO' : 'INACTIVO' }}
-            </span>
-            <div class="form-check form-switch m-0 d-flex align-items-center">
-              <input
-                class="form-check-input switch-rw m-0"
-                type="checkbox"
-                role="switch"
-                id="switchActivarMantenimientos"
-                name="activoMantenimientos"
-                [checked]="esMantenimientoActivo(sucursal)"
-                (change)="toggleMantenimiento(sucursal)">
+              <div class="d-flex align-items-center gap-3">
+                <span class="status-pill" [ngClass]="esMantenimientoActivo(sucursal, areaSoporteSeleccionadaId) ? 'status-active' : 'status-inactive'">
+                  <span class="status-dot"></span>
+                  {{ esMantenimientoActivo(sucursal, areaSoporteSeleccionadaId) ? 'ACTIVO' : 'INACTIVO' }}
+                </span>
+                <div class="form-check form-switch m-0 d-flex align-items-center">
+                  <input
+                    class="form-check-input switch-rw m-0"
+                    type="checkbox"
+                    role="switch"
+                    [id]="'switchActivarMantenimientos_' + areaSoporteSeleccionadaId"
+                    name="activoMantenimientos"
+                    [checked]="esMantenimientoActivo(sucursal, areaSoporteSeleccionadaId)"
+                    (change)="toggleMantenimiento(sucursal, areaSoporteSeleccionadaId)">
+                </div>
+              </div>
             </div>
           </div>
         </div>

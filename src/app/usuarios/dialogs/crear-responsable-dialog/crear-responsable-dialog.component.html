@@ -45,7 +45,7 @@
 
             <div class="col-12 col-md-6">
                 <label class="rw-form-label">Sucursal</label>
-                <p-dropdown [options]="sucursales" [(ngModel)]="responsable.idSucursal" name="sucursal" optionValue="id" optionLabel="nombre"
+                <p-dropdown [options]="sucursales" [(ngModel)]="idSucursalSeleccionada" name="sucursal" optionValue="id" optionLabel="nombre"
                     [filter]="true" filterBy="nombre" [showClear]="!bloquearUsuarioYSucursal" placeholder="Selecciona sucursal"
                     [style]="{width:'100%'}" #formSucursalCtrl="ngModel" styleClass="rw-dropdown" appendTo="body"
                     [ngClass]="{'p-invalid': formSucursalCtrl.invalid && formSucursalCtrl.touched}"
