@@ -105,6 +105,10 @@ export class CrearTareaDialogComponent implements OnInit {
 
   onHide = () => this.closeEvent.emit(false);
 
+  obtenerSucursalResponsable(responsable: Responsable): string {
+    return this.sucursalesMap.get(this.responsablesService.obtenerIdSucursal(responsable)) || '';
+  }
+
   async enviar(form: NgForm) {
     if (form.form.status == 'INVALID') {
       Object.values(form.controls).forEach((control) => {

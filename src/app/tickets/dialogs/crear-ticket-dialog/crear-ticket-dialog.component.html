@@ -87,6 +87,43 @@
       </div>
     </div>
 
+    <!-- Proveedor (solo cuando el área destino es Cadena de Suministro - 20) -->
+    <div class="campo-grupo" *ngIf="esAreaCadenaSuministro">
+      <label class="etiqueta-formulario">
+        <i class="bx bxs-truck"></i> Proveedor
+      </label>
+      <p-dropdown
+        [options]="catproveedores"
+        [(ngModel)]="ticket.codProveedor"
+        [optionValue]="'codproveedor'"
+        name="proveedor"
+        optionLabel="nombre"
+        [filter]="true"
+        filterBy="nombre,codproveedor,rfc"
+        [showClear]="true"
+        [disabled]="cargandoProveedores"
+        [placeholder]="cargandoProveedores ? 'Cargando proveedores...' : 'Seleccionar proveedor...'"
+        emptyMessage="No hay proveedores configurados"
+        emptyFilterMessage="Sin coincidencias"
+        appendTo="body"
+        [style]="{ width: '100%' }">
+        <ng-template pTemplate="selectedItem" let-selectedOption>
+          <div class="d-flex align-items-center gap-2" *ngIf="selectedOption">
+            <span>{{ selectedOption?.nombre || selectedOption?.name }}</span>
+            <small class="text-muted">(#{{ selectedOption?.codproveedor }})</small>
+          </div>
+        </ng-template>
+        <ng-template let-prov pTemplate="item">
+          <div class="d-flex flex-column">
+            <span class="fw-semibold">{{ prov?.nombre || prov?.name }}</span>
+            <small class="text-muted">
+              #{{ prov.codproveedor }}<ng-container *ngIf="prov.rfc"> · {{ prov.rfc }}</ng-container>
+            </small>
+          </div>
+        </ng-template>
+      </p-dropdown>
+    </div>
+
     <!-- Fila 2: Selector Interactivo de Árbol de Categorías -->
     <div class="seccion-bloque-arbol">
       <app-selector-categorias-rapidas

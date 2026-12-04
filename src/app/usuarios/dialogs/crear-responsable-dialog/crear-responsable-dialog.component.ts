@@ -48,7 +48,9 @@ export class CrearResponsableDialogComponent implements OnInit, OnDestroy {
   usuarios: Usuario[] = [];
   usuariosFiltrados: (Usuario & { nombreCompleto: string })[] = [];
   usuario!: Usuario;
+  idSucursalSeleccionada: string = '';
   cargando = false;
+  private sucursalInicializada = false;
   private subs = new Subscription();
 
   ngOnInit() {
@@ -56,8 +58,9 @@ export class CrearResponsableDialogComponent implements OnInit, OnDestroy {
     
     // Solo asignamos si es nuevo (aunque desde el padre ya se puede enviar seteado)
     if (this.esNuevo) {
-      if (this.usuario.idSucursal && (!this.responsable.idSucursal || this.responsable.idSucursal === 'todos')) {
-        this.responsable.idSucursal = this.usuario.idSucursal;
+      if (!this.responsable.idUsuario && this.usuario.idSucursal) {
+        this.idSucursalSeleccionada = String(this.usuario.idSucursal);
+        this.sucursalInicializada = true;
       }
       this.responsable.esGlobal = false;
       this.responsable.color = this.colorRandomService.generarColor();
@@ -80,6 +83,17 @@ export class CrearResponsableDialogComponent implements OnInit, OnDestroy {
       this.UsuariosService.usuarios$.subscribe({
         next: (data) => {
           this.usuarios = data;
+          if (!this.sucursalInicializada && this.responsable.idUsuario) {
+            const usuarioRelacionado = this.usuarios.find(
+              u => String(u.id) === String(this.responsable.idUsuario)
+            );
+            if (usuarioRelacionado) {
+              this.idSucursalSeleccionada = usuarioRelacionado.idSucursal
+                ? String(usuarioRelacionado.idSucursal)
+                : '';
+              this.sucursalInicializada = true;
+            }
+          }
           this.filtrarUsuariosPorSucursal();
           this.cdr.detectChanges();
         }
@@ -92,11 +106,12 @@ export class CrearResponsableDialogComponent implements OnInit, OnDestroy {
   }
 
   onSucursalChange() {
+    this.sucursalInicializada = true;
     this.filtrarUsuariosPorSucursal();
   }
 
   filtrarUsuariosPorSucursal() {
-    if (!this.responsable.idSucursal && !this.bloquearUsuarioYSucursal) {
+    if (!this.idSucursalSeleccionada && !this.bloquearUsuarioYSucursal) {
       this.usuariosFiltrados = [];
       this.responsable.idUsuario = '';
       return;
@@ -106,7 +121,7 @@ export class CrearResponsableDialogComponent implements OnInit, OnDestroy {
       .filter(u =>
         !u.eliminado &&
         (
-          String(u.idSucursal) === String(this.responsable.idSucursal) ||
+          String(u.idSucursal) === String(this.idSucursalSeleccionada) ||
           (this.bloquearUsuarioYSucursal && String(u.id) === String(this.responsable.idUsuario))
         )
       )
@@ -205,9 +220,16 @@ export class CrearResponsableDialogComponent implements OnInit, OnDestroy {
   }
 
   enviarCorreo(responsable: Responsable, pin: string) {
+    const usuarioRelacionado = this.usuarios.find(
+      u => String(u.id) === String(responsable.idUsuario)
+    );
+    const idSucursal = usuarioRelacionado?.idSucursal
+      ? String(usuarioRelacionado.idSucursal)
+      : String(this.idSucursalSeleccionada || '');
+
     const request: EnviarCorreoRequest = {
       titulo: `Tu PIN ha sido generado`,
-      body: this.generatePinEmailHtml(responsable.nombre, this.sucursalesMap.get(String(responsable.idSucursal)) || '', pin),
+      body: this.generatePinEmailHtml(responsable.nombre, this.sucursalesMap.get(idSucursal) || '', pin),
       destinatario: responsable.correo
     };
 

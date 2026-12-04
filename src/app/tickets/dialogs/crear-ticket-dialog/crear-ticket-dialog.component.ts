@@ -54,6 +54,8 @@ import { WhatsappService } from '../../../areas/services/whatsapp.service';
 import {
   HistorialAlertasService
 } from '../../../shared/services/historial-alertas.service';
+import { PlaneacionCatService } from '../../../compras/services/planeacion.service';
+import { ProveedorPlaneacion } from '../../../compras/interfaces/ProveedorPlaneacion';
 
 Quill.register({ 'blots/mention': MentionBlot, 'modules/mention': Mention });
 Quill.register('modules/magicUrl', MagicUrl);
@@ -86,6 +88,7 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
   areas: Area[] = [];
   private areasSub: Subscription | undefined;
   private usuariosSub: Subscription | undefined;
+  private proveedoresSub: Subscription | undefined;
   private areaInicialAsignada: boolean = false;
   categorias: Categoria[] = [];
   formCategoria: any = null;
@@ -101,9 +104,14 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
   urlsArchivos: string[] = [];
   archivosPreview: { nombre: string, tipo: string, imgBase64?: string, icono?: string, color?: string }[] = [];
   archivos: File[] = [];
-  // public catproveedores:ProveedorPlaneacion[] = []; 
-  public catproveedores:any[] = []; 
-  public formProveedor: any = null; 
+  public catproveedores: ProveedorPlaneacion[] = [];
+  public formProveedor: ProveedorPlaneacion | null = null;
+  public cargandoProveedores: boolean = false;
+  private proveedoresCargados: boolean = false;
+
+  get esAreaCadenaSuministro(): boolean {
+    return String(this.ticket.idArea ?? '').trim() === '20';
+  }
 
   get puedeSeleccionarArea(): boolean {
     const idRol = String(this.usuarioActivo?.idRol ?? '').trim();
@@ -201,7 +209,8 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
     private matrizUrgenciaService: MatrizUrgenciaService,
     private mensajesPendientesService: MensajesPendientesService,
     private whatsappService: WhatsappService,
-    private historialAlertasService: HistorialAlertasService
+    private historialAlertasService: HistorialAlertasService,
+    private planeacionCatService: PlaneacionCatService
   ) {}
 
   ngOnInit(): void {
@@ -242,11 +251,16 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
     if (this.ticket.idArea && String(this.ticket.idArea) !== '0') {
       this.cargarMatrizArea(String(this.ticket.idArea));
     }
+
+    if (this.esAreaCadenaSuministro) {
+      this.cargarProveedoresCadenaSuministro();
+    }
   }
 
   ngOnDestroy(): void {
     this.areasSub?.unsubscribe();
     this.usuariosSub?.unsubscribe();
+    this.proveedoresSub?.unsubscribe();
   }
 
   obtenerAreas(): void {
@@ -286,6 +300,30 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
       }
     }
     this.areaInicialAsignada = true;
+
+    if (this.esAreaCadenaSuministro) {
+      this.cargarProveedoresCadenaSuministro();
+    }
+  }
+
+  cargarProveedoresCadenaSuministro(): void {
+    if (this.proveedoresCargados || this.cargandoProveedores) return;
+
+    this.cargandoProveedores = true;
+    this.proveedoresSub?.unsubscribe();
+    this.proveedoresSub = this.planeacionCatService.getProveedoresPorModulo('TK').subscribe({
+      next: (data) => {
+        this.catproveedores = Array.isArray(data) ? data : [];
+        this.proveedoresCargados = true;
+        this.cargandoProveedores = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.cargandoProveedores = false;
+        console.error('Error cargando proveedores de Cadena de Suministro', err);
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   cargarMatrizArea(idArea: string): void {
@@ -327,6 +365,12 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
     this.formCategoria = null;
     this.formSubcategoria = null;
     this.alertaWhatsappSeleccionada = false;
+    if (this.esAreaCadenaSuministro) {
+      this.cargarProveedoresCadenaSuministro();
+    } else {
+      this.ticket.codProveedor = null;
+      this.formProveedor = null;
+    }
     this.cargarMatrizArea(String(this.ticket.idArea));
     this.cdr.detectChanges();
   }

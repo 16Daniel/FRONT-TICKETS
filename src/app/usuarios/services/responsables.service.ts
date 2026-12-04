@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 
 import {
   addDoc,
@@ -14,6 +14,7 @@ import {
 } from '@angular/fire/firestore';
 import { Responsable } from '../models/responsable.model';
 import { EnviarCorreoRequest, MailService } from '../../shared/services/mail.service';
+import { UsuariosService } from './usuarios.service';
 
 @Injectable({
   providedIn: 'root',
@@ -28,6 +29,7 @@ export class ResponsablesService {
     this._responsablesSubject.asObservable();
 
   private _unsubscribe: (() => void) | null = null;
+  private _usuariosSub: Subscription | null = null;
   private _loaded = false;
 
   public get responsables(): Responsable[] {
@@ -36,7 +38,8 @@ export class ResponsablesService {
 
   constructor(
     private firestore: Firestore,
-    private mailService: MailService
+    private mailService: MailService,
+    private usuariosService: UsuariosService
   ) {
     this.initListener();
   }
@@ -44,14 +47,25 @@ export class ResponsablesService {
   public initListener(): void {
     if (this._loaded) return;
 
+    this.usuariosService.initListener();
+    this._usuariosSub?.unsubscribe();
+    this._usuariosSub = this.usuariosService.usuarios$.subscribe(() => {
+      if (this._loaded) {
+        this._responsablesSubject.next(this._responsables);
+      }
+    });
+
     const collectionRef = collection(this.firestore, this.pathName);
     const q = query(collectionRef, where('eliminado', '==', false));
 
     this._unsubscribe = onSnapshot(q, (querySnapshot) => {
-      this._responsables = querySnapshot.docs.map(docSnap => ({
-        id: docSnap.id,
-        ...(docSnap.data() as Omit<Responsable, 'id'>),
-      }));
+      this._responsables = querySnapshot.docs.map(docSnap => {
+        const { idSucursal, ...data } = docSnap.data() as any;
+        return {
+          id: docSnap.id,
+          ...(data as Omit<Responsable, 'id'>),
+        };
+      });
 
       this._responsablesSubject.next(this._responsables);
       this._loaded = true;
@@ -96,6 +110,18 @@ export class ResponsablesService {
       this._unsubscribe = null;
       this._loaded = false;
     }
+    if (this._usuariosSub) {
+      this._usuariosSub.unsubscribe();
+      this._usuariosSub = null;
+    }
+  }
+
+  public obtenerIdSucursal(responsable: Responsable): string {
+    if (!responsable?.idUsuario) return '';
+    const usuario = this.usuariosService.usuarios.find(
+      (u) => String(u.id) === String(responsable.idUsuario)
+    );
+    return usuario?.idSucursal ? String(usuario.idSucursal) : '';
   }
 
   public filtrarPorSucursal(
@@ -106,7 +132,7 @@ export class ResponsablesService {
 
     return this._responsables.filter(
       r =>
-        r.idSucursal === idSucursal ||
+        String(this.obtenerIdSucursal(r)) === String(idSucursal) ||
         (globales && r.esGlobal)
     );
   }
