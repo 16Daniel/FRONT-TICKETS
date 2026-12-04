@@ -1,59 +1,42 @@
 <div class="proveedores-page-wrapper">
   <div class="proveedores-content-container">
-    <!-- Encabezado flotante sobre el canvas #F4F6FA -->
+
+    <!-- Encabezado de Página Reutilizable (Flotando sobre #F4F6FA) -->
     <app-page-header
-      subtitle="GESTIÓN Y ADMIN · CADENA DE SUMINISTRO"
+      subtitle="CADENA DE SUMINISTRO"
       title="Proveedores Cadena de Suministro">
-      <button
-        type="button"
-        class="btn-rw-secondary"
-        (click)="recargarDatos()"
-        [disabled]="loading || loadingCatalogo"
-        pTooltip="Actualizar catálogo"
-        tooltipPosition="left">
-        <i class="bx" [ngClass]="loading || loadingCatalogo ? 'bx-loader-alt bx-spin' : 'bx-refresh'"></i>
-        <span>Actualizar</span>
-      </button>
     </app-page-header>
 
-    <!-- KPIs flotantes sobre el canvas -->
-    <section class="kpi-strip mb-4" aria-label="Resumen del catálogo">
-      <div class="kpi-card">
-        <div class="kpi-icon kpi-icon-info">
-          <i class="bx bxs-truck"></i>
-        </div>
-        <div class="kpi-body">
+    <!-- Tarjetas KPI Semánticas (Flotando sobre el lienzo #F4F6FA) -->
+    <div class="proveedores-kpi-grid mb-4" aria-label="Resumen del catálogo">
+      <div class="kpi-card kpi-info">
+        <div class="kpi-icon"><i class="bx bxs-truck"></i></div>
+        <div class="kpi-meta">
           <span class="kpi-label">Proveedores Asociados</span>
           <span class="kpi-value">{{ proveedores.length }}</span>
         </div>
       </div>
 
-      <div class="kpi-card">
-        <div class="kpi-icon kpi-icon-success">
-          <i class="bx bx-check-circle"></i>
-        </div>
-        <div class="kpi-body">
+      <div class="kpi-card kpi-success">
+        <div class="kpi-icon"><i class="bx bx-check-circle"></i></div>
+        <div class="kpi-meta">
           <span class="kpi-label">Disponibles para Agregar</span>
           <span class="kpi-value">{{ proveedoresDisponibles.length }}</span>
         </div>
       </div>
 
-      <div class="kpi-card" [class.kpi-card-selected]="selectedProveedores.length > 0">
-        <div
-          class="kpi-icon"
-          [ngClass]="selectedProveedores.length > 0 ? 'kpi-icon-warning' : 'kpi-icon-neutral'">
-          <i class="bx bx-check-square"></i>
-        </div>
-        <div class="kpi-body">
+      <div class="kpi-card" [ngClass]="selectedProveedores.length > 0 ? 'kpi-warning' : 'kpi-neutral'">
+        <div class="kpi-icon"><i class="bx bx-check-square"></i></div>
+        <div class="kpi-meta">
           <span class="kpi-label">Seleccionados</span>
           <span class="kpi-value">{{ selectedProveedores.length }}</span>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- Barra flotante para búsqueda, alta y eliminación masiva -->
-    <section class="proveedores-toolbar mb-3">
-      <div class="toolbar-search">
+    <!-- Barra de Herramientas y Acciones Principales (Flotando sobre #F4F6FA) -->
+    <div class="proveedores-toolbar-bar mb-4">
+      <div class="toolbar-left">
         <div class="search-input-wrapper">
           <i class="bx bx-search search-icon"></i>
           <input
@@ -65,30 +48,67 @@
             *ngIf="filtroTexto"
             type="button"
             class="search-clear-btn"
-            (click)="limpiarFiltro()"
-            aria-label="Limpiar búsqueda">
+            pTooltip="Limpiar búsqueda"
+            tooltipPosition="top"
+            (click)="limpiarFiltro()">
             <i class="bx bx-x"></i>
           </button>
         </div>
       </div>
 
-      <div class="toolbar-add-controls">
-        <div class="dropdown-wrap">
+      <div class="toolbar-right">
+        <button
+          type="button"
+          class="btn-rw-secondary"
+          [disabled]="loading || loadingCatalogo"
+          (click)="recargarDatos()">
+          <i class="bx" [ngClass]="loading || loadingCatalogo ? 'bx-loader-alt bx-spin' : 'bx-refresh'"></i>
+          <span>ACTUALIZAR</span>
+        </button>
+
+        <button
+          *ngIf="selectedProveedores.length > 0"
+          type="button"
+          class="btn-rw-danger"
+          [disabled]="loading"
+          (click)="confirmarEliminarSeleccionados()">
+          <i class="bx bx-trash"></i>
+          <span>ELIMINAR SELECCIONADOS ({{ selectedProveedores.length }})</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tarjeta de Alta de Proveedor (Homologada con activos-filter-card) -->
+    <div class="proveedores-add-card mb-4">
+      <div class="add-card-header">
+        <div class="add-card-title">
+          <i class="bx bx-plus-circle"></i>
+          <span>ASOCIAR NUEVO PROVEEDOR</span>
+        </div>
+        <span class="available-pill">
+          {{ proveedoresDisponibles.length }} disponibles
+        </span>
+      </div>
+
+      <div class="add-form-row">
+        <div class="add-field">
+          <label class="rw-form-label">Proveedor del catálogo</label>
           <p-dropdown
             [options]="proveedoresDisponibles"
             [(ngModel)]="selectedProveedorParaAgregar"
             optionLabel="nombre"
-            placeholder="Selecciona un proveedor"
+            placeholder="Seleccionar proveedor..."
             [filter]="true"
             filterBy="nombre,codproveedor,rfc"
             [showClear]="true"
             [disabled]="loading || loadingCatalogo"
             emptyFilterMessage="Sin coincidencias"
             emptyMessage="No hay proveedores disponibles"
-            styleClass="table-select-custom proveedores-dropdown"
-            appendTo="body">
+            appendTo="body"
+            styleClass="table-select-custom rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }">
             <ng-template let-selectedOption pTemplate="selectedItem">
-              <div class="selected-option-pill" *ngIf="selectedOption">
+              <div class="selected-option-content" *ngIf="selectedOption">
                 <span class="selected-option-name">{{ selectedOption?.nombre || selectedOption?.name }}</span>
                 <span class="selected-option-code">#{{ selectedOption?.codproveedor }}</span>
               </div>
@@ -107,27 +127,39 @@
 
         <button
           type="button"
-          class="btn-rw-cta"
-          (click)="agregarProveedor()"
-          [disabled]="!selectedProveedorParaAgregar || loading">
+          class="btn-rw-cta btn-agregar-proveedor"
+          [disabled]="!selectedProveedorParaAgregar || loading"
+          (click)="agregarProveedor()">
           <i class="bx bx-plus"></i>
           <span>AGREGAR PROVEEDOR</span>
         </button>
-
-        <button
-          *ngIf="selectedProveedores.length > 0"
-          type="button"
-          class="btn-rw-danger"
-          (click)="confirmarEliminarSeleccionados()"
-          [disabled]="loading">
-          <i class="bx bx-trash"></i>
-          <span>ELIMINAR ({{ selectedProveedores.length }})</span>
-        </button>
       </div>
-    </section>
+    </div>
 
-    <!-- Tabla con filas tipo tarjeta flotante directamente sobre el canvas #F4F6FA -->
-    <div class="proveedores-table-section">
+    <!-- Contenedor Principal (Panel de Tabla homologado con activos-panel-card + Floating Card Rows) -->
+    <div class="proveedores-panel-card">
+      <div class="table-card-header mb-3">
+        <div class="table-title-group">
+          <i class="bx bx-list-ul"></i>
+          <span>LISTA DE PROVEEDORES ASOCIADOS</span>
+          <span class="table-count-pill">{{ proveedoresFiltrados.length }}</span>
+        </div>
+
+        <div class="table-meta-actions">
+          <span class="filter-match-hint" *ngIf="filtroTexto && proveedores.length > 0">
+            Mostrando {{ proveedoresFiltrados.length }} de {{ proveedores.length }}
+          </span>
+          <button
+            *ngIf="selectedProveedores.length > 0"
+            type="button"
+            class="btn-clear-selection"
+            (click)="limpiarSeleccion()">
+            <i class="bx bx-x-circle"></i>
+            <span>Limpiar selección ({{ selectedProveedores.length }})</span>
+          </button>
+        </div>
+      </div>
+
       <p-table
         [value]="proveedoresFiltrados"
         [loading]="loading"
@@ -135,11 +167,13 @@
         [(selection)]="selectedProveedores"
         dataKey="codproveedor"
         [metaKeySelection]="false"
+        [scrollable]="true"
+        scrollHeight="56vh"
         styleClass="proveedores-floating-table">
 
         <ng-template pTemplate="header">
           <tr>
-            <th style="width: 3.5rem; text-align: center;">
+            <th class="text-center" style="width: 3.5rem;">
               <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
             </th>
             <th style="width: 140px;" pSortableColumn="codproveedor">
@@ -151,13 +185,13 @@
             <th style="width: 220px;" pSortableColumn="rfc">
               RFC <p-sortIcon field="rfc"></p-sortIcon>
             </th>
-            <th style="width: 110px; text-align: center;">ACCIONES</th>
+            <th class="text-center" style="width: 110px;">ACCIONES</th>
           </tr>
         </ng-template>
 
         <ng-template pTemplate="body" let-proveedor>
-          <tr [pSelectableRow]="proveedor">
-            <td style="text-align: center;" (click)="$event.stopPropagation()">
+          <tr [pSelectableRow]="proveedor" class="proveedor-row">
+            <td class="text-center" (click)="$event.stopPropagation()">
               <p-tableCheckbox [value]="proveedor"></p-tableCheckbox>
             </td>
             <td>
@@ -179,17 +213,19 @@
                 <span class="rfc-empty">Sin RFC registrado</span>
               </ng-template>
             </td>
-            <td style="text-align: center;" (click)="$event.stopPropagation()">
-              <button
-                type="button"
-                class="btn-action-table btn-action-danger"
-                (click)="confirmarEliminarProveedor(proveedor)"
-                [disabled]="loading"
-                pTooltip="Eliminar proveedor"
-                tooltipPosition="top"
-                aria-label="Eliminar proveedor">
-                <i class="bx bx-trash"></i>
-              </button>
+            <td class="text-center" (click)="$event.stopPropagation()">
+              <div class="d-flex justify-content-center align-items-center">
+                <button
+                  type="button"
+                  class="btn-action-table btn-action-danger"
+                  (click)="confirmarEliminarProveedor(proveedor)"
+                  [disabled]="loading"
+                  pTooltip="Eliminar proveedor"
+                  tooltipPosition="top"
+                  aria-label="Eliminar proveedor">
+                  <i class="bx bx-trash"></i>
+                </button>
+              </div>
             </td>
           </tr>
         </ng-template>
@@ -198,23 +234,21 @@
           <tr class="empty-row">
             <td colspan="5">
               <div class="proveedores-empty-state">
-                <div class="empty-icon" [class.is-loading]="loading">
-                  <i class="bx" [ngClass]="loading ? 'bx-loader-alt bx-spin' : 'bxs-truck'"></i>
-                </div>
-                <h4>
+                <i class="bx" [ngClass]="loading ? 'bx-loader-alt bx-spin is-loading' : 'bxs-truck'"></i>
+                <h6>
                   {{
                     loading
                       ? 'Cargando proveedores...'
                       : filtroTexto
-                        ? 'Sin resultados para tu búsqueda'
+                        ? 'Sin proveedores encontrados'
                         : 'Sin proveedores asociados'
                   }}
-                </h4>
+                </h6>
                 <p *ngIf="!loading && filtroTexto">
-                  No encontramos proveedores que coincidan con "{{ filtroTexto }}".
+                  No hay registros que coincidan con "{{ filtroTexto }}".
                 </p>
                 <p *ngIf="!loading && !filtroTexto">
-                  Selecciona un proveedor en el selector superior y haz clic en "Agregar proveedor" para asociarlo.
+                  Selecciona un proveedor en el panel superior y haz clic en "Agregar proveedor" para asociarlo al catálogo.
                 </p>
               </div>
             </td>
@@ -222,14 +256,31 @@
         </ng-template>
       </p-table>
     </div>
+
   </div>
 </div>
 
 <p-toast
   [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
-  [showTransformOptions]="'translateY(100%)'"
+  [showTransformOptions]="'translateX(100%)'"
   [showTransitionOptions]="'500ms'"
   [hideTransitionOptions]="'500ms'">
 </p-toast>
 
-<p-confirmDialog></p-confirmDialog>
+<p-confirmDialog
+  styleClass="dialog-confirm-rw"
+  [style]="{ width: '460px', maxWidth: '92vw' }">
+  <ng-template pTemplate="message" let-message>
+    <div class="confirm-content-wrapper">
+      <div class="confirm-badge badge-danger">
+        <i class="bx bx-trash"></i>
+        <span>ELIMINAR PROVEEDOR</span>
+      </div>
+      <p class="confirm-desc">{{ message.message }}</p>
+      <div class="confirm-callout">
+        <i class="bx bx-info-circle"></i>
+        <span>El proveedor dejará de estar disponible en el catálogo de Cadena de Suministro, pero podrás volver a asociarlo cuando lo necesites.</span>
+      </div>
+    </div>
+  </ng-template>
+</p-confirmDialog>

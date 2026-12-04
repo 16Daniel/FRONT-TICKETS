@@ -126,7 +126,6 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
     if (!this.usuario.id || !this.usuario.idSucursal) return;
     const nuevo = new Responsable();
     nuevo.idUsuario = String(this.usuario.id);
-    nuevo.idSucursal = String(this.usuario.idSucursal);
     this.responsableSeleccionado = nuevo;
     this.esNuevoResponsable = true;
     this.mostrarModalResponsable = true;
@@ -184,7 +183,7 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
 
       const nombreSucursal =
         this.sucursales.find(
-          (s: any) => String(s.id) === String(responsable.idSucursal || this.usuario.idSucursal)
+          (s: any) => String(s.id) === String(this.usuario.idSucursal)
         )?.nombre || '';
 
       this.responsablesService

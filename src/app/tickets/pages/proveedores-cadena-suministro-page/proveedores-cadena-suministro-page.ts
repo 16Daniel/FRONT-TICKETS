@@ -194,19 +194,23 @@ export default class ProveedoresCadenaSuministroPageComponent implements OnInit 
 
     const cantidad = this.selectedProveedores.length;
     this.confirmationService.confirm({
-      header: 'Confirmar eliminación',
+      header: cantidad === 1 ? '¿Eliminar proveedor?' : '¿Eliminar proveedores seleccionados?',
       message:
         cantidad === 1
-          ? `¿Deseas eliminar a "${this.selectedProveedores[0].nombre}" del catálogo de proveedores?`
-          : `¿Deseas eliminar los ${cantidad} proveedores seleccionados del catálogo?`,
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Eliminar',
+          ? `¿Está seguro que desea eliminar a "${this.selectedProveedores[0].nombre}" del catálogo de Cadena de Suministro?`
+          : `¿Está seguro que desea eliminar los ${cantidad} proveedores seleccionados del catálogo de Cadena de Suministro?`,
+      acceptLabel: 'Sí, eliminar',
       rejectLabel: 'Cancelar',
-      acceptButtonStyleClass: 'p-button-danger',
-      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      acceptIcon: 'pi pi-trash',
+      rejectIcon: 'pi pi-times',
+      acceptButtonStyleClass: 'btn-confirm-accept',
+      rejectButtonStyleClass: 'btn-confirm-reject',
       accept: () => {
         const ids = this.selectedProveedores.map((p) => p.codproveedor);
-        this.ejecutarEliminacion(ids, cantidad === 1 ? 'Proveedor eliminado correctamente.' : 'Proveedores eliminados correctamente.');
+        this.ejecutarEliminacion(
+          ids,
+          cantidad === 1 ? 'Proveedor eliminado correctamente.' : 'Proveedores eliminados correctamente.'
+        );
       },
     });
   }
@@ -214,13 +218,14 @@ export default class ProveedoresCadenaSuministroPageComponent implements OnInit 
   // Confirmar eliminación de un solo proveedor desde la fila
   confirmarEliminarProveedor(proveedor: ProveedorPlaneacion): void {
     this.confirmationService.confirm({
-      header: 'Confirmar eliminación',
-      message: `¿Deseas eliminar a "${proveedor.nombre}" del catálogo de proveedores?`,
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Eliminar',
+      header: '¿Eliminar proveedor?',
+      message: `¿Está seguro que desea eliminar a "${proveedor.nombre}" del catálogo de Cadena de Suministro?`,
+      acceptLabel: 'Sí, eliminar',
       rejectLabel: 'Cancelar',
-      acceptButtonStyleClass: 'p-button-danger',
-      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      acceptIcon: 'pi pi-trash',
+      rejectIcon: 'pi pi-times',
+      acceptButtonStyleClass: 'btn-confirm-accept',
+      rejectButtonStyleClass: 'btn-confirm-reject',
       accept: () => {
         this.ejecutarEliminacion([proveedor.codproveedor], 'Proveedor eliminado correctamente.');
       },

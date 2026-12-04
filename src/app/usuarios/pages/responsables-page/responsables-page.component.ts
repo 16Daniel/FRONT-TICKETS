@@ -82,7 +82,7 @@ export default class ResponsablesPageComponent implements OnInit, OnDestroy {
 
           this.sucursalesMap.clear();
           data.forEach(s =>
-            this.sucursalesMap.set(s.id!, s.nombre)
+            this.sucursalesMap.set(String(s.id!), s.nombre)
           );
 
           this.cdr.detectChanges();
@@ -123,6 +123,13 @@ export default class ResponsablesPageComponent implements OnInit, OnDestroy {
     );
   }
 
+  obtenerSucursalUsuario(idUsuario?: string): string {
+    if (!idUsuario) return '-';
+    const u = this.usuariosMap.get(idUsuario);
+    if (!u || !u.idSucursal) return '-';
+    return this.sucursalesMap.get(String(u.idSucursal)) || '-';
+  }
+
   obtenerNombreUsuario(idUsuario?: string): string {
     if (!idUsuario) return '-';
     const u = this.usuariosMap.get(idUsuario);
@@ -147,7 +154,6 @@ export default class ResponsablesPageComponent implements OnInit, OnDestroy {
   abrirModalCrearResponsable() {
     this.esNuevoResponsable = true;
     this.responsableSeleccionado = new Responsable;
-    this.responsableSeleccionado.idSucursal = this.idSucursalSeleccionada!;
     this.responsableSeleccionado.color = '#1e1e24';
     this.mostrarModalCrearResponsable = true;
   }
@@ -238,9 +244,10 @@ export default class ResponsablesPageComponent implements OnInit, OnDestroy {
   }
 
   enviarCorreo(responsable: Responsable, pin: string) {
+    const nombreSucursal = this.obtenerSucursalUsuario(responsable.idUsuario);
     const request: EnviarCorreoRequest = {
       titulo: `Tu PIN ha sido generado`,
-      body: this.generatePinEmailHtml(responsable.nombre, this.sucursalesMap.get(responsable.idSucursal)!, pin),
+      body: this.generatePinEmailHtml(responsable.nombre, nombreSucursal === '-' ? '' : nombreSucursal, pin),
       destinatario: responsable.correo
     };
 

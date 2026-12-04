@@ -112,9 +112,10 @@ export class DashboardTasksPageComponent implements OnInit, OnDestroy {
     });
 
     this.raskResponsibleService.responsables$.subscribe(responsables => {
-      this.responsablesTodos = responsables;
       this.responsablesTodos = [...responsables].sort(
-        (a, b) => Number(a.idSucursal) - Number(b.idSucursal)
+        (a, b) =>
+          Number(this.raskResponsibleService.obtenerIdSucursal(a)) -
+          Number(this.raskResponsibleService.obtenerIdSucursal(b))
       );
     });
   }

@@ -1,6 +1,5 @@
 export class Responsable {
   id?: string;
-  idSucursal: string = '';
   idUsuario: string = '';
   nombre: string = '';
   posicion: string = '';

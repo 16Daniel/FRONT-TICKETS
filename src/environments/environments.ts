@@ -24,7 +24,8 @@ export const environment = {
   },
 
   planeacionApiConfig: {
-    url: "https://localhost:7171/api/",
+    // url: "https://localhost:7171/api/",
+    url: "https://operamx.no-ip.net/back/api_planeacion/api/",
     apiKey: "QG15czNjcjN0QXAxazN5LXJ3LXAzZDFkMDUtMjAyNkA="
   },
   cuponesApiConfig: {

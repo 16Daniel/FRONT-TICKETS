@@ -68,6 +68,14 @@ export class CrearSucursalDialogComponent implements OnInit, OnDestroy {
       this.cdr.detectChanges();
     }
 
+    if (Array.isArray(this.sucursal?.activoMantenimientos)) {
+      this.sucursal.activoMantenimientos = Array.from(
+        new Set(this.sucursal.activoMantenimientos.map((id: any) => String(id)))
+      );
+    } else if (this.sucursal) {
+      this.sucursal.activoMantenimientos = [];
+    }
+
     this.cargarAreas();
     this.cargarUsuarios();
     this.cargarSoporteExistente();
@@ -191,6 +199,11 @@ export class CrearSucursalDialogComponent implements OnInit, OnDestroy {
         idResponsable: '',
       };
     }
+  }
+
+  get nombreAreaSeleccionada(): string {
+    const area = this.areas.find((a) => String(a.id) === this.areaSoporteSeleccionadaId);
+    return area?.nombre || '';
   }
 
   get analistasAreaActual(): { id: string; nombreCompleto: string }[] {
@@ -317,25 +330,33 @@ export class CrearSucursalDialogComponent implements OnInit, OnDestroy {
     }
   }
 
-  esMantenimientoActivo(sucursal: Sucursal): boolean {
-    const activo = Array.isArray(sucursal.activoMantenimientos)
+  esMantenimientoActivo(sucursal: Sucursal, areaId?: string | number): boolean {
+    const areaObjetivo = String(areaId ?? this.areaSoporteSeleccionadaId ?? '').trim();
+    if (!areaObjetivo) return false;
+
+    const activo = Array.isArray(sucursal?.activoMantenimientos)
       ? sucursal.activoMantenimientos
       : [];
 
-    return activo.includes(this.usuario.idArea);
+    return activo.some((id) => String(id) === areaObjetivo);
   }
 
-  toggleMantenimiento(sucursal: Sucursal): void {
-    if (!Array.isArray(sucursal.activoMantenimientos)) {
-      sucursal.activoMantenimientos = [];
+  toggleMantenimiento(sucursal: Sucursal, areaId?: string | number): void {
+    const areaObjetivo = String(areaId ?? this.areaSoporteSeleccionadaId ?? '').trim();
+    if (!areaObjetivo) return;
+    if (!this.esRolAdministradorGlobal && areaObjetivo !== this.idAreaUsuarioSesion) {
+      return;
     }
 
-    const index = sucursal.activoMantenimientos.indexOf(this.usuario.idArea);
+    const actuales = Array.isArray(sucursal.activoMantenimientos)
+      ? sucursal.activoMantenimientos.map((id) => String(id))
+      : [];
 
-    if (index > -1) {
-      sucursal.activoMantenimientos.splice(index, 1);
-    } else {
-      sucursal.activoMantenimientos.push(this.usuario.idArea);
-    }
+    const existe = actuales.includes(areaObjetivo);
+    sucursal.activoMantenimientos = existe
+      ? actuales.filter((id) => id !== areaObjetivo)
+      : [...actuales, areaObjetivo];
+
+    this.cdr.detectChanges();
   }
 }

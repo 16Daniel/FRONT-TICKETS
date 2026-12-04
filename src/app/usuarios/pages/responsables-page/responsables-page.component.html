@@ -40,7 +40,7 @@
           <i class="bx bx-list-ul me-2 fs-5"></i>
           <span>VER TODOS</span>
         </button>
-        <button type="button" class="btn-rw-cta" (click)="abrirModalCrearResponsable()">
+        <button type="button" class="btn-rw-cta" disabled (click)="abrirModalCrearResponsable()">
           <i class='bx bx-plus'></i>
           <span>AGREGAR RESPONSABLE</span>
         </button>
@@ -80,7 +80,7 @@
             <!-- SUCURSAL -->
             <td>
               <span class="text-secondary fw-medium">
-                {{ sucursalesMap.get(res.idSucursal) }}
+                {{ obtenerSucursalUsuario(res.idUsuario) }}
               </span>
             </td>
 
