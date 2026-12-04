@@ -34,7 +34,7 @@
   </div>
 </div>
 
-<app-modal-event-detail *ngIf="showModalBranchDetail" [showModalEventeDetail]="showModalBranchDetail"
+<app-detalle-visita-dialog *ngIf="showModalBranchDetail" [showModalEventeDetail]="showModalBranchDetail"
   (closeEvent)="showModalBranchDetail = false" [sucursal]="sucursalSeleccionada" [fecha]="fecha" [comentario]="''"
   [usuariosHelp]="usuariosHelp" [usuarioSeleccionado]="usuarioSeleccionado" [verFinzalizadosHoy]="false">
-</app-modal-event-detail>
+</app-detalle-visita-dialog>

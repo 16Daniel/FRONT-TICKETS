@@ -37,7 +37,7 @@
 
   <!-- Botón ASIGNAR A ESPECIALISTA -->
   <button
-    *ngIf="showBtnAsignar"
+    *ngIf="showBtnAsignarEspecialista"
     class="btn-action btn-secondary-rebel"
     (click)="onClickAsignarEspecialista()">
     <i class="bx bx-user-pin"></i>
@@ -53,13 +53,3 @@
     <span>TRABAJAR TICKET</span>
   </button>
 </div>
-
-<!-- Modal Asignar Especialista -->
-<app-seleccionar-usuario-especialista-dialog
-  *ngIf="mostrarModalEspecialistas"
-  [mostrarModal]="mostrarModalEspecialistas"
-  [idSucursal]="idSucursalEspecialista"
-  [ticket]="ticket"
-  [idArea]="usuario.idArea"
-  (closeEvent)="mostrarModalEspecialistas = false">
-</app-seleccionar-usuario-especialista-dialog>

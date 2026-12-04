@@ -343,16 +343,20 @@ $rw-canvas: #f4f6fa;
 
   .actions-buttons-container {
     width: 100%;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.5rem;
 
     .btn-crear-wrap {
       flex: 1 1 auto;
+      min-width: 0;
       display: flex;
 
       ::ng-deep .action-btn-custom:not(.btn-ticket-rapido) {
         width: 100%;
         height: 42px !important;
+        padding: 0.5rem 0.65rem !important;
+        font-size: 0.78rem !important;
+        white-space: nowrap;
         justify-content: center;
       }
     }
@@ -364,23 +368,32 @@ $rw-canvas: #f4f6fa;
 
     .switches-toggle-group {
       flex: 0 0 auto;
-      padding: 0;
-      border-radius: 10px;
-
-      .switches-title {
-        display: none;
-      }
-    }
-
-    .toggle-pill-item .toggle-pill-btn {
       width: 42px;
       height: 42px;
       padding: 0;
       border-radius: 10px;
       justify-content: center;
 
-      span {
+      .switches-title {
         display: none;
+      }
+    }
+
+    .toggle-pill-item {
+      display: flex;
+      width: 100%;
+      height: 100%;
+
+      .toggle-pill-btn {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border-radius: 9px;
+        justify-content: center;
+
+        span {
+          display: none;
+        }
       }
     }
 
@@ -398,6 +411,40 @@ $rw-canvas: #f4f6fa;
       .p-button-icon-left {
         margin: 0 !important;
         font-size: 1rem !important;
+      }
+    }
+  }
+}
+
+@media (max-width: 420px) {
+  .actions-buttons-container {
+    gap: 0.35rem;
+
+    .btn-crear-wrap ::ng-deep .action-btn-custom:not(.btn-ticket-rapido) {
+      height: 38px !important;
+      padding: 0.4rem 0.5rem !important;
+      font-size: 0.72rem !important;
+    }
+
+    .switches-toggle-group {
+      width: 38px;
+      height: 38px;
+    }
+
+    ::ng-deep .btn-icon-mobile {
+      width: 38px !important;
+      height: 38px !important;
+    }
+
+    ::ng-deep p-button.btn-ticket-rapido-wrap {
+      flex: 0 0 38px !important;
+      width: 38px !important;
+      min-width: 38px !important;
+
+      .p-button.btn-ticket-rapido {
+        width: 38px !important;
+        min-width: 38px !important;
+        height: 38px !important;
       }
     }
   }

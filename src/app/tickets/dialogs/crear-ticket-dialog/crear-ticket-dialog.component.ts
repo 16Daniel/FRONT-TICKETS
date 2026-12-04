@@ -105,6 +105,16 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
   public catproveedores:any[] = []; 
   public formProveedor: any = null; 
 
+  get puedeSeleccionarArea(): boolean {
+    const idRol = String(this.usuarioActivo?.idRol ?? '').trim();
+    return idRol === '1' || idRol === '2';
+  }
+
+  get idAreaUsuarioConfigurada(): string {
+    const idArea = String(this.usuarioActivo?.idArea ?? '').trim();
+    return idArea && idArea !== '0' ? idArea : '';
+  }
+
   get requiereEvidencia(): boolean {
     const requierePorCategoria =
       this.formSubcategoria?.evidenciaObligatoria === true ||
@@ -195,21 +205,6 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    if (this.activoFijo && this.activoFijo.referencia) {
-      this.desdeActivoFijo = true;
-      this.esActivoFijo = true;
-      this.ticket.referenciaActivoFijo = this.activoFijo.referencia;
-      if (this.activoFijo.idArea) {
-        this.ticket.idArea = String(this.activoFijo.idArea);
-      }
-    } else if (this.idArea !== '0') {
-      this.ticket.idArea = String(this.idArea);
-    }
-
-    // Suscripción reactiva a las áreas (mismo patrón que admin-tabs):
-    // si el listener de Firestore aún no ha emitido, el modal se llena en cuanto lleguen los datos.
-    this.obtenerAreas();
-
     const rawUser = localStorage.getItem('rwuserdatatk');
     if (rawUser) {
       this.usuarioActivo = JSON.parse(rawUser);
@@ -220,6 +215,21 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
       this.responsableActivo = JSON.parse(rawResp);
     }
 
+    if (this.activoFijo && this.activoFijo.referencia) {
+      this.desdeActivoFijo = true;
+      this.esActivoFijo = true;
+      this.ticket.referenciaActivoFijo = this.activoFijo.referencia;
+    }
+
+    const areaInicial = this.obtenerIdAreaInicial();
+    if (areaInicial) {
+      this.ticket.idArea = areaInicial;
+    }
+
+    // Suscripción reactiva a las áreas (mismo patrón que admin-tabs):
+    // si el listener de Firestore aún no ha emitido, el modal se llena en cuanto lleguen los datos.
+    this.obtenerAreas();
+
     this.ticket.solicitante =
       this.responsableActivo?.nombre ||
       `${this.usuarioActivo?.nombre || ''} ${this.usuarioActivo?.apellidoP || ''}`.trim();
@@ -229,10 +239,8 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
     this.obtenerUsuariosHelp();
 
     // Obtener la matriz de urgencia correspondiente al área
-    if (this.ticket.idArea && this.ticket.idArea !== '0') {
+    if (this.ticket.idArea && String(this.ticket.idArea) !== '0') {
       this.cargarMatrizArea(String(this.ticket.idArea));
-    } else if (this.idArea && this.idArea !== '0') {
-      this.cargarMatrizArea(this.idArea);
     }
   }
 
@@ -250,13 +258,26 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Empata el área preseleccionada (activo fijo o @Input idArea) con la opción real del catálogo. */
+  private obtenerIdAreaInicial(): string {
+    if (this.desdeActivoFijo && this.activoFijo?.idArea) {
+      return String(this.activoFijo.idArea);
+    }
+
+    if (!this.puedeSeleccionarArea) {
+      if (this.idAreaUsuarioConfigurada) {
+        return this.idAreaUsuarioConfigurada;
+      }
+      return this.idArea && String(this.idArea) !== '0' ? String(this.idArea) : '';
+    }
+
+    return this.idArea && String(this.idArea) !== '0' ? String(this.idArea) : '';
+  }
+
+  /** Empata el área preseleccionada (activo fijo, área del usuario o @Input idArea) con la opción real del catálogo. */
   private asignarAreaInicial(): void {
     if (this.areaInicialAsignada || this.areas.length === 0) return;
 
-    const idBuscado = this.desdeActivoFijo
-      ? this.activoFijo?.idArea
-      : this.idArea !== '0' ? this.idArea : null;
+    const idBuscado = this.obtenerIdAreaInicial();
 
     if (idBuscado) {
       const areaEncontrada = this.areas.find((x) => String(x.id) === String(idBuscado));
@@ -755,9 +776,14 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
   onHide = (): void => this.closeEvent.emit(false);
 
   obtenerResponsablesTicket(idSucursal: string, idArea: string): string[] {
-    return this.UsuariosService.obtenerResponsablesSucursal(
+    const soporteCategoria = resolverSoporteEfectivoCategoria(
+      this.formCategoria,
+      this.ticket.idSubcategoria
+    );
+    return this.UsuariosService.obtenerInvolucradosTicket(
       idSucursal,
       idArea,
+      soporteCategoria?.idsUsuariosSoporte,
       true
     ).map(usuario => usuario.id);
   }

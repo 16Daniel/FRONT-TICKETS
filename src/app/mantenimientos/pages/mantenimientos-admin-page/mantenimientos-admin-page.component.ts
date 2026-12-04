@@ -14,9 +14,9 @@ import { AcordeonMantenimientosMantenimientoComponent } from '../../components/a
 
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
-import { MantenimientoSys } from '../../interfaces/mantenimiento-sys.interface';
-import { MantenimientoAudioVideo } from '../../interfaces/mantenimiento-audio-video.interface';
-import { MantenimientoMtto } from '../../interfaces/mantenimiento-mtto.interface';
+import { MantenimientoSys } from '../../models/mantenimiento-sys.model';
+import { MantenimientoAudioVideo } from '../../models/mantenimiento-audio-video.model';
+import { MantenimientoMtto } from '../../models/mantenimiento-mtto.model';
 
 import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { SucursalesService } from '../../../sucursales/services/sucursales.service';

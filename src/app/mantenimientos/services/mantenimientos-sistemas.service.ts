@@ -18,7 +18,7 @@ import {
 import { Timestamp } from '@angular/fire/firestore';
 import { combineLatest, Observable, of } from 'rxjs';
 import { IMantenimientoService } from '../interfaces/manteinance.interface';
-import { MantenimientoSys } from '../interfaces/mantenimiento-sys.interface';
+import { MantenimientoSys } from '../models/mantenimiento-sys.model';
 import { CreateMantenimientoDto } from '../interfaces/create-mantenimeinto.interface';
 
 @Injectable({

@@ -3,7 +3,7 @@ import { addDoc, arrayUnion, collection, collectionData, deleteDoc, doc, Firesto
 import { combineLatest, forkJoin, from, map, Observable, of } from 'rxjs';
 
 import { IMantenimientoService } from '../interfaces/manteinance.interface';
-import { MantenimientoMtto } from '../interfaces/mantenimiento-mtto.interface';
+import { MantenimientoMtto } from '../models/mantenimiento-mtto.model';
 import { ParticipanteChat } from '../../shared/interfaces/participante-chat.model';
 import { CreateMantenimientoDto } from '../interfaces/create-mantenimeinto.interface';
 

@@ -34,11 +34,6 @@
                   <!-- Gráfica Circular Dual SLA (Urgencia exterior + Resolución interior) -->
                   <app-ticket-sla-gauge [ticket]="ticket" [size]="44" [categorias]="categorias"></app-ticket-sla-gauge>
               </div>
-
-              <div *ngIf="ticket.esAsignadoEspecialista"
-                  [pTooltip]="obtenerNombreResponsable(ticket.idUsuarioEspecialista)" tooltipPosition="top"
-                  style="color: red; font-size: 1.1em;"> ✚
-              </div>
           </div>
       </td>
 
@@ -47,7 +42,7 @@
         <div class="d-flex flex-column align-items-center gap-1">
           <span>{{ getDate(ticket!.fecha) | date: 'dd/MM/yyyy' }}</span>
           <span class="text-muted small">{{ getDate(ticket!.fecha) | date: 'hh:mm a' }}</span>
-          <i class="bx bxs-hot text-danger mt-1" *ngIf="ticket.idPrioridadTicket == '1' && !ticket.esAsignadoEspecialista" pTooltip="PRIORIDAD MÁXIMA" tooltipPosition="top"></i>
+          <i class="bx bxs-hot text-danger mt-1" *ngIf="ticket.idPrioridadTicket == '1'" pTooltip="PRIORIDAD MÁXIMA" tooltipPosition="top"></i>
         </div>
       </td>
 

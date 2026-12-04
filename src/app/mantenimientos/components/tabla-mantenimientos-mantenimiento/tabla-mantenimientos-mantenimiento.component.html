@@ -139,18 +139,18 @@
   </ng-template>
 </p-table>
 
-<app-modal-final-comments *ngIf="mostrarModalComentarios" [mostrarModal]="mostrarModalComentarios"
-  [mantenimiento]="mantenimientoSeleccionado" (closeEvent)="mostrarModalComentarios = false"></app-modal-final-comments>
+<app-comentarios-finales-visita-dialog *ngIf="mostrarModalComentarios" [mostrarModal]="mostrarModalComentarios"
+  [mantenimiento]="mantenimientoSeleccionado" (closeEvent)="mostrarModalComentarios = false"></app-comentarios-finales-visita-dialog>
 
-<app-modal-maintenance-mtto-imguploader *ngIf="mostrarModalSubirImagen" [mostrarModal]="mostrarModalSubirImagen"
+<app-subir-imagenes-visita-mtto-dialog *ngIf="mostrarModalSubirImagen" [mostrarModal]="mostrarModalSubirImagen"
   (closeEvent)="mostrarModalSubirImagen = false" [titulo]="tituloEvidencia"
-  [mantenimiento]="mantenimientoSeleccionado"></app-modal-maintenance-mtto-imguploader>
+  [mantenimiento]="mantenimientoSeleccionado"></app-subir-imagenes-visita-mtto-dialog>
 
 <app-modal-visor-varias-imagenes *ngIf="mostrarModalVisorImagen" [mostrarModal]="mostrarModalVisorImagen"
   [titulo]="tituloVisor!" (closeEvent)="mostrarModalVisorImagen = false" [imagenes]="imagenes"
   (imagenEliminadaEvent)="onEliminarImagen($event)"
   [mostrarBotonEliminar]="usuario.idRol == '4' || usuario.idRol == '1' || usuario.idRol == '5'"></app-modal-visor-varias-imagenes>
 
-<app-modal-maintenance-chat *ngIf="mostrarModalChat" [mostrarModal]="mostrarModalChat"
+<app-chat-visita-dialog *ngIf="mostrarModalChat" [mostrarModal]="mostrarModalChat"
   (closeEvent)="mostrarModalChat = false" [idMnatenimiento]="mantenimientoSeleccionado?.id"
-  [idArea]="'4'"></app-modal-maintenance-chat>
+  [idArea]="'4'"></app-chat-visita-dialog>

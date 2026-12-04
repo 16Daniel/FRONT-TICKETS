@@ -32,11 +32,6 @@
                         <app-ticket-sla-gauge [ticket]="tk" [size]="44"
                             [categorias]="categorias"></app-ticket-sla-gauge>
                     </div>
-
-                    <div *ngIf="tk.esAsignadoEspecialista"
-                        [pTooltip]="obtenerNombreResponsable(tk.idUsuarioEspecialista)" tooltipPosition="top"
-                        class="badge-especialista"> ✚
-                    </div>
                 </div>
             </td>
             <td *ngIf="mostrarSucursal" class="text-center">

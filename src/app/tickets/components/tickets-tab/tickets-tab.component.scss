@@ -142,39 +142,52 @@ $rw-canvas: #f4f6fa;
 @media (max-width: 768px) {
   .actions-buttons-container {
     width: 100%;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.5rem;
 
     .btn-crear-wrap {
       flex: 1 1 auto;
+      min-width: 0;
       display: flex;
     }
 
     ::ng-deep .action-btn-custom:not(.btn-ticket-rapido) {
       width: 100% !important;
       height: 42px !important;
+      padding: 0.5rem 0.65rem !important;
+      font-size: 0.78rem !important;
+      white-space: nowrap;
       justify-content: center !important;
     }
 
     .switches-toggle-group {
       flex: 0 0 auto;
-      padding: 0;
-      border-radius: 10px;
-
-      .switches-title {
-        display: none;
-      }
-    }
-
-    .toggle-pill-item .toggle-pill-btn {
       width: 42px;
       height: 42px;
       padding: 0;
       border-radius: 10px;
       justify-content: center;
 
-      span {
+      .switches-title {
         display: none;
+      }
+    }
+
+    .toggle-pill-item {
+      display: flex;
+      width: 100%;
+      height: 100%;
+
+      .toggle-pill-btn {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border-radius: 9px;
+        justify-content: center;
+
+        span {
+          display: none;
+        }
       }
     }
 

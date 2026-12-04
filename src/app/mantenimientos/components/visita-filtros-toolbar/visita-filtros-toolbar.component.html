@@ -125,16 +125,16 @@
   </div>
 </div>
 
-<app-modal-colors
+<app-agregar-color-usuario-dialog
   *ngIf="showModalColors"
   (closeEvent)="showModalColors = false"
   [showModalColors]="showModalColors"
   [usuariosHelp]="usuariosHelp">
-</app-modal-colors>
+</app-agregar-color-usuario-dialog>
 
-<app-modal-activity
+<app-agregar-actividad-dialog
   [mostrarModal]="mostrarModalActividades"
   *ngIf="mostrarModalActividades"
   (closeEvent)="mostrarModalActividades = false"
   (activityEvent)="onAgregarActividad($event)">
-</app-modal-activity>
+</app-agregar-actividad-dialog>

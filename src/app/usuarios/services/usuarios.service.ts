@@ -142,11 +142,22 @@ export class UsuariosService {
     return null;
   }
 
-  obtenerResponsableTicket(
+  private obtenerCoincidenciasSoporteCategoria(
     idSucursal: string | number,
     idArea: string | number,
     idsUsuariosSoporteCategoria?: string[] | string | null
-  ): Usuario | null {
+  ): Usuario[] {
+    if (
+      idSucursal === null ||
+      idSucursal === undefined ||
+      idSucursal === '' ||
+      idArea === null ||
+      idArea === undefined ||
+      idArea === ''
+    ) {
+      return [];
+    }
+
     const candidatosCategoria = Array.isArray(idsUsuariosSoporteCategoria)
       ? Array.from(
           new Set(
@@ -159,31 +170,99 @@ export class UsuariosService {
         ? [String(idsUsuariosSoporteCategoria).trim()]
         : [];
 
-    if (candidatosCategoria.length > 0) {
-      const idsSoporteSucursal = this.usuarioSucursalService.obtenerIdsUsuarios(
+    if (candidatosCategoria.length === 0) {
+      return [];
+    }
+
+    const idsSoporteSucursal = this.usuarioSucursalService.obtenerIdsUsuarios(
+      'SOPORTE',
+      idSucursal,
+      idArea
+    );
+
+    return candidatosCategoria
+      .filter((id) => idsSoporteSucursal.includes(id))
+      .map((id) => this.buscarAnalistaActivoPorId(id, idArea))
+      .filter((u): u is Usuario => !!u);
+  }
+
+  obtenerResponsableTicket(
+    idSucursal: string | number,
+    idArea: string | number,
+    idsUsuariosSoporteCategoria?: string[] | string | null
+  ): Usuario | null {
+    const coincidencias = this.obtenerCoincidenciasSoporteCategoria(
+      idSucursal,
+      idArea,
+      idsUsuariosSoporteCategoria
+    );
+
+    if (coincidencias.length > 0) {
+      const idPrincipalSucursal = this.usuarioSucursalService.obtenerIdResponsable(
         'SOPORTE',
         idSucursal,
         idArea
       );
-      const coincidencias = candidatosCategoria
-        .filter((id) => idsSoporteSucursal.includes(id))
-        .map((id) => this.buscarAnalistaActivoPorId(id, idArea))
-        .filter((u): u is Usuario => !!u);
-
-      if (coincidencias.length > 0) {
-        const idPrincipalSucursal = this.usuarioSucursalService.obtenerIdResponsable(
-          'SOPORTE',
-          idSucursal,
-          idArea
-        );
-        const principalCoincidente = idPrincipalSucursal
-          ? coincidencias.find((u) => String(u.id) === String(idPrincipalSucursal))
-          : null;
-        return principalCoincidente || coincidencias[0];
-      }
+      const principalCoincidente = idPrincipalSucursal
+        ? coincidencias.find((u) => String(u.id) === String(idPrincipalSucursal))
+        : null;
+      return principalCoincidente || coincidencias[0];
     }
 
     return this.obtenerResponsableSucursal(idSucursal, idArea);
+  }
+
+  obtenerInvolucradosTicket(
+    idSucursal: string | number,
+    idArea: string | number,
+    idsUsuariosSoporteCategoria?: string[] | string | null,
+    incluirGuardias: boolean = true
+  ): Usuario[] {
+    const coincidencias = this.obtenerCoincidenciasSoporteCategoria(
+      idSucursal,
+      idArea,
+      idsUsuariosSoporteCategoria
+    );
+
+    if (coincidencias.length === 0) {
+      return this.obtenerResponsablesSucursal(idSucursal, idArea, incluirGuardias);
+    }
+
+    const involucrados: Usuario[] = [];
+    const agregarSiNoExiste = (usuario: Usuario | null) => {
+      if (usuario && !involucrados.some((r) => String(r.id) === String(usuario.id))) {
+        involucrados.push(usuario);
+      }
+    };
+
+    const idPrincipalSucursal = this.usuarioSucursalService.obtenerIdResponsable(
+      'SOPORTE',
+      idSucursal,
+      idArea
+    );
+    const principalCoincidente = idPrincipalSucursal
+      ? coincidencias.find((u) => String(u.id) === String(idPrincipalSucursal)) || null
+      : null;
+
+    agregarSiNoExiste(principalCoincidente);
+    for (const usuario of coincidencias) {
+      agregarSiNoExiste(usuario);
+    }
+
+    if (incluirGuardias) {
+      const guardias = this._usuarios.filter(
+        (u) =>
+          !u.eliminado &&
+          String(u.idRol) === '4' &&
+          String(u.idArea) === String(idArea) &&
+          u.esGuardia === true
+      );
+      for (const guardia of guardias) {
+        agregarSiNoExiste(guardia);
+      }
+    }
+
+    return involucrados;
   }
 
   obtenerResponsablesSucursal(

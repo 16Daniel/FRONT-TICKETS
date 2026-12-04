@@ -7,7 +7,7 @@ import { Subscription } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
-import ModalEventDetailComponent from '../../dialogs/modal-event-detail/modal-event-detail.component';
+import DetalleVisitaDialogComponent from '../../dialogs/detalle-visita-dialog/detalle-visita-dialog.component';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { Ticket } from '../../../tickets/models/ticket.model';
 import { Area } from '../../../areas/models/area.model';
@@ -15,11 +15,11 @@ import { TicketsService } from '../../../tickets/services/tickets.service';
 import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { DocumentsService } from '../../../shared/services/documents.service';
 import { AreasService } from '../../../areas/services/areas.service';
-import { ColorUsuario } from '../../interfaces/color-usuario.interface';
-import { VisitaProgramada } from '../../interfaces/visita-programada.interface';
+import { ColorUsuario } from '../../models/color-usuario.model';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
-import { MantenimientoSys } from '../../interfaces/mantenimiento-sys.interface';
+import { MantenimientoSys } from '../../models/mantenimiento-sys.model';
 import { CalendarioComponent } from '../../components/calendario/calendario.component';
+import { VisitaProgramada } from '../../models/visita-programada.model';
 
 @Component({
   selector: 'app-calendario-visitas-page',
@@ -28,7 +28,7 @@ import { CalendarioComponent } from '../../components/calendario/calendario.comp
     CommonModule,
     FullCalendarModule,
     PageHeaderComponent,
-    ModalEventDetailComponent,
+    DetalleVisitaDialogComponent,
     CalendarioComponent,
     DropdownModule,
     FormsModule

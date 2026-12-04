@@ -8,8 +8,8 @@ import { TarjetaSucursalPorVisitarComponent } from '../tarjeta-sucursal-por-visi
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { Ticket } from '../../../tickets/models/ticket.model';
-import { MantenimientoSys } from '../../interfaces/mantenimiento-sys.interface';
-import { VisitaProgramada } from '../../interfaces/visita-programada.interface';
+import { MantenimientoSys } from '../../models/mantenimiento-sys.model';
+import { VisitaProgramada } from '../../models/visita-programada.model';
 import { Guardia } from '../../../tickets/models/guardia.model';
 import { MantenimientoFactoryService } from '../../services/maintenance-factory.service';
 import { UsuarioSucursalService } from '../../../sucursales/services/usuario-sucursal.service';
