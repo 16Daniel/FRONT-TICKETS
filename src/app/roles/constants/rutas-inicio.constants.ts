@@ -6,6 +6,7 @@ export const ALIAS_RUTAS_INICIO: Record<string, string> = {
   '/main/home': '/main/home-sucursal',
   '/main/home-s': '/main/home-analista',
   '/main/home-a': '/main/home-admin',
+  '/main/home-specialist': '/main/home-analista',
 };
 
 /**
@@ -26,11 +27,6 @@ export const RUTAS_INICIO_DISPONIBLES: OpcionRutaInicio[] = [
     label: 'Inicio Analista de Soporte (/main/home-analista)',
     value: '/main/home-analista',
     descripcion: 'Tablero de atención de tickets asignados a soporte',
-  },
-  {
-    label: 'Inicio Especialista (/main/home-specialist)',
-    value: '/main/home-specialist',
-    descripcion: 'Tablero de tickets asignados a especialistas',
   },
   {
     label: 'Mis Tickets (/main/mis-tickets)',

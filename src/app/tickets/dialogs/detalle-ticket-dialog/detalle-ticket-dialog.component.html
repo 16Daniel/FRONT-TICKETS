@@ -29,7 +29,9 @@
         <!-- TOP: SLA, Matriz, Responsables y Estado Especial -->
         <app-ticket-resumen-kpis
           [ticket]="ticket"
-          [categorias]="categorias">
+          [categorias]="categorias"
+          [puedeCambiarResponsable]="puedeCambiarResponsable"
+          (cambiarResponsableClick)="onClickCambiarResponsable()">
         </app-ticket-resumen-kpis>
 
         <!-- MIDDLE & BOTTOM: Tabs -->

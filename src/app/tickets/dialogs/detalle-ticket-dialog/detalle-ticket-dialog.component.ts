@@ -13,7 +13,8 @@ import { CommonModule } from '@angular/common';
 import { DialogModule } from 'primeng/dialog';
 import { MessageService } from 'primeng/api';
 import { TabViewModule } from 'primeng/tabview';
-import { Subscription } from 'rxjs';
+import { firstValueFrom, Subscription, take } from 'rxjs';
+import Swal from 'sweetalert2';
 
 import { Ticket } from '../../models/ticket.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
@@ -24,6 +25,9 @@ import { SucursalesService } from '../../../sucursales/services/sucursales.servi
 import { CategoriasService } from '../../services/categorias.service';
 import { EstatusTicketService } from '../../services/estatus-ticket.service';
 import { TiposSoporteService } from '../../services/tipos-soporte.service';
+import { TicketsService } from '../../services/tickets.service';
+import { TicketDetailHelperService } from '../../services/ticket-detail-helper.service';
+import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
 import { Responsable } from '../../../usuarios/models/responsable.model';
 import { ComitesService } from '../../services/comites.service';
@@ -82,6 +86,9 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
     private categoriasService: CategoriasService,
     private estatusTicketService: EstatusTicketService,
     private tiposSoporteService: TiposSoporteService,
+    private ticketsService: TicketsService,
+    private helper: TicketDetailHelperService,
+    private usuariosService: UsuariosService,
     public responsablesService: ResponsablesService,
     public comitesService: ComitesService,
     private mensajesPendientesService: MensajesPendientesService,
@@ -195,6 +202,121 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
     this.supportTypesSub?.unsubscribe();
     this.categoriesSub?.unsubscribe();
     this.branchesSub?.unsubscribe();
+  }
+
+  get puedeCambiarResponsable(): boolean {
+    const rol = String(this.usuario?.idRol ?? '').trim();
+    return rol === '1' || rol === '5';
+  }
+
+  async onClickCambiarResponsable(): Promise<void> {
+    if (!this.puedeCambiarResponsable || !this.ticket?.id) return;
+
+    const areaObjetivo =
+      String(this.ticket.idArea ?? '').trim() ||
+      (String(this.usuario?.idRol ?? '').trim() === '5'
+        ? String(this.usuario?.idArea ?? '').trim()
+        : '');
+    const filtrarArea = Boolean(areaObjetivo && areaObjetivo !== '0');
+
+    let usuariosSoporte = this.usuariosService.usuarios.filter(
+      (u) =>
+        !u.eliminado &&
+        String(u.idRol) === '4' &&
+        (!filtrarArea || String(u.idArea) === areaObjetivo)
+    );
+
+    if (usuariosSoporte.length === 0) {
+      try {
+        usuariosSoporte = await firstValueFrom(
+          this.usuariosService
+            .getUsuariosPorRol(['4'], filtrarArea ? areaObjetivo : undefined)
+            .pipe(take(1))
+        );
+      } catch (error) {
+        console.error('Error al obtener usuarios de soporte:', error);
+      }
+    }
+
+    usuariosSoporte = [...usuariosSoporte].sort((a, b) => {
+      const nombreA = `${a.nombre || ''} ${a.apellidoP || ''} ${a.apellidoM || ''}`.trim();
+      const nombreB = `${b.nombre || ''} ${b.apellidoP || ''} ${b.apellidoM || ''}`.trim();
+      return nombreA.localeCompare(nombreB, 'es');
+    });
+
+    if (usuariosSoporte.length === 0) {
+      await Swal.fire({
+        icon: 'warning',
+        title: 'Sin usuarios de soporte',
+        text: 'No hay usuarios de soporte disponibles para asignar.',
+        confirmButtonColor: '#D3152A',
+        customClass: { container: 'swal-topmost' },
+      });
+      return;
+    }
+
+    const nuevoResponsable = await this.helper.mostrarSwalCambiarResponsable(
+      usuariosSoporte,
+      this.ticket.idResponsable
+    );
+
+    if (!nuevoResponsable?.id) return;
+
+    const nuevoId = String(nuevoResponsable.id);
+    const idAnterior = String(this.ticket.idResponsable ?? '');
+
+    if (nuevoId === idAnterior) return;
+
+    const responsableAnterior = this.usuariosService.usuarios.find(
+      (u) => String(u.id) === idAnterior
+    );
+    const nombreAnterior = responsableAnterior
+      ? `${responsableAnterior.nombre || ''} ${responsableAnterior.apellidoP || ''} ${responsableAnterior.apellidoM || ''}`
+          .replace(/\s+/g, ' ')
+          .trim()
+      : '';
+    const nombreNuevo = `${nuevoResponsable.nombre || ''} ${nuevoResponsable.apellidoP || ''} ${nuevoResponsable.apellidoM || ''}`
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    this.ticket.idResponsable = nuevoId;
+    this.cdr.markForCheck();
+    this.cdr.detectChanges();
+
+    try {
+      await this.ticketsService.update({
+        id: this.ticket.id,
+        idResponsable: nuevoId,
+      });
+
+      const mensajeBitacora = nombreAnterior
+        ? `Responsable cambiado de <b>${nombreAnterior}</b> a <b>${nombreNuevo || nuevoId}</b>`
+        : `Responsable asignado: <b>${nombreNuevo || nuevoId}</b>`;
+
+      await this.helper.registrarBitacoraSistema(this.ticket.id, mensajeBitacora);
+
+      await Swal.fire({
+        icon: 'success',
+        title: 'Responsable actualizado',
+        text: `El ticket ahora está asignado a ${nombreNuevo || nuevoId}.`,
+        timer: 1600,
+        showConfirmButton: false,
+        customClass: { container: 'swal-topmost' },
+      });
+    } catch (error) {
+      console.error('Error al cambiar responsable del ticket:', error);
+      this.ticket.idResponsable = idAnterior;
+      this.cdr.markForCheck();
+      this.cdr.detectChanges();
+
+      await Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'No fue posible actualizar el responsable del ticket.',
+        confirmButtonColor: '#D3152A',
+        customClass: { container: 'swal-topmost' },
+      });
+    }
   }
 
   get puedeAccederBitacoraComite(): boolean {

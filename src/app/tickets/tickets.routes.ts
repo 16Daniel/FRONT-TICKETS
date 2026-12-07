@@ -24,13 +24,6 @@ export const TICKETS_ROUTES: Routes = [
     canActivate: [permissionGuard('tickets.inicio_admin.ver')],
   },
   {
-    path: 'home-specialist',
-    title: 'Inicio',
-    loadComponent: () =>
-      import('./pages/specialist-home-page/specialist-home-page'),
-    canActivate: [permissionGuard(['tickets.inicio_analista.ver', 'tickets.inicio_admin.ver'])],
-  },
-  {
     path: 'no-conformidad',
     title: 'No conformidad',
     loadComponent: () =>

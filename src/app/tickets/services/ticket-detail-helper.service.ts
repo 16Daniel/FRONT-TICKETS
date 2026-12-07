@@ -511,4 +511,65 @@ export class TicketDetailHelperService {
     }
     return null;
   }
+
+  async mostrarSwalCambiarResponsable(
+    usuariosSoporte: Usuario[],
+    idResponsableActual?: string
+  ): Promise<Usuario | null> {
+    const idActualStr = String(idResponsableActual ?? '').trim();
+
+    const opcionesHtml = usuariosSoporte
+      .map((u) => {
+        const idStr = String(u.id);
+        const nombreCompleto = `${u.nombre || ''} ${u.apellidoP || ''} ${u.apellidoM || ''}`
+          .replace(/\s+/g, ' ')
+          .trim();
+        const esActual = idActualStr !== '' && idStr === idActualStr;
+        const etiqueta = `${nombreCompleto || u.email || idStr}${esActual ? ' (Actual)' : ''}`;
+        return `<option value="${this.escapeHtml(idStr)}" ${esActual ? 'selected' : ''}>${this.escapeHtml(etiqueta)}</option>`;
+      })
+      .join('');
+
+    const tieneSeleccionActual = usuariosSoporte.some(
+      (u) => String(u.id) === idActualStr
+    );
+
+    const result = await Swal.fire({
+      title: 'Cambiar Responsable',
+      html: `
+        <div class="text-start" style="font-family: inherit;">
+          <label for="swal-responsable-select" class="form-label fw-bold mb-2" style="font-size: 0.9rem;">
+            Selecciona un usuario de soporte:
+          </label>
+          <select id="swal-responsable-select" class="form-select" style="border-radius: 8px; font-size: 0.92rem;">
+            <option value="" ${!tieneSeleccionActual ? 'selected' : ''} disabled>Selecciona un responsable...</option>
+            ${opcionesHtml}
+          </select>
+        </div>
+      `,
+      width: '500px',
+      showCancelButton: true,
+      confirmButtonColor: '#D3152A',
+      cancelButtonColor: '#1E1E24',
+      confirmButtonText: 'Guardar Responsable',
+      cancelButtonText: 'Cancelar',
+      customClass: {
+        container: 'swal-topmost',
+      },
+      preConfirm: () => {
+        const selectEl = document.getElementById('swal-responsable-select') as HTMLSelectElement | null;
+        const selectedId = selectEl?.value?.trim();
+        if (!selectedId) {
+          Swal.showValidationMessage('Debes seleccionar un usuario de soporte para continuar');
+          return false;
+        }
+        return selectedId;
+      },
+    });
+
+    if (result.isConfirmed && result.value) {
+      return usuariosSoporte.find((u) => String(u.id) === String(result.value)) || null;
+    }
+    return null;
+  }
 }

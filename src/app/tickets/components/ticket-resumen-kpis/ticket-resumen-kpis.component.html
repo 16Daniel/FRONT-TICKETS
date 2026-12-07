@@ -33,11 +33,19 @@
 
   <!-- Responsables -->
   <div class="col-6 col-md-3 d-flex flex-column">
-    <div class="ticket-card kpi-card flex-grow-1 d-flex flex-column justify-content-between">
-      <h5 class="kpi-title">Equipo Asignado</h5>
+    <div
+      class="ticket-card kpi-card flex-grow-1 d-flex flex-column justify-content-between"
+      [class.kpi-card-clickable]="puedeCambiarResponsable"
+      [pTooltip]="puedeCambiarResponsable ? 'Clic para cambiar responsable' : ''"
+      tooltipPosition="top"
+      (click)="onClickEquipoAsignado()">
+      <div class="d-flex align-items-center justify-content-between gap-1 mb-1">
+        <h5 class="kpi-title m-0">Equipo Asignado</h5>
+        <i *ngIf="puedeCambiarResponsable" class="bx bx-edit-alt kpi-edit-icon" aria-hidden="true"></i>
+      </div>
       
       <div class="d-flex flex-column justify-content-center gap-2 flex-grow-1">
-        <div *ngIf="getResponsable() as resp" class="d-flex align-items-center gap-2" [pTooltip]="resp.email" tooltipPosition="top">
+        <div *ngIf="getResponsable() as resp; else sinResponsableTpl" class="d-flex align-items-center gap-2" [pTooltip]="resp.email" tooltipPosition="top">
           <ngx-avatars [name]="resp.nombre + ' ' + resp.apellidoP" [size]="30" [round]="true"></ngx-avatars>
           <div class="lh-1 text-truncate">
             <span class="kpi-sub-label d-block">RESPONSABLE</span>
@@ -47,30 +55,66 @@
           </div>
         </div>
 
-        <div *ngIf="getInvolucrados().length > 0">
-          <span class="kpi-sub-label d-block mb-1">INVOLUCRADOS</span>
-          <div class="d-flex flex-wrap gap-1">
-            <ngx-avatars
-              *ngFor="let inv of getInvolucrados()"
-              [name]="inv.nombreCompleto"
-              [bgColor]="inv.color"
-              [size]="26"
-              [round]="true"
-              [pTooltip]="inv.nombreCompleto"
-              tooltipPosition="top">
-            </ngx-avatars>
+        <ng-template #sinResponsableTpl>
+          <div class="lh-1">
+            <span class="kpi-sub-label d-block">RESPONSABLE</span>
+            <span class="d-block text-muted" style="font-size: 0.78rem;">Sin asignar</span>
           </div>
-        </div>
+        </ng-template>
+
+        <ng-container *ngIf="getInvolucrados() as involucrados">
+          <ng-container *ngIf="getEtiquetados() as etiquetados">
+            <div *ngIf="involucrados.length > 0 || etiquetados.length > 0">
+              <span class="kpi-sub-label d-block mb-1">
+                <ng-container *ngIf="involucrados.length > 0 && etiquetados.length > 0">INVOLUCRADOS | ETIQUETADOS</ng-container>
+                <ng-container *ngIf="involucrados.length > 0 && etiquetados.length === 0">INVOLUCRADOS</ng-container>
+                <ng-container *ngIf="involucrados.length === 0 && etiquetados.length > 0">ETIQUETADOS</ng-container>
+              </span>
+              <div class="d-flex align-items-center flex-wrap gap-1">
+                <ngx-avatars
+                  *ngFor="let inv of involucrados"
+                  [name]="inv.nombreCompleto"
+                  [bgColor]="inv.color"
+                  [size]="24"
+                  [round]="true"
+                  [pTooltip]="inv.nombreCompleto + ' (Involucrado)'"
+                  tooltipPosition="top">
+                </ngx-avatars>
+
+                <span
+                  *ngIf="involucrados.length > 0 && etiquetados.length > 0"
+                  class="kpi-avatar-divider"
+                  aria-hidden="true">
+                </span>
+
+                <span
+                  *ngFor="let etq of etiquetados"
+                  class="etiquetado-avatar-ring"
+                  [pTooltip]="'@' + etq.nombreCompleto + ' (Etiquetado)'"
+                  tooltipPosition="top">
+                  <ngx-avatars
+                    [name]="etq.nombreCompleto"
+                    [bgColor]="etq.color"
+                    [size]="22"
+                    [round]="true">
+                  </ngx-avatars>
+                </span>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
       </div>
     </div>
   </div>
 
-  <!-- Estado Especial (Mitigación y Comité) -->
+  <!-- Estado Especial (Mitigación, Comité y Especialista en Área 4) -->
   <div class="col-6 col-md-3 d-flex flex-column">
     <div class="ticket-card kpi-card flex-grow-1 d-flex flex-column justify-content-between">
       <h5 class="kpi-title">Estado Especial</h5>
 
-      <div class="d-flex flex-column justify-content-center gap-2 flex-grow-1">
+      <div
+        class="d-flex flex-column justify-content-center flex-grow-1"
+        [ngClass]="esAreaEspecialista ? 'gap-1 kpi-estado-compact' : 'gap-2'">
         <!-- Sección MITIGACIÓN -->
         <div class="d-flex align-items-center gap-2">
           <div
@@ -82,7 +126,7 @@
             <span class="kpi-sub-label d-block">MITIGACIÓN</span>
             <span
               class="d-block fw-bold text-truncate"
-              style="font-size: 0.8rem;"
+              style="font-size: 0.78rem;"
               [style.color]="ticket.idEstatusTicket === '8' ? '#D97706' : '#64748B'">
               {{ ticket.idEstatusTicket === '8' ? 'En Mitigación' : 'No aplica' }}
             </span>
@@ -100,12 +144,36 @@
             <span class="kpi-sub-label d-block">COMITÉ ({{ ticket.comites ? ticket.comites.length : 0 }})</span>
             <span
               class="d-block fw-bold text-truncate"
-              style="font-size: 0.8rem;"
+              style="font-size: 0.78rem;"
               [style.color]="ticket.comites && ticket.comites.length > 0 ? '#7E22CE' : '#64748B'">
               {{ ticket.comites && ticket.comites.length > 0 ? 'En Comité' : 'Sin asignar' }}
             </span>
           </div>
         </div>
+
+        <!-- Sección ESPECIALISTA (Solo Área 4) -->
+        <ng-container *ngIf="esAreaEspecialista">
+          <div
+            *ngIf="getEspecialistasInvolucrados() as especialistas"
+            class="d-flex align-items-center gap-2"
+            [pTooltip]="especialistas.length > 0 ? getEspecialistasTooltip(especialistas) : ''"
+            tooltipPosition="top">
+            <div
+              class="kpi-icon-circle"
+              [ngClass]="especialistas.length > 0 ? 'kpi-icon-especialista' : 'kpi-icon-inactive'">
+              <i class="bx bx-user-pin"></i>
+            </div>
+            <div class="lh-1 text-truncate">
+              <span class="kpi-sub-label d-block">ESPECIALISTA</span>
+              <span
+                class="d-block fw-bold text-truncate"
+                style="font-size: 0.78rem;"
+                [style.color]="especialistas.length > 0 ? '#0F62FE' : '#64748B'">
+                {{ especialistas.length > 0 ? 'Con Especialista' : 'Sin asignar' }}
+              </span>
+            </div>
+          </div>
+        </ng-container>
       </div>
     </div>
   </div>

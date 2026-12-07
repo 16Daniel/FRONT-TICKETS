@@ -20,7 +20,7 @@ import {
   updateDoc,
   where,
 } from '@angular/fire/firestore';
-import { combineLatest, from, map, Observable, of } from 'rxjs';
+import { combineLatest, from, map, Observable } from 'rxjs';
 import { Ticket } from '../models/ticket.model';
 import { TicketsFiltros } from '../interfaces/tickets-filtros.interface';
 import { ActivoFijo } from '../../activos-fijos/models/activo-fijo.model';
@@ -437,10 +437,6 @@ export class TicketsService {
       id: doc.id,
       ...doc.data()
     }));
-  }
-
-  getTicketsPorEspecialista(_idUsuario: string): Observable<Ticket[]> {
-    return of([]);
   }
 
   getTicketsPorFolio(folio: string): Observable<Ticket[]> {
