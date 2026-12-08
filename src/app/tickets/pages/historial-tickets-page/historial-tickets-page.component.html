@@ -1,0 +1,253 @@
+<div class="ht-page-wrapper">
+  <div class="ht-content-container">
+
+    <app-page-header
+      subtitle="MESA DE AYUDA & TICKETS"
+      title="Historial de Tickets">
+    </app-page-header>
+
+    <!-- Barra de Herramientas (Flotando sobre #F4F6FA) -->
+    <div class="ht-toolbar-bar mb-4">
+      <div class="toolbar-left">
+        <div class="search-input-wrapper">
+          <i class="bx bx-search search-icon"></i>
+          <input
+            type="text"
+            class="ht-search-input"
+            [(ngModel)]="textoBusqueda"
+            (ngModelChange)="applyFiltroTexto($event)"
+            placeholder="Buscar por folio, descripción, categoría o sucursal..." />
+          <button
+            *ngIf="textoBusqueda"
+            type="button"
+            class="search-clear-btn"
+            pTooltip="Limpiar búsqueda"
+            tooltipPosition="top"
+            (click)="limpiarBusqueda()">
+            <i class="bx bx-x"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <button
+          type="button"
+          class="btn-rw-excel btn-toolbar-icon-mobile"
+          pTooltip="Exportar a Excel"
+          tooltipPosition="top"
+          aria-label="Exportar a Excel"
+          [disabled]="ticketsFiltrados.length === 0"
+          (click)="exportToExcel()">
+          <i class="bx bx-spreadsheet"></i>
+          <span>EXCEL</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn-rw-cta btn-buscar-historial"
+          [disabled]="loading"
+          (click)="buscar()">
+          <i class="bx" [ngClass]="loading ? 'bx-loader-alt bx-spin' : 'bx-search'"></i>
+          <span>{{ loading ? 'BUSCANDO...' : 'BUSCAR' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tarjeta de Filtros -->
+    <div class="ht-filter-card mb-4">
+      <div class="filter-card-header">
+        <div class="filter-card-title">
+          <i class="bx bx-filter-alt"></i>
+          <span>FILTROS DE CONSULTA</span>
+        </div>
+        <span class="filter-hint-pill">Tickets finalizados por rango de fecha de término</span>
+      </div>
+
+      <div class="ht-filter-grid">
+        <div class="filter-field">
+          <label class="rw-form-label" for="ht-fecha-inicio">Fecha Inicial</label>
+          <p-calendar
+            inputId="ht-fecha-inicio"
+            [(ngModel)]="fechaInicio"
+            dateFormat="dd/mm/yy"
+            [iconDisplay]="'input'"
+            [showIcon]="true"
+            appendTo="body"
+            styleClass="ht-calendar-h42 w-100"
+            [style]="{ width: '100%' }">
+          </p-calendar>
+        </div>
+
+        <div class="filter-field">
+          <label class="rw-form-label" for="ht-fecha-fin">Fecha Final</label>
+          <p-calendar
+            inputId="ht-fecha-fin"
+            [(ngModel)]="fechaFin"
+            dateFormat="dd/mm/yy"
+            [iconDisplay]="'input'"
+            [showIcon]="true"
+            appendTo="body"
+            styleClass="ht-calendar-h42 w-100"
+            [style]="{ width: '100%' }">
+          </p-calendar>
+        </div>
+
+        <div class="filter-field">
+          <label class="rw-form-label">Sucursal</label>
+          <p-multiSelect
+            [options]="sucursales"
+            [(ngModel)]="idsucursales"
+            name="sucursales"
+            optionLabel="nombre"
+            optionValue="id"
+            [filter]="true"
+            filterBy="nombre"
+            [showClear]="true"
+            placeholder="Seleccionar sucursales"
+            appendTo="body"
+            styleClass="rw-multiselect-h42 w-100"
+            [style]="{ width: '100%' }"
+            [disabled]="usuario.idRol == '2'">
+            <ng-template let-sucursal pTemplate="item">
+              <span>{{ sucursal.nombre }}</span>
+            </ng-template>
+            <ng-template let-selectedOptions pTemplate="selectedItems">
+              <span *ngIf="!selectedOptions || selectedOptions.length === 0">Seleccionar sucursales</span>
+              <span *ngIf="selectedOptions?.length === 1">{{ selectedOptions[0].nombre }}</span>
+              <span *ngIf="selectedOptions?.length > 1">{{ selectedOptions.length }} sucursales seleccionadas</span>
+            </ng-template>
+          </p-multiSelect>
+        </div>
+
+        <div class="filter-field">
+          <label class="rw-form-label">Área</label>
+          <p-dropdown
+            [options]="areas"
+            [(ngModel)]="idArea"
+            (onChange)="onAreaChange()"
+            name="area"
+            optionLabel="nombre"
+            [optionValue]="'id'"
+            [filter]="true"
+            filterBy="nombre"
+            [showClear]="true"
+            placeholder="Todas las áreas"
+            appendTo="body"
+            styleClass="table-select-custom rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }">
+            <ng-template pTemplate="selectedItem" let-selectedOption>
+              <span class="text-truncate" *ngIf="selectedOption">
+                {{ selectedOption?.nombre }}
+              </span>
+            </ng-template>
+            <ng-template let-area pTemplate="item">
+              <span>{{ area.nombre }}</span>
+            </ng-template>
+          </p-dropdown>
+        </div>
+
+        <div class="filter-field">
+          <label class="rw-form-label">Categoría</label>
+          <p-dropdown
+            [options]="opcionesCategoria"
+            [(ngModel)]="categoriaSeleccionadaKey"
+            name="categoria"
+            optionLabel="ruta"
+            optionValue="key"
+            [filter]="true"
+            filterBy="ruta,areaNombre"
+            [showClear]="true"
+            placeholder="Todas las categorías"
+            emptyFilterMessage="No se encontraron categorías"
+            appendTo="body"
+            styleClass="table-select-custom rw-dropdown-h42 w-100"
+            [style]="{ width: '100%' }">
+            <ng-template pTemplate="selectedItem" let-selectedOption>
+              <span class="text-truncate" *ngIf="selectedOption">
+                {{ selectedOption?.ruta }}
+              </span>
+            </ng-template>
+            <ng-template let-cat pTemplate="item">
+              <div
+                class="cat-option-row"
+                [style.padding-left.px]="cat.nivel * 14">
+                <i
+                  class="bx"
+                  [ngClass]="cat.esRama ? 'bx-folder cat-icon-branch' : 'bx-tag cat-icon-leaf'">
+                </i>
+                <span class="cat-option-label" [class.is-root]="cat.nivel === 0">
+                  {{ cat.label }}
+                </span>
+                <span *ngIf="!idArea && cat.nivel === 0 && cat.areaNombre" class="cat-area-badge">
+                  {{ cat.areaNombre }}
+                </span>
+              </div>
+            </ng-template>
+          </p-dropdown>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel de Resultados -->
+    <div class="ht-panel-card">
+      <div class="table-card-header mb-3">
+        <div class="table-title-group">
+          <i class="bx bx-history"></i>
+          <span>RESULTADOS DEL HISTORIAL</span>
+          <span class="table-count-pill">{{ ticketsFiltrados.length }}</span>
+        </div>
+
+        <div class="table-meta-actions" *ngIf="textoBusqueda && tickets.length > 0">
+          <span class="filter-match-hint">
+            Mostrando {{ ticketsFiltrados.length }} de {{ tickets.length }}
+          </span>
+        </div>
+      </div>
+
+      <app-requester-tickets-list
+        *ngIf="ticketsFiltrados.length > 0"
+        [tickets]="ticketsFiltrados"
+        (clickEvent)="abrirModalDetalleTicket($event)"
+        [mostrarEstrellas]="true"
+        [mostrarSucursal]="true"
+        [mostrarFechaSolicitud]="true"
+        [mostrarFechaTermino]="true"
+        [mostrarDescripcion]="true">
+      </app-requester-tickets-list>
+
+      <div class="ht-empty-state" *ngIf="ticketsFiltrados.length === 0">
+        <i class="bx" [ngClass]="loading ? 'bx-loader-alt bx-spin is-loading' : 'bx-history'"></i>
+        <h6>
+          {{
+            loading
+              ? 'Consultando historial de tickets...'
+              : haBuscado
+                ? 'Sin tickets encontrados'
+                : 'Consulta el historial de tickets'
+          }}
+        </h6>
+        <p *ngIf="!loading && haBuscado">
+          No se encontraron tickets finalizados con los filtros aplicados. Prueba ampliando el rango de fechas o cambiando los criterios.
+        </p>
+        <p *ngIf="!loading && !haBuscado">
+          Ajusta el rango de fechas, sucursales y demás filtros, y presiona "Buscar" para ver los tickets cerrados.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<app-detalle-ticket-dialog
+  *ngIf="showModalTicketDetail"
+  [ticket]="itemtk"
+  [showModalTicketDetail]="showModalTicketDetail"
+  (closeEvent)="showModalTicketDetail = false">
+</app-detalle-ticket-dialog>
+
+<p-toast
+  [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
+  [showTransformOptions]="'translateX(100%)'"
+  [showTransitionOptions]="'500ms'"
+  [hideTransitionOptions]="'500ms'">
+</p-toast>

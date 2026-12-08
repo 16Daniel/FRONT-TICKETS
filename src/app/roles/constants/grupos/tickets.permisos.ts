@@ -35,6 +35,13 @@ export const GRUPO_PERMISOS_TICKETS: GrupoMenuPermiso = {
       permisoVista: 'tickets.mis_tickets.ver',
     },
     {
+      idMenu: 'tickets_historial',
+      titulo: 'Historial de tickets',
+      ruta: '/main/historial-tickets',
+      icono: 'bx bx-history',
+      permisoVista: 'tickets.historial.ver',
+    },
+    {
       idMenu: 'tickets_comites',
       titulo: 'Tickets comités',
       ruta: '/main/comites/tickets',
