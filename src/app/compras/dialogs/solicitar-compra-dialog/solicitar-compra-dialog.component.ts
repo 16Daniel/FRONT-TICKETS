@@ -7,7 +7,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import { DropdownModule } from 'primeng/dropdown';
 import Swal from 'sweetalert2';
 
-import { Compra } from '../../../compras/interfaces/compra.model';
+import { Compra } from '../../models/compra.model';
 import { Area } from '../../../areas/models/area.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { StatusPurchaseService } from '../../../compras/services/status-purchase.service';
@@ -16,7 +16,7 @@ import { SucursalesService } from '../../../sucursales/services/sucursales.servi
 import { ModalVisorVariasImagenesComponent } from '../../../shared/dialogs/modal-visor-varias-imagenes/modal-visor-varias-imagenes.component';
 import { DatesHelperService } from '../../../shared/helpers/dates-helper.service';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
-import { EstatusCompra } from '../../interfaces/estatus-compras.model';
+import { EstatusCompra } from '../../models/estatus-compras.model';
 import { ComprasService } from '../../services/compras.service';
 import { SubirImgsComprasDialogComponent } from '../subir-imgs-compras-dialog/subir-imgs-compras-dialog.component';
 import { ComentariosCompraDialogComponent } from "../comentarios-compra-dialog/comentarios-compra-dialog.component";

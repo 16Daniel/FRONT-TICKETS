@@ -60,6 +60,11 @@ export class TicketTabDetallesComponent implements OnInit, OnChanges {
     }
   }
 
+  get esAdmin(): boolean {
+    const rol = String(this.usuario?.idRol ?? '').trim();
+    return rol === '1' || rol === '5';
+  }
+
   get estatusTicketsOpciones(): any[] {
     return this.estatusTickets.map((s) => {
       const id = String(s.id);
@@ -196,7 +201,7 @@ export class TicketTabDetallesComponent implements OnInit, OnChanges {
   }
 
   actualizarRevisionDesbloqueo(): void {
-    if (!this.ticket?.id) return;
+    if (!this.esAdmin || !this.ticket?.id) return;
     const revisado = !!this.ticket.revisionDesbloqueo;
     this.ticketsService
       .update({ id: this.ticket.id, revisionDesbloqueo: revisado })

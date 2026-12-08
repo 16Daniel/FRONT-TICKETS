@@ -4,6 +4,7 @@ import { Timestamp } from '@angular/fire/firestore';
 import { AvatarModule } from 'ngx-avatars';
 import { MessageService } from 'primeng/api';
 import { Ticket } from '../../models/ticket.model';
+import { Usuario } from '../../../usuarios/models/usuario.model';
 import { TicketsService } from '../../services/tickets.service';
 import { AreasService } from '../../../areas/services/areas.service';
 import { UsuariosService } from '../../../usuarios/services/usuarios.service';
@@ -23,9 +24,15 @@ import { TicketDetailHelperService } from '../../services/ticket-detail-helper.s
 })
 export class TicketTabComitesComponent implements OnInit, OnChanges {
   @Input() ticket!: Ticket;
+  @Input() usuario?: Usuario;
 
   comitesSeleccionados: string[] = [];
   guardandoComites = false;
+
+  get esAdmin(): boolean {
+    const rol = String(this.usuario?.idRol ?? '').trim();
+    return rol === '1' || rol === '5';
+  }
 
   constructor(
     private ticketsService: TicketsService,
@@ -91,7 +98,7 @@ export class TicketTabComitesComponent implements OnInit, OnChanges {
   }
 
   async mostrarSwalAgregarComite(): Promise<void> {
-    if (!this.ticket?.id) return;
+    if (!this.esAdmin || !this.ticket?.id) return;
     const comitesDisponibles = this.comitesService.comites || [];
     const seleccionados = await this.helper.mostrarSwalAgregarComite(
       comitesDisponibles,

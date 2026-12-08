@@ -15,6 +15,27 @@
   padding: 0.65rem 0.8rem;
 }
 
+.kpi-card-clickable {
+  cursor: pointer;
+
+  &:hover {
+    border-color: #FECDD3;
+    background-color: #FFFAFB;
+    transform: translateY(-1px);
+
+    .kpi-edit-icon {
+      color: #D3152A;
+    }
+  }
+}
+
+.kpi-edit-icon {
+  font-size: 0.95rem;
+  color: #94A3B8;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
 .kpi-title {
   margin: 0 0 0.45rem 0;
   font-size: 0.7rem;
@@ -32,6 +53,21 @@
   letter-spacing: 0.4px;
   text-transform: uppercase;
   margin-bottom: 2px;
+}
+
+.kpi-avatar-divider {
+  width: 1.5px;
+  height: 20px;
+  background-color: #CBD5E1;
+  border-radius: 999px;
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.etiquetado-avatar-ring {
+  display: inline-flex;
+  border-radius: 50%;
+  border: 1.5px dashed #A855F7;
 }
 
 .kpi-icon-circle {
@@ -56,6 +92,25 @@
   background-color: #F5F0FF;
   border: 1px solid #D8B4FE;
   color: #7E22CE;
+}
+
+.kpi-icon-especialista {
+  background-color: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: #0F62FE;
+}
+
+.kpi-estado-compact {
+  .kpi-icon-circle {
+    width: 24px;
+    height: 24px;
+    font-size: 0.85rem;
+  }
+
+  .kpi-sub-label {
+    font-size: 0.56rem;
+    margin-bottom: 1px;
+  }
 }
 
 .kpi-icon-inactive {

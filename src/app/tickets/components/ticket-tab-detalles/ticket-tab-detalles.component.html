@@ -160,8 +160,8 @@
       </div>
     </div>
 
-    <!-- Row 4: Junta de Desbloqueo -->
-    <div class="info-item" style="grid-column: 1 / -1;">
+    <!-- Row 4: Junta de Desbloqueo (Solo Roles 1 y 5) -->
+    <div *ngIf="esAdmin" class="info-item" style="grid-column: 1 / -1;">
       <span class="info-label"><i class="bx bx-check-shield"></i> Junta de Desbloqueo</span>
       <div class="mt-1">
         <label class="desbloqueo-check-pill" [class.checked]="ticket.revisionDesbloqueo">

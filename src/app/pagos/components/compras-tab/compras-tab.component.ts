@@ -23,13 +23,13 @@ import { AdministracionCompra, ArticuloCompra, Proveedor } from '../../interface
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { ProveedoresComprasDialogComponent } from '../../dialogs/proveedores-compras-dialog/proveedores-compras-dialog.component';
 import { AgregarCompraDialogComponent } from '../../dialogs/agregar-compra-dialog/agregar-compra-dialog.component';
-import { GraficaAdminComprasComponent } from '../../components/grafica-admin-compras/grafica-admin-compras.component';
-import { AdminComprasTablaComponent } from '../../components/admin-compras-tabla/admin-compras-tabla.component';
+import { GraficaAdminComprasComponent } from '../grafica-admin-compras/grafica-admin-compras.component';
+import { AdminComprasTablaComponent } from '../admin-compras-tabla/admin-compras-tabla.component';
 
 type NewType = AdministracionCompra;
 
 @Component({
-  selector: 'app-shopping-admin-page',
+  selector: 'app-compras-tab',
   standalone: true,
   imports: [
     CommonModule,
@@ -47,11 +47,11 @@ type NewType = AdministracionCompra;
     MultiSelectModule,
     InputSwitchModule
   ],
-  templateUrl: './shopping-admin-page.component.html',
-  styleUrl: './shopping-admin-page.component.scss'
+  templateUrl: './compras-tab.component.html',
+  styleUrl: './compras-tab.component.scss'
 })
 
-export default class ShoppingAdminPageComponent implements OnInit {
+export class ComprasTabComponent implements OnInit {
   public visible: boolean = false;
   public catTipoCompra: any[] = [];
   public catProveedores: Proveedor[] = [];
