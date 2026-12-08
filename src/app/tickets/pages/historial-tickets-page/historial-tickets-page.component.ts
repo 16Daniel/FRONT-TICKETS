@@ -34,6 +34,7 @@ import { EstatusTicketService } from '../../services/estatus-ticket.service';
 import { PlaneacionCatService } from '../../../devoluciones/services/planeacion.service';
 import { ProveedorPlaneacion } from '../../../devoluciones/models/proveedor-planeacion.model';
 import { esNodoRama, obtenerHijosOrdenadosRama } from '../../helpers/arbol-categorias.helper';
+import { htmlATextoPlano } from '../../../shared/helpers/html-text.helper';
 
 export interface OpcionCategoriaFiltro {
   key: string;
@@ -328,7 +329,7 @@ export default class HistorialTicketsPageComponent implements OnDestroy, OnInit 
 
     this.ticketsFiltrados = this.tickets.filter((t) => {
       const folio = String(t.folio || '').toLowerCase();
-      const desc = String(t.descripcion || '').toLowerCase();
+      const desc = htmlATextoPlano(t.descripcion).toLowerCase();
       const cat = String(t.nombreCategoria || '').toLowerCase();
       const sub = String(t.nombreSubcategoria || '').toLowerCase();
       const sucursal = this.obtenerNombreSucursal(t.idSucursal).toLowerCase();
@@ -433,7 +434,7 @@ export default class HistorialTicketsPageComponent implements OnDestroy, OnInit 
       SUBCATEGORÍA: t.idSubcategoria == null ? 'N/A' : t.nombreSubcategoria,
       ESTATUS: this.obtenerNombreEstatusTicket(t.idEstatusTicket),
       CALIFICACIÓN: t.calificacionSucursal || 0,
-      DESCRIPCIÓN: this.truncateExcelText(t.descripcion),
+      DESCRIPCIÓN: this.truncateExcelText(htmlATextoPlano(t.descripcion)),
     }));
 
     const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(datosExportar);
