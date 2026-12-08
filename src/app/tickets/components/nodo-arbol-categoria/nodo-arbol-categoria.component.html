@@ -82,6 +82,24 @@
               WhatsApp
             </span>
 
+            <!-- Insignia Placeholder Descripción -->
+            <span *ngIf="!esRama(nodo) && nodo.placeholderDescripcion" 
+                  class="insignia-pildora pildora-placeholder" 
+                  [pTooltip]="'Placeholder descripción: ' + nodo.placeholderDescripcion" 
+                  tooltipPosition="top">
+              <i class="bx bx-detail"></i>
+              Guía descripción
+            </span>
+
+            <!-- Insignia Proveedor Obligatorio -->
+            <span *ngIf="!esRama(nodo) && nodo.requiereProveedor" 
+                  class="insignia-pildora pildora-proveedor" 
+                  pTooltip="Exige seleccionar un proveedor al levantar el ticket" 
+                  tooltipPosition="top">
+              <i class="bx bxs-truck"></i>
+              Proveedor
+            </span>
+
             <!-- Insignia Usuarios de Soporte Asignados -->
             <span *ngIf="labelSoportePropio"
                   class="insignia-pildora pildora-soporte"

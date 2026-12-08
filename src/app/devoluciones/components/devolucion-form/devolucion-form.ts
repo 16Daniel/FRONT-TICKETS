@@ -26,7 +26,8 @@ import { Usuario } from '../../../usuarios/models/usuario.model';
     ButtonModule, FileUploadModule, ImageModule, DropdownModule,
     ToastModule,FormsModule
 ],
-  templateUrl: './devolucion-form.html'
+  templateUrl: './devolucion-form.html',
+  styleUrl: './devolucion-form.scss'
 })
 export class DevolucionFormComponent implements OnInit {
   @Input() devolucion: DevolucionAla | null = null;
@@ -34,8 +35,8 @@ export class DevolucionFormComponent implements OnInit {
   @Output() cancel = new EventEmitter<void>();
   @Input() proveedores: ProveedorPlaneacion[] = [];
   @Input() sucursales: Sucursal[] = [];
-  @Input() sucursal: string| undefined = '';
-  @Input() catStatus:string[] = []; 
+  @Input() sucursal: string | undefined = '';
+  @Input() catStatus: string[] = [];
   selectedStatus: string = '';
   proveedorSeleccionadoId: number | null = null;
   maxPhotos = 3;
@@ -48,16 +49,35 @@ export class DevolucionFormComponent implements OnInit {
   selectedFiles: File[] = [];
   existingPhotos: string[] = [];
   isSaving = false;
- 
-  constructor( private messageService: MessageService){
-     this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!);
-    console.log(this.usuario)
-    }
+
+  constructor(private messageService: MessageService) {
+    this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk') || '{}');
+  }
+
+  get esSoloLectura(): boolean {
+    return this.usuario?.idRol == '2' && this.devolucion != null;
+  }
+
+  isInvalid(controlName: string): boolean {
+    const control = this.devForm?.get(controlName);
+    return Boolean(control && control.invalid && (control.touched || control.dirty));
+  }
+
   ngOnInit(): void {
     this.initForm();
     if (this.devolucion) {
       this.loadFormData(this.devolucion);
     }
+    this.actualizarEstadoControles();
+  }
+
+  private toDate(value: any): Date | null {
+    if (!value) return null;
+    if (typeof value?.toDate === 'function') {
+      return value.toDate();
+    }
+    const parsed = new Date(value);
+    return isNaN(parsed.getTime()) ? null : parsed;
   }
 
   private initForm(): void {
@@ -77,16 +97,15 @@ export class DevolucionFormComponent implements OnInit {
       estatus: [''],
       sucursal: [this.sucursal]
     });
-    this.actualizarEstadoControles();
   }
 
   private loadFormData(data: DevolucionAla): void {
-    this.existingPhotos = data.fotosUrl || [];
+    this.existingPhotos = [...(data.fotosUrl || [])];
     this.devForm.patchValue({
-      fechaReporte: data.fechaReporte.toDate(),
+      fechaReporte: this.toDate(data.fechaReporte) || new Date(),
       proveedor: data.proveedor,
       lote: data.lote,
-      fechaEntrega: data.fechaEntrega.toDate(),
+      fechaEntrega: this.toDate(data.fechaEntrega),
       noFacturaRemision: data.noFacturaRemision,
       cantidadEntregadaKg: data.cantidadEntregadaKg,
       cantidadRechazadaKg: data.cantidadRechazadaKg,
@@ -130,13 +149,15 @@ showMessage(sev: string, summ: string, det: string) {
   }
 
   async onSubmit() {
+    if (this.esSoloLectura) return;
+
     if (this.devForm.invalid) {
       this.devForm.markAllAsTouched();
+      this.showMessage('warn', 'Campos requeridos', 'Completa todos los campos obligatorios marcados con *.');
       return;
     }
 
     this.isSaving = true;
-    // const datos = this.form.getRawValue();
     const formVal = this.devForm.getRawValue();
     const payload: Partial<DevolucionAla> = {
       fechaReporte: formVal.fechaReporte,
@@ -167,30 +188,33 @@ showMessage(sev: string, summ: string, det: string) {
       this.saveCompleted.emit();
     } catch (error) {
       console.error('Error al guardar:', error);
+      this.showMessage('error', 'Error', 'No se pudo guardar el reporte de no conformidad.');
     } finally {
       this.isSaving = false;
     }
   }
 
   private actualizarEstadoControles(): void {
-  // Condiciones
-  const esRolComprador = this.usuario.idRol === '2';
-  const esEdicion = this.devolucion !== null;
-  // Control de estatus (solo depende del rol)
-  const estatusControl = this.devForm.get('estatus');
-  if (estatusControl) {
-    esRolComprador ? estatusControl.disable() : estatusControl.enable();
-  }
-   const sucursalControl = this.devForm.get('sucursal');
-  if (sucursalControl) {
-    esRolComprador ? sucursalControl.disable() : sucursalControl.enable();
-  }
- 
-   const fechareporte = this.devForm.get('fechaReporte');
+    const esRolComprador = this.usuario?.idRol == '2';
+
+    if (this.esSoloLectura) {
+      this.devForm.disable();
+      return;
+    }
+
+    const estatusControl = this.devForm.get('estatus');
+    if (estatusControl) {
+      esRolComprador ? estatusControl.disable() : estatusControl.enable();
+    }
+
+    const sucursalControl = this.devForm.get('sucursal');
+    if (sucursalControl) {
+      esRolComprador ? sucursalControl.disable() : sucursalControl.enable();
+    }
+
+    const fechareporte = this.devForm.get('fechaReporte');
     if (fechareporte) {
-    fechareporte.disable();
+      fechareporte.disable();
+    }
   }
-
-}  
-
 }

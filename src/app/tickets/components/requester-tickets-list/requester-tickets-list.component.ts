@@ -36,6 +36,7 @@ import { TicketSlaGaugeComponent } from '../ticket-sla-gauge/ticket-sla-gauge.co
 import { MiniMatrizUrgenciaComponent } from '../mini-matriz-urgencia/mini-matriz-urgencia.component';
 import { Categoria } from '../../models/categoria.model';
 import { CategoriasService } from '../../services/categorias.service';
+import { htmlATextoPlano } from '../../../shared/helpers/html-text.helper';
 
 @Component({
   selector: 'app-requester-tickets-list',
@@ -166,6 +167,10 @@ export class RequesterTicketsListComponent implements OnInit, OnChanges {
 
   onClick() {
     this.clickEvent.emit(this.ticketSeleccionado);
+  }
+
+  obtenerDescripcionTexto(html?: string | null): string {
+    return htmlATextoPlano(html);
   }
 
   showMessage(sev: string, summ: string, det: string) {

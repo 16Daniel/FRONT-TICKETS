@@ -93,13 +93,6 @@
       </p-button>
 
       <!-- <p-button 
-        label="HISTORIAL TICKETS" 
-        icon="pi pi-history" 
-        styleClass="p-button-warning action-btn-custom"
-        (click)="mostrarModalHistorial = true">
-      </p-button>
-
-      <p-button 
         label="FILTRAR TICKETS" 
         icon="pi pi-filter" 
         styleClass="p-button-success action-btn-custom"
@@ -152,9 +145,6 @@
 <app-detalle-ticket-dialog *ngIf="mostrarModalTicketDetail" [ticket]="itemtk"
   [showModalTicketDetail]="mostrarModalTicketDetail"
   (closeEvent)="mostrarModalTicketDetail = false"></app-detalle-ticket-dialog>
-
-<app-historial-tickets-dialog *ngIf="mostrarModalHistorial" [showModalHistorial]="mostrarModalHistorial"
-  (closeEvent)="mostrarModalHistorial = false" [idArea]="usuario.idArea"></app-historial-tickets-dialog>
 
 <p-toast [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
   [showTransformOptions]="'translateY(100%)'" [showTransitionOptions]="'500ms'" [hideTransitionOptions]="'500ms'"
