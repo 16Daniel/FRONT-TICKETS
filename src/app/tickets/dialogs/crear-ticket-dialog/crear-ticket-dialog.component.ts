@@ -54,8 +54,8 @@ import { WhatsappService } from '../../../areas/services/whatsapp.service';
 import {
   HistorialAlertasService
 } from '../../../shared/services/historial-alertas.service';
-import { PlaneacionCatService } from '../../../compras/services/planeacion.service';
-import { ProveedorPlaneacion } from '../../../compras/interfaces/ProveedorPlaneacion';
+import { PlaneacionCatService } from '../../../devoluciones/services/planeacion.service';
+import { ProveedorPlaneacion } from '../../../devoluciones/models/proveedor-planeacion.model';
 
 Quill.register({ 'blots/mention': MentionBlot, 'modules/mention': Mention });
 Quill.register('modules/magicUrl', MagicUrl);
@@ -503,12 +503,15 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.ticket.idInvolucrados = idsResponsablesTicket;
     this.ticket.idSucursal = this.ticket.idSucursal.toString();
     this.ticket.idArea = this.ticket.idArea.toString();
     this.ticket.idCategoria = this.ticket.idCategoria.toString();
     this.ticket.idSubcategoria = this.ticket.idSubcategoria ? this.ticket.idSubcategoria.toString() : null;
     this.ticket.idResponsable = this.obtenerIdResponsableTicket();
+    const idResponsable = String(this.ticket.idResponsable ?? '').trim();
+    this.ticket.idInvolucrados = idsResponsablesTicket.filter(
+      (id) => !idResponsable || String(id) !== idResponsable
+    );
     this.ticket.idTipoSoporte = this.obtenerTipoSoporte(this.ticket.idArea);
     this.ticket.idUsuario = this.usuarioActivo.id;
     this.ticket.usuariosEtiquetados = MentionUtils.extraerUsuariosEtiquetados(this.ticket.descripcion);

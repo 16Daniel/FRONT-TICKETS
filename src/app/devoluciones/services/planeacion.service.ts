@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environments';
-import { ProveedorPlaneacion } from '../interfaces/ProveedorPlaneacion';
+import { ProveedorPlaneacion } from '../models/proveedor-planeacion.model';
 
 @Injectable({
    providedIn: 'root'

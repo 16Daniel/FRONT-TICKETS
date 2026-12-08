@@ -49,11 +49,19 @@ export class TicketResumenKpisComponent {
   }
 
   getEspecialistasInvolucrados(): Usuario[] {
-    if (!this.esAreaEspecialista || !this.ticket?.idInvolucrados?.length) {
+    if (!this.esAreaEspecialista || !this.ticket) {
       return [];
     }
 
-    const idsSet = new Set(this.ticket.idInvolucrados.map((id) => String(id)));
+    const idsSet = new Set<string>();
+    if (this.ticket.idResponsable) {
+      idsSet.add(String(this.ticket.idResponsable));
+    }
+    if (Array.isArray(this.ticket.idInvolucrados)) {
+      this.ticket.idInvolucrados.forEach((id) => idsSet.add(String(id)));
+    }
+    if (idsSet.size === 0) return [];
+
     return this.UsuariosService.usuarios.filter(
       (u) => idsSet.has(String(u.id)) && String(u.idRol) === '7'
     );

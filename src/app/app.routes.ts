@@ -69,6 +69,10 @@ export const routes: Routes = [
         loadChildren: () => import('./planeacion/planeacion.routes').then(m => m.PLANEACION_MAIN_ROUTES),
       },
       {
+        path: '',
+        loadChildren: () => import('./devoluciones/devoluciones.routes'),
+      },
+      {
         path: 'sin-acceso',
         title: 'Acceso Restringido',
         loadComponent: () => import('./shared/pages/sin-acceso-page/sin-acceso-page.component'),

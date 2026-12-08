@@ -279,7 +279,18 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
       .replace(/\s+/g, ' ')
       .trim();
 
+    const involucradosPrevios = Array.isArray(this.ticket.idInvolucrados)
+      ? [...this.ticket.idInvolucrados]
+      : [];
+    const involucradosActualizados = Array.from(
+      new Set([
+        ...involucradosPrevios.map(String).filter((id) => id !== nuevoId),
+        ...(idAnterior ? [idAnterior] : []),
+      ])
+    );
+
     this.ticket.idResponsable = nuevoId;
+    this.ticket.idInvolucrados = involucradosActualizados;
     this.cdr.markForCheck();
     this.cdr.detectChanges();
 
@@ -287,6 +298,7 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
       await this.ticketsService.update({
         id: this.ticket.id,
         idResponsable: nuevoId,
+        idInvolucrados: involucradosActualizados,
       });
 
       const mensajeBitacora = nombreAnterior
@@ -306,6 +318,7 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
     } catch (error) {
       console.error('Error al cambiar responsable del ticket:', error);
       this.ticket.idResponsable = idAnterior;
+      this.ticket.idInvolucrados = involucradosPrevios;
       this.cdr.markForCheck();
       this.cdr.detectChanges();
 

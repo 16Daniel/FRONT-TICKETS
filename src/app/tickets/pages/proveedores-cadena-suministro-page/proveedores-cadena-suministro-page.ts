@@ -9,8 +9,8 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { TooltipModule } from 'primeng/tooltip';
 
-import { ProveedorPlaneacion } from '../../../compras/interfaces/ProveedorPlaneacion';
-import { PlaneacionCatService } from '../../../compras/services/planeacion.service';
+import { ProveedorPlaneacion } from '../../../devoluciones/models/proveedor-planeacion.model';
+import { PlaneacionCatService } from '../../../devoluciones/services/planeacion.service';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
 @Component({

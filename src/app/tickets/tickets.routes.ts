@@ -24,13 +24,6 @@ export const TICKETS_ROUTES: Routes = [
     canActivate: [permissionGuard('tickets.inicio_admin.ver')],
   },
   {
-    path: 'no-conformidad',
-    title: 'No conformidad',
-    loadComponent: () =>
-      import('../compras/components/tabla-devoluciones/tabla-devoluciones'),
-    canActivate: [permissionGuard(['compras.ver', 'tickets.mis_tickets.ver'])],
-  },
-  {
     path: 'kpis',
     title: 'KPIs',
     loadComponent: () =>

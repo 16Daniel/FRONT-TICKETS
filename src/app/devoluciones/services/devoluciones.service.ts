@@ -11,7 +11,7 @@ import {
 } from '@angular/fire/storage';
 import { Observable, from, forkJoin, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { DevolucionAla } from '../interfaces/no-conformidad';
+import { DevolucionAla } from '../models/no-conformidad.model';
 
 @Injectable({
   providedIn: 'root'

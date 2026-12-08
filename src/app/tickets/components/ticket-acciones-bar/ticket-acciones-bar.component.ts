@@ -53,14 +53,19 @@ export class TicketAccionesBarComponent {
   }
 
   get tieneEspecialistaAsignado(): boolean {
-    const involucrados = this.ticket?.idInvolucrados;
-    if (!Array.isArray(involucrados) || involucrados.length === 0) {
+    const ids = new Set<string>();
+    if (this.ticket?.idResponsable) {
+      ids.add(String(this.ticket.idResponsable));
+    }
+    if (Array.isArray(this.ticket?.idInvolucrados)) {
+      this.ticket.idInvolucrados.forEach((id) => ids.add(String(id)));
+    }
+    if (ids.size === 0) {
       return false;
     }
 
-    const idsInvolucrados = new Set(involucrados.map(String));
     return this.UsuariosService.usuarios.some(
-      (u) => String(u.idRol) === '7' && idsInvolucrados.has(String(u.id))
+      (u) => String(u.idRol) === '7' && ids.has(String(u.id))
     );
   }
 
@@ -201,29 +206,43 @@ export class TicketAccionesBarComponent {
       return;
     }
 
+    const idsAsignadosActuales = [
+      ...(Array.isArray(this.ticket.idInvolucrados) ? this.ticket.idInvolucrados : []),
+      ...(this.ticket.idResponsable ? [this.ticket.idResponsable] : []),
+    ];
+
     const especialistaSeleccionado = await this.helper.mostrarSwalAsignarEspecialista(
       especialistas,
-      this.ticket.idInvolucrados || []
+      idsAsignadosActuales
     );
 
     if (!especialistaSeleccionado?.id) return;
 
     const idEspecialista = String(especialistaSeleccionado.id);
+    const idResponsableAnterior = String(this.ticket.idResponsable ?? '').trim();
     const involucradosPrevios = Array.isArray(this.ticket.idInvolucrados)
       ? [...this.ticket.idInvolucrados]
       : [];
 
-    if (involucradosPrevios.map(String).includes(idEspecialista)) {
-      this.showMessage('info', 'Especialista ya asignado', 'El especialista ya forma parte de los involucrados');
+    if (idResponsableAnterior === idEspecialista) {
+      this.showMessage('info', 'Especialista ya asignado', 'El especialista ya es el responsable del ticket');
       return;
     }
 
-    const involucradosActualizados = [...involucradosPrevios, idEspecialista];
+    const involucradosActualizados = Array.from(
+      new Set([
+        ...involucradosPrevios.map(String).filter((id) => id !== idEspecialista),
+        ...(idResponsableAnterior ? [idResponsableAnterior] : []),
+      ])
+    );
+
+    this.ticket.idResponsable = idEspecialista;
     this.ticket.idInvolucrados = involucradosActualizados;
 
     try {
       await this.ticketsService.update({
         id: this.ticket.id,
+        idResponsable: idEspecialista,
         idInvolucrados: involucradosActualizados,
       });
 
@@ -233,12 +252,13 @@ export class TicketAccionesBarComponent {
 
       await this.helper.registrarBitacoraSistema(
         this.ticket.id,
-        `Especialista asignado: <b>${nombreEspecialista || idEspecialista}</b>`
+        `Especialista asignado como responsable: <b>${nombreEspecialista || idEspecialista}</b>`
       );
 
-      this.showMessage('success', 'Éxito', 'Especialista asignado correctamente');
+      this.showMessage('success', 'Éxito', 'Especialista asignado como responsable correctamente');
     } catch (error) {
       console.error('Error al asignar especialista:', error);
+      this.ticket.idResponsable = idResponsableAnterior;
       this.ticket.idInvolucrados = involucradosPrevios;
       this.showMessage('error', 'Error', 'No fue posible asignar el especialista');
     }

@@ -8,7 +8,7 @@ import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { CalendarModule } from 'primeng/calendar';
 import { ModalVisorVariasImagenesComponent } from '../../../shared/dialogs/modal-visor-varias-imagenes/modal-visor-varias-imagenes.component';
-import { Compra } from '../../interfaces/compra.model';
+import { Compra } from '../../models/compra.model';
 import { Area } from '../../../areas/models/area.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { StatusPurchaseService } from '../../services/status-purchase.service';
@@ -17,7 +17,7 @@ import { SucursalesService } from '../../../sucursales/services/sucursales.servi
 import { DatesHelperService } from '../../../shared/helpers/dates-helper.service';
 import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
-import { EstatusCompra } from '../../interfaces/estatus-compras.model';
+import { EstatusCompra } from '../../models/estatus-compras.model';
 import { ComprasService } from '../../services/compras.service';
 import { ComentariosCompraDialogComponent } from '../comentarios-compra-dialog/comentarios-compra-dialog.component';
 import { SubirImgsComprasDialogComponent } from '../subir-imgs-compras-dialog/subir-imgs-compras-dialog.component';
