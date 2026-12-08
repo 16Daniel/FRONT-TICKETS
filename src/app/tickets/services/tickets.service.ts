@@ -20,7 +20,7 @@ import {
   updateDoc,
   where,
 } from '@angular/fire/firestore';
-import { combineLatest, from, map, Observable, of } from 'rxjs';
+import { combineLatest, from, map, Observable } from 'rxjs';
 import { Ticket } from '../models/ticket.model';
 import { TicketsFiltros } from '../interfaces/tickets-filtros.interface';
 import { ActivoFijo } from '../../activos-fijos/models/activo-fijo.model';
@@ -297,26 +297,31 @@ export class TicketsService {
     return new Observable((observer) => {
       const collectionRef = collection(this.firestore, 'tickets');
 
-      const filtros = [
-        where('idEstatusTicket', 'not-in', ['3']), // Siempre se aplica este filtro
+      const q = query(
+        collectionRef,
+        where('idEstatusTicket', 'not-in', ['3']),
         where('idArea', '==', idArea),
-        orderBy('fecha', 'desc'), // Siempre ordenamos por fecha
-      ];
-
-      if (!esGuardia) {
-        filtros.push(where('idInvolucrados', 'array-contains', idUsuario));
-      }
-
-      const q = query(collectionRef, ...filtros);
+        orderBy('fecha', 'desc')
+      );
 
       // Escucha en tiempo real
       const unsubscribe = onSnapshot(
         q,
         (querySnapshot) => {
-          const tickets = querySnapshot.docs.map((doc) => ({
-            id: doc.id,
-            ...doc.data(),
-          }));
+          const idUsuarioStr = String(idUsuario);
+          const tickets = querySnapshot.docs
+            .map((doc) => ({
+              id: doc.id,
+              ...doc.data(),
+            }))
+            .filter((t: any) => {
+              if (esGuardia) return true;
+              const esResponsable = String(t.idResponsable ?? '') === idUsuarioStr;
+              const esInvolucrado =
+                Array.isArray(t.idInvolucrados) &&
+                t.idInvolucrados.map(String).includes(idUsuarioStr);
+              return esResponsable || esInvolucrado;
+            });
 
           // Emitir los tickets actualizados
           observer.next(tickets);
@@ -437,10 +442,6 @@ export class TicketsService {
       id: doc.id,
       ...doc.data()
     }));
-  }
-
-  getTicketsPorEspecialista(_idUsuario: string): Observable<Ticket[]> {
-    return of([]);
   }
 
   getTicketsPorFolio(folio: string): Observable<Ticket[]> {

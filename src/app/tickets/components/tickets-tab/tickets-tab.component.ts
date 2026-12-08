@@ -13,7 +13,7 @@ import { PriorityTicketsAccordionAnalystComponent } from '../priority-tickets-ac
 import { Ticket } from '../../models/ticket.model';
 import { Area } from '../../../areas/models/area.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
-import { Compra } from '../../../compras/interfaces/compra.model';
+import { Compra } from '../../../compras/models/compra.model';
 import { TicketsService } from '../../services/tickets.service';
 import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { SucursalesService } from '../../../sucursales/services/sucursales.service';
@@ -246,21 +246,14 @@ export class TicketsTabComponent implements OnInit, OnDestroy {
       this.usuario.idArea
     );
 
-    if (String(this.usuario.idRol) === '7') {
-      const idsSucursalesDeTickets = new Set(
-        this.tickets.map((t) => String(t.idSucursal))
-      );
+    const idsSucursalesDeTickets = new Set(
+      this.tickets.map((t) => String(t.idSucursal))
+    );
 
-      this.sucursales = this.todasSucursales.filter(
-        (sucursal) =>
-          idsSoporte.includes(String(sucursal.id)) ||
-          idsSucursalesDeTickets.has(String(sucursal.id))
-      );
-      return;
-    }
-
-    this.sucursales = this.todasSucursales.filter((sucursal) =>
-      idsSoporte.includes(String(sucursal.id))
+    this.sucursales = this.todasSucursales.filter(
+      (sucursal) =>
+        idsSoporte.includes(String(sucursal.id)) ||
+        idsSucursalesDeTickets.has(String(sucursal.id))
     );
   }
 }

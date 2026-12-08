@@ -6,7 +6,7 @@ import { ViaticosTabComponent } from '../../components/viaticos-tab/viaticos-tab
 import { BonosTabComponent } from '../../components/bonos-tab/bonos-tab.component';
 import { FondeoTarjetaTabComponent } from '../../components/fondeo-tarjeta-tab/fondeo-tarjeta-tab.component';
 import { GasolinaTabComponent } from '../../components/gasolina-tab/gasolina-tab.component';
-import ShoppingAdminPageComponent from '../shopping-admin-page/shopping-admin-page.component';
+import { ComprasTabComponent } from '../../components/compras-tab/compras-tab.component';
 
 type TabRequisicionId = 'COMPRAS' | 'VIATICO' | 'BONO' | 'FONDEO' | 'GASOLINA';
 
@@ -22,7 +22,7 @@ interface OpcionTabRequisicion {
   imports: [
     CommonModule,
     PageHeaderComponent,
-    ShoppingAdminPageComponent,
+    ComprasTabComponent,
     ViaticosTabComponent,
     BonosTabComponent,
     FondeoTarjetaTabComponent,

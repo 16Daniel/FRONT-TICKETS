@@ -30,8 +30,8 @@ import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { EstatusTicketService } from '../../services/estatus-ticket.service';
 import { EstatusTicket } from '../../models/estatus-ticket.model';
 import * as XLSX from 'xlsx';
-import { PlaneacionCatService } from '../../../compras/services/planeacion.service';
-import { ProveedorPlaneacion } from '../../../compras/interfaces/ProveedorPlaneacion';
+import { PlaneacionCatService } from '../../../devoluciones/services/planeacion.service';
+import { ProveedorPlaneacion } from '../../../devoluciones/models/proveedor-planeacion.model';
 
 @Component({
   selector: 'app-historial-tickets-dialog',

@@ -22,7 +22,7 @@ import { HistorialTicketsDialogComponent } from '../../dialogs/historial-tickets
 
 import { Ticket } from '../../../tickets/models/ticket.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
-import { Compra } from '../../../compras/interfaces/compra.model';
+import { Compra } from '../../../compras/models/compra.model';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { Area } from '../../../areas/models/area.model';
 

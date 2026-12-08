@@ -4,7 +4,7 @@ export const GRUPO_PERMISOS_OPERACIONES: GrupoMenuPermiso = {
   idGrupo: 'operaciones',
   tituloGrupo: 'Operaciones',
   iconoGrupo: 'bx bx-briefcase-alt-2',
-  descripcionGrupo: 'Tareas, activos fijos, compras, comensales y delivery',
+  descripcionGrupo: 'Tareas, activos fijos, compras, devoluciones, comensales y delivery',
   menus: [
     {
       idMenu: 'operaciones_tareas',
@@ -26,6 +26,13 @@ export const GRUPO_PERMISOS_OPERACIONES: GrupoMenuPermiso = {
       ruta: '/main/requisicion-compras',
       icono: 'bx bx-shopping-bag',
       permisoVista: 'compras.ver',
+    },
+    {
+      idMenu: 'operaciones_no_conformidad',
+      titulo: 'No conformidad',
+      ruta: '/main/no-conformidad',
+      icono: 'bx bx-error-circle',
+      permisoVista: 'devoluciones.no_conformidad.ver',
     },
     {
       idMenu: 'operaciones_comensales',

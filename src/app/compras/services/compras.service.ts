@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { addDoc, collection, doc, Firestore, getDoc, onSnapshot, query, Timestamp, updateDoc, where } from '@angular/fire/firestore';
-import { Compra } from '../interfaces/compra.model';
+import { Compra } from '../models/compra.model';
 import { Observable } from 'rxjs';
 
 @Injectable({

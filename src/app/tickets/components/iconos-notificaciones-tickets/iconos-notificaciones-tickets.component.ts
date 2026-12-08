@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { TooltipModule } from 'primeng/tooltip';
 
 import { Ticket } from '../../models/ticket.model';
-import { Compra } from '../../../compras/interfaces/compra.model';
+import { Compra } from '../../../compras/models/compra.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 
 @Component({

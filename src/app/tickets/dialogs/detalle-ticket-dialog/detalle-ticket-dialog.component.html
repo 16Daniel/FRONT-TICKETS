@@ -29,7 +29,9 @@
         <!-- TOP: SLA, Matriz, Responsables y Estado Especial -->
         <app-ticket-resumen-kpis
           [ticket]="ticket"
-          [categorias]="categorias">
+          [categorias]="categorias"
+          [puedeCambiarResponsable]="puedeCambiarResponsable"
+          (cambiarResponsableClick)="onClickCambiarResponsable()">
         </app-ticket-resumen-kpis>
 
         <!-- MIDDLE & BOTTOM: Tabs -->
@@ -63,7 +65,7 @@
 
           <!-- Tab 5: Comités -->
           <p-tabPanel header="Comités" leftIcon="bx bx-group">
-            <app-ticket-tab-comites [ticket]="ticket"></app-ticket-tab-comites>
+            <app-ticket-tab-comites [ticket]="ticket" [usuario]="usuario"></app-ticket-tab-comites>
           </p-tabPanel>
 
           <!-- Tab 6: Mitigación (Solo visible si está en mitigación) -->
