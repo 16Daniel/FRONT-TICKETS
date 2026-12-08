@@ -98,6 +98,20 @@ export function resolverSoporteEfectivoCategoria(
   return null;
 }
 
+export function resolverPlaceholderDescripcionCategoria(
+  categoriaRaiz: Categoria | null | undefined,
+  idSubcategoria?: string | null
+): string {
+  const cadena = obtenerCadenaAncestrosNodo(categoriaRaiz, idSubcategoria);
+  for (let i = cadena.length - 1; i >= 0; i--) {
+    const texto = cadena[i]?.placeholderDescripcion?.trim();
+    if (texto) {
+      return texto;
+    }
+  }
+  return '';
+}
+
 export function obtenerCategoriasAsignadasPorUsuario(
   categorias: Categoria[],
   idUsuario: string,

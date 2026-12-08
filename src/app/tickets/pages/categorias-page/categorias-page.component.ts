@@ -373,6 +373,8 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
             horasResolucion: datos.horasResolucion,
             evidenciaObligatoria: datos.evidenciaObligatoria,
             tipoEvidencia: datos.evidenciaObligatoria ? datos.tipoEvidencia : undefined,
+            placeholderDescripcion: datos.placeholderDescripcion,
+            requiereProveedor: datos.requiereProveedor,
             alertaWhatsapp: datos.alertaWhatsapp
           } : {})
         };
@@ -406,6 +408,8 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
             horasResolucion: datos.horasResolucion,
             evidenciaObligatoria: datos.evidenciaObligatoria,
             tipoEvidencia: datos.evidenciaObligatoria ? datos.tipoEvidencia : undefined,
+            placeholderDescripcion: datos.placeholderDescripcion,
+            requiereProveedor: datos.requiereProveedor,
             alertaWhatsapp: datos.alertaWhatsapp
           } : {})
         };
@@ -452,6 +456,12 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
         objetivo.horasResolucion = datos.horasResolucion;
         objetivo.evidenciaObligatoria = datos.evidenciaObligatoria;
         objetivo.tipoEvidencia = datos.evidenciaObligatoria ? datos.tipoEvidencia : undefined;
+        if (datos.placeholderDescripcion) {
+          objetivo.placeholderDescripcion = datos.placeholderDescripcion;
+        } else {
+          delete objetivo.placeholderDescripcion;
+        }
+        objetivo.requiereProveedor = datos.requiereProveedor;
         objetivo.alertaWhatsapp = datos.alertaWhatsapp;
       } else {
         objetivo.activarSubcategorias = true;
@@ -461,6 +471,8 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
         objetivo.horasResolucion = undefined;
         objetivo.evidenciaObligatoria = false;
         objetivo.tipoEvidencia = undefined;
+        delete objetivo.placeholderDescripcion;
+        objetivo.requiereProveedor = false;
         objetivo.alertaWhatsapp = false;
       }
       delete (objetivo as any).estimacion;

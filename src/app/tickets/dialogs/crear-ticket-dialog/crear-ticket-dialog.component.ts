@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  ViewChild,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
@@ -13,7 +14,7 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
-import { EditorModule } from 'primeng/editor';
+import { Editor, EditorModule } from 'primeng/editor';
 import Swal from 'sweetalert2';
 
 import { Ticket } from '../../models/ticket.model';
@@ -35,7 +36,10 @@ import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { SelectorArbolCategoriaComponent } from '../../components/selector-arbol-categoria/selector-arbol-categoria.component';
 import { SelectorCategoriasRapidasComponent } from '../../components/selector-categorias-rapidas/selector-categorias-rapidas.component';
 import { SeleccionArbolCategoria } from '../../interfaces/seleccion-arbol-categoria.interface';
-import { resolverSoporteEfectivoCategoria } from '../../helpers/arbol-categorias.helper';
+import {
+  resolverPlaceholderDescripcionCategoria,
+  resolverSoporteEfectivoCategoria,
+} from '../../helpers/arbol-categorias.helper';
 import { FileUtils } from '../../../shared/utils/file.utils';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
 import { Responsable } from '../../../usuarios/models/responsable.model';
@@ -80,6 +84,9 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
   @Input() idArea: string = '0';
   @Input() ticketrapido: boolean = false;
   @Output() closeEvent = new EventEmitter<boolean>();
+  @ViewChild('editorDescripcion') editorDescripcion?: Editor;
+
+  readonly placeholderDescripcionDefault = 'Describe detalladamente el problema o requerimiento...';
 
   ticket: Ticket = new Ticket();
   sucursales: Sucursal[] = [];
@@ -113,6 +120,14 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
     return String(this.ticket.idArea ?? '').trim() === '20';
   }
 
+  get mostrarSelectorProveedor(): boolean {
+    if (!this.esAreaCadenaSuministro) return false;
+    return (
+      this.formSubcategoria?.requiereProveedor === true ||
+      this.formCategoria?.requiereProveedor === true
+    );
+  }
+
   get puedeSeleccionarArea(): boolean {
     const idRol = String(this.usuarioActivo?.idRol ?? '').trim();
     return idRol === '1' || idRol === '2';
@@ -140,6 +155,21 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
       return this.formCategoria.tipoEvidencia.trim();
     }
     return '';
+  }
+
+  get placeholderDescripcion(): string {
+    const configurado =
+      this.formSubcategoria?.placeholderDescripcion?.trim() ||
+      resolverPlaceholderDescripcionCategoria(this.formCategoria, this.ticket.idSubcategoria);
+    return configurado || this.placeholderDescripcionDefault;
+  }
+
+  sincronizarPlaceholderEditor(): void {
+    const placeholder = this.placeholderDescripcion;
+    const quill = this.editorDescripcion?.getQuill?.() as any;
+    if (quill?.root) {
+      quill.root.dataset.placeholder = placeholder;
+    }
   }
 
   editorModules = {
@@ -372,6 +402,7 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
       this.formProveedor = null;
     }
     this.cargarMatrizArea(String(this.ticket.idArea));
+    this.sincronizarPlaceholderEditor();
     this.cdr.detectChanges();
   }
 
@@ -419,12 +450,21 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
     this.ticket.horasAtencion = celda.horas;
     this.ticket.tiempoAtencion = celda.valor;
     this.ticket.unidadAtencion = celda.unidad as any;
+    if (this.mostrarSelectorProveedor) {
+      this.cargarProveedoresCadenaSuministro();
+    } else {
+      this.ticket.codProveedor = null;
+      this.formProveedor = null;
+    }
+    this.sincronizarPlaceholderEditor();
   }
 
   onLimpiarCategoria(): void {
     this.formCategoria = null;
     this.formSubcategoria = null;
     this.alertaWhatsappSeleccionada = false;
+    this.ticket.codProveedor = null;
+    this.formProveedor = null;
     this.ticket.idCategoria = '';
     this.ticket.nombreCategoria = '';
     this.ticket.idSubcategoria = null;
@@ -439,6 +479,7 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
     this.ticket.horasAtencion = undefined;
     this.ticket.tiempoAtencion = undefined;
     this.ticket.unidadAtencion = undefined;
+    this.sincronizarPlaceholderEditor();
   }
 
   async enviarTicket(form: NgForm): Promise<void> {
@@ -453,6 +494,20 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
     if (!this.ticket.idCategoria) {
       this.showMessage('error', 'Categoría requerida', 'Por favor selecciona una categoría del árbol');
       return;
+    }
+
+    if (
+      this.mostrarSelectorProveedor &&
+      (this.ticket.codProveedor === null ||
+        this.ticket.codProveedor === undefined ||
+        String(this.ticket.codProveedor).trim() === '')
+    ) {
+      this.showMessage('error', 'Proveedor requerido', 'Por favor selecciona un proveedor para esta categoría');
+      return;
+    }
+
+    if (!this.mostrarSelectorProveedor) {
+      this.ticket.codProveedor = null;
     }
 
     const nombreCatParaValidar = this.ticket.nombreSubcategoria || this.ticket.nombreCategoria || '';
@@ -910,14 +965,7 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
     );
   }
 
-  requiereProveedor():boolean
-{ 
-  if(this.formCategoria == undefined || this.formCategoria == null)
-    {
-      return false;  
-    }
-  let idCategoria = this.formCategoria.id; 
-  let categorias:number[] = [46,47,48,49,50,51,52,53,56,59,62]
-  return categorias.includes(idCategoria)
-}
+  requiereProveedor(): boolean {
+    return this.mostrarSelectorProveedor;
+  }
 }

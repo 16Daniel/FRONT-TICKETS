@@ -11,6 +11,8 @@ export interface ResultadoFormularioNodo {
   horasResolucion?: number;
   evidenciaObligatoria?: boolean;
   tipoEvidencia?: string;
+  placeholderDescripcion?: string;
+  requiereProveedor?: boolean;
   alertaWhatsapp?: boolean;
   idsUsuariosSoporte?: string[];
 }
