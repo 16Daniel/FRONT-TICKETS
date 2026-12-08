@@ -18,7 +18,6 @@ import { TarjetaRendimientoSlaComponent, TotalesSlaDashboard } from '../tarjeta-
 import { ComprasDialogComponent } from '../../../compras/dialogs/compras-dialog/compras-dialog.component';
 import { CrearTicketDialogComponent } from '../../dialogs/crear-ticket-dialog/crear-ticket-dialog.component';
 import { SolicitarCompraDialogComponent } from '../../../compras/dialogs/solicitar-compra-dialog/solicitar-compra-dialog.component';
-import { HistorialTicketsDialogComponent } from '../../dialogs/historial-tickets-dialog/historial-tickets-dialog.component';
 
 import { Ticket } from '../../../tickets/models/ticket.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
@@ -48,7 +47,6 @@ import { MatrizUrgencia } from '../../models/matriz-urgencia.model';
     ConfirmDialogModule,
     OverlayPanelModule,
     CrearTicketDialogComponent,
-    HistorialTicketsDialogComponent,
     AcordeonTicketsPorSucursalComponent,
     AcordeonTicketsPorUsuarioComponent,
     AcordeonTicketsPorPrioridadComponent,
@@ -79,7 +77,6 @@ export class AdminAreaTabComponent implements OnInit, OnDestroy {
   mostrarModalGenerateTicket: boolean = false;
   ticketRapido: boolean = false;
   mostrarModalFilterTickets: boolean = false;
-  mostrarModalHistorial: boolean = false;
   mostrarAgrupacion: boolean = false;
   mostrarModalTicketDetail: boolean = false;
   mostrarModalCompras: boolean = false;

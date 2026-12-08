@@ -13,7 +13,6 @@ import { Ticket } from '../../../tickets/models/ticket.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { CrearTicketDialogComponent } from '../../dialogs/crear-ticket-dialog/crear-ticket-dialog.component';
-import { HistorialTicketsDialogComponent } from '../../dialogs/historial-tickets-dialog/historial-tickets-dialog.component';
 import { IconosNotificacionesTicketsComponent } from '../iconos-notificaciones-tickets/iconos-notificaciones-tickets.component';
 import { TarjetaRendimientoSlaComponent, TotalesSlaDashboard } from '../tarjeta-rendimiento-sla/tarjeta-rendimiento-sla.component';
 import { TicketsEmptyStateComponent } from '../tickets-empty-state/tickets-empty-state.component';
@@ -32,7 +31,6 @@ import { MatrizUrgencia } from '../../models/matriz-urgencia.model';
     CommonModule,
     CrearTicketDialogComponent,
     DetalleTicketDialogComponent,
-    HistorialTicketsDialogComponent,
     AcordeonTicketsPorPrioridadComponent,
     FormsModule,
     IconosNotificacionesTicketsComponent,
@@ -54,7 +52,6 @@ export class SucursalAreaTabComponent implements OnInit, OnDestroy {
   ticketRapido: boolean = false;
   mostrarModalFilterTickets: boolean = false;
   mostrarModalTicketDetail: boolean = false;
-  mostrarModalHistorial: boolean = false;
 
   sucursal: Sucursal | undefined;
   usuario: Usuario;

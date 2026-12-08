@@ -23,7 +23,6 @@ import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { ComprasService } from '../../../compras/services/compras.service';
 import { CrearTicketDialogComponent } from '../../dialogs/crear-ticket-dialog/crear-ticket-dialog.component';
 import { SolicitarCompraDialogComponent } from '../../../compras/dialogs/solicitar-compra-dialog/solicitar-compra-dialog.component';
-import { HistorialTicketsDialogComponent } from '../../dialogs/historial-tickets-dialog/historial-tickets-dialog.component';
 import { IconosNotificacionesTicketsComponent } from '../iconos-notificaciones-tickets/iconos-notificaciones-tickets.component';
 import { TarjetaRendimientoSlaComponent, TotalesSlaDashboard } from '../tarjeta-rendimiento-sla/tarjeta-rendimiento-sla.component';
 import { AcordeonTicketsPorPrioridadComponent } from '../acordeon-tickets-por-prioridad/acordeon-tickets-por-prioridad.component';
@@ -40,7 +39,6 @@ import { TicketsEmptyStateComponent } from '../tickets-empty-state/tickets-empty
     CommonModule,
     CrearTicketDialogComponent,
     DetalleTicketDialogComponent,
-    HistorialTicketsDialogComponent,
     FormsModule,
     PriorityTicketsAccordionAnalystComponent,
     SolicitarCompraDialogComponent,
@@ -62,7 +60,6 @@ export class TicketsTabComponent implements OnInit, OnDestroy {
   ticketRapido: boolean = false;
   mostrarModalFilterTickets: boolean = false;
   mostrarModalTicketDetail: boolean = false;
-  mostrarModalHistorial: boolean = false;
   mostrarModalCompras: boolean = false;
 
   itemtk: Ticket | undefined;

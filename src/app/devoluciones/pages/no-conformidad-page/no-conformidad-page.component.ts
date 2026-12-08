@@ -10,7 +10,6 @@ import * as pdfFonts from 'pdfmake/build/vfs_fonts';
 
 import { TableModule } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 import { ImageModule } from 'primeng/image';
@@ -24,7 +23,7 @@ import { DevolucionesService } from '../../services/devoluciones.service';
 import { PlaneacionCatService } from '../../services/planeacion.service';
 import { DevolucionAla } from '../../models/no-conformidad.model';
 import { ProveedorPlaneacion } from '../../models/proveedor-planeacion.model';
-import { DevolucionFormComponent } from '../../components/devolucion-form/devolucion-form';
+import { CrearReporteNoConformidadDialogComponent } from '../../dialogs/crear-reporte-no-conformidad-dialog/crear-reporte-no-conformidad-dialog.component';
 import { SucursalesService } from '../../../sucursales/services/sucursales.service';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
@@ -85,7 +84,6 @@ const ESTATUS_CONFIG: Record<string, EstatusVisualConfig> = {
     FormsModule,
     TableModule,
     ButtonModule,
-    DialogModule,
     ConfirmDialogModule,
     ToastModule,
     ImageModule,
@@ -93,7 +91,7 @@ const ESTATUS_CONFIG: Record<string, EstatusVisualConfig> = {
     CalendarModule,
     TooltipModule,
     PageHeaderComponent,
-    DevolucionFormComponent,
+    CrearReporteNoConformidadDialogComponent,
   ],
   providers: [ConfirmationService, MessageService],
   templateUrl: './no-conformidad-page.component.html',
@@ -170,7 +168,7 @@ export default class NoConformidadPageComponent implements OnInit, OnDestroy {
 
   getProveedores(): void {
     this.proveedoresSub?.unsubscribe();
-    this.proveedoresSub = this.planeacionService.getProveedoresPorModulo('nc').subscribe({
+    this.proveedoresSub = this.planeacionService.getProveedoresPorModulo('TK').subscribe({
       next: (data) => {
         this.catproveedores = data || [];
         this.cdr.detectChanges();
@@ -275,8 +273,8 @@ export default class NoConformidadPageComponent implements OnInit, OnDestroy {
       header: 'Confirmar eliminación',
       acceptLabel: 'Sí, eliminar',
       rejectLabel: 'Cancelar',
-      acceptButtonStyleClass: 'p-button-danger',
-      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      acceptButtonStyleClass: 'btn-confirm-accept',
+      rejectButtonStyleClass: 'btn-confirm-reject',
       accept: async () => {
         try {
           await this.devolucionesService.deleteDevolucion(dev);

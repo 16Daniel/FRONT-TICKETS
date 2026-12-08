@@ -431,6 +431,37 @@ $rw-primary: #d3152a;
         }
       }
 
+      &.toggle-proveedor.esta-activo {
+        border-color: #f59e0b;
+        background: #fffbeb;
+        box-shadow: 0 0 0 1px #f59e0b, 0 4px 14px rgba(245, 158, 11, 0.12);
+
+        .icono-opcion.icono-proveedor {
+          background: #fef3c7;
+          color: #d97706;
+        }
+      }
+
+      &.tarjeta-placeholder-desc {
+        &.tiene-valor {
+          border-color: #93c5fd;
+          box-shadow: 0 2px 10px rgba(37, 99, 235, 0.06);
+        }
+
+        .panel-placeholder-desc {
+          border-top: none;
+
+          .etiqueta-detalle-evidencia i {
+            color: #2563eb;
+          }
+
+          .subtitulo-opcional {
+            font-weight: 600;
+            color: #94a3b8;
+          }
+        }
+      }
+
       .fila-toggle-opcion {
         display: flex;
         align-items: center;
@@ -534,6 +565,14 @@ $rw-primary: #d3152a;
 
         .switch-checkbox:checked + .switch-slider.switch-slider-whatsapp {
           background-color: #10b981;
+
+          &:before {
+            transform: translateX(18px);
+          }
+        }
+
+        .switch-checkbox:checked + .switch-slider.switch-slider-proveedor {
+          background-color: #f59e0b;
 
           &:before {
             transform: translateX(18px);

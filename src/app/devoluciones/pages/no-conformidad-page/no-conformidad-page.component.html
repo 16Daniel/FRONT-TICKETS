@@ -76,7 +76,10 @@
         <button
           *ngIf="tieneFiltrosActivos"
           type="button"
-          class="btn-rw-secondary"
+          class="btn-rw-secondary btn-toolbar-icon-mobile"
+          pTooltip="Limpiar filtros"
+          tooltipPosition="top"
+          aria-label="Limpiar filtros"
           [disabled]="loading"
           (click)="limpiarFiltros()">
           <i class="bx bx-eraser"></i>
@@ -85,7 +88,10 @@
 
         <button
           type="button"
-          class="btn-rw-secondary"
+          class="btn-rw-secondary btn-toolbar-icon-mobile"
+          pTooltip="Actualizar"
+          tooltipPosition="top"
+          aria-label="Actualizar"
           [disabled]="loading"
           (click)="filtrar()">
           <i class="bx" [ngClass]="loading ? 'bx-loader-alt bx-spin' : 'bx-refresh'"></i>
@@ -425,38 +431,17 @@
 </div>
 
 <!-- Modal de Creación / Edición de Reporte -->
-<p-dialog
-  [(visible)]="displayModal"
-  [modal]="true"
-  [draggable]="false"
-  [resizable]="false"
-  [style]="{ width: '72rem', maxWidth: '95vw' }"
-  styleClass="nc-form-dialog">
-  <ng-template pTemplate="header">
-    <div class="nc-dialog-header">
-      <div class="dialog-header-icon">
-        <i class="bx bx-error-circle"></i>
-      </div>
-      <div>
-        <span class="dialog-header-subtitle">FORMATO FSUPR-0501</span>
-        <h4 class="dialog-header-title">
-          {{ selectedDevolucion ? 'Detalle de Devolución de Ala de Pollo' : 'Nuevo Reporte de No Conformidad' }}
-        </h4>
-      </div>
-    </div>
-  </ng-template>
-
-  <app-devolucion-form
-    *ngIf="displayModal"
-    [proveedores]="catproveedores"
-    [catStatus]="catStatus"
-    [sucursales]="sucursales"
-    [sucursal]="sucursal"
-    [devolucion]="selectedDevolucion"
-    (saveCompleted)="onSaveCompleted()"
-    (cancel)="displayModal = false">
-  </app-devolucion-form>
-</p-dialog>
+<app-crear-reporte-no-conformidad-dialog
+  *ngIf="displayModal"
+  [visible]="displayModal"
+  [proveedores]="catproveedores"
+  [catStatus]="catStatus"
+  [sucursales]="sucursales"
+  [sucursal]="sucursal"
+  [devolucion]="selectedDevolucion"
+  (saveCompleted)="onSaveCompleted()"
+  (closeEvent)="displayModal = false">
+</app-crear-reporte-no-conformidad-dialog>
 
 <p-toast
   [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"

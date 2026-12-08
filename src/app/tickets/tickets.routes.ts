@@ -38,6 +38,13 @@ export const TICKETS_ROUTES: Routes = [
     canActivate: [permissionGuard('tickets.mis_tickets.ver')],
   },
   {
+    path: 'historial-tickets',
+    title: 'Historial de Tickets',
+    loadComponent: () =>
+      import('./pages/historial-tickets-page/historial-tickets-page.component'),
+    canActivate: [permissionGuard('tickets.historial.ver')],
+  },
+  {
     path: 'categorias',
     title: 'Categorias',
     canActivate: [permissionGuard('categorias.ver')],

@@ -81,8 +81,8 @@
         </div>
       </td>
       
-      <td class="text-center" *ngIf="mostrarDescripcion" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" [pTooltip]="ticket.descripcion" tooltipPosition="top">
-        {{ ticket.descripcion }}
+      <td class="text-center" *ngIf="mostrarDescripcion" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" [pTooltip]="obtenerDescripcionTexto(ticket.descripcion)" tooltipPosition="top">
+        {{ obtenerDescripcionTexto(ticket.descripcion) }}
       </td>
       
       <td *ngIf="mostrarEstrellas" class="text-center">

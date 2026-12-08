@@ -11,6 +11,8 @@ export class Categoria {
   tipo?: 'rama' | 'hoja' = 'rama';
   evidenciaObligatoria?: boolean = false;
   tipoEvidencia?: string;
+  placeholderDescripcion?: string;
+  requiereProveedor?: boolean = false;
   alertaWhatsapp?: boolean = false;
   idsUsuariosSoporte?: string[];
   // Urgencia (3×3)

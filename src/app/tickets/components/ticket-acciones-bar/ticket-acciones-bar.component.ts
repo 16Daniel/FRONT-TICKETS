@@ -145,6 +145,7 @@ export class TicketAccionesBarComponent {
     this.ticket.idEstatusTicket = '7';
     this.ticket.idResponsable = this.usuario.id;
     this.ticket.calificacionAnalista = rating;
+    this.ticket.fechaFinSoporte = Timestamp.now();
 
     this.ticketsService
       .update(this.ticket)

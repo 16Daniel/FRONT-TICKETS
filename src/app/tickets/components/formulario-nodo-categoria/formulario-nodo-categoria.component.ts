@@ -52,6 +52,8 @@ export class FormularioNodoCategoriaComponent implements OnInit, OnChanges, OnDe
   prioridad: string = 'Medio';
   evidenciaObligatoria: boolean = false;
   tipoEvidencia: string = '';
+  placeholderDescripcion: string = '';
+  requiereProveedor: boolean = false;
   alertaWhatsapp: boolean = false;
   idsUsuariosSoporte: string[] = [];
   analistasArea: { id: string; nombreCompleto: string }[] = [];
@@ -60,7 +62,13 @@ export class FormularioNodoCategoriaComponent implements OnInit, OnChanges, OnDe
   readonly uid = Math.random().toString(36).slice(2, 9);
   readonly idSwitchEvidencia = `switchEvidenciaObli_${this.uid}`;
   readonly idInputTipoEvidencia = `inputTipoEvidencia_${this.uid}`;
+  readonly idInputPlaceholderDesc = `inputPlaceholderDesc_${this.uid}`;
+  readonly idSwitchProveedor = `switchRequiereProveedor_${this.uid}`;
   readonly idSwitchWhatsapp = `switchAlertaWhatsapp_${this.uid}`;
+
+  get esAreaCadenaSuministro(): boolean {
+    return String(this.idArea ?? '').trim() === '20';
+  }
 
   // Configuración del Tiempo de Resolución
   tiempoResolucion: number = 24;
@@ -98,6 +106,8 @@ export class FormularioNodoCategoriaComponent implements OnInit, OnChanges, OnDe
       this.prioridad = this.nodoEditar.prioridad || 'Medio';
       this.evidenciaObligatoria = this.nodoEditar.evidenciaObligatoria || false;
       this.tipoEvidencia = this.nodoEditar.tipoEvidencia || '';
+      this.placeholderDescripcion = this.nodoEditar.placeholderDescripcion || '';
+      this.requiereProveedor = this.nodoEditar.requiereProveedor || false;
       this.alertaWhatsapp = this.nodoEditar.alertaWhatsapp || false;
       this.idsUsuariosSoporte = obtenerIdsUsuariosSoporteNodo(this.nodoEditar);
 
@@ -236,6 +246,10 @@ export class FormularioNodoCategoriaComponent implements OnInit, OnChanges, OnDe
     const unidadRes = this.tipo === 'hoja' ? this.unidadResolucion : undefined;
     const requiereEvidencia = this.tipo === 'hoja' ? this.evidenciaObligatoria : false;
     const tipoEvidenciaLimpio = requiereEvidencia ? this.tipoEvidencia.trim() : undefined;
+    const placeholderDescripcionLimpio =
+      this.tipo === 'hoja' && this.placeholderDescripcion.trim()
+        ? this.placeholderDescripcion.trim()
+        : undefined;
 
     const idsSoporteLimpios = normalizarIdsUsuariosSoporte(this.idsUsuariosSoporte);
 
@@ -252,6 +266,8 @@ export class FormularioNodoCategoriaComponent implements OnInit, OnChanges, OnDe
       horasResolucion: horasRes,
       evidenciaObligatoria: requiereEvidencia,
       tipoEvidencia: tipoEvidenciaLimpio,
+      placeholderDescripcion: placeholderDescripcionLimpio,
+      requiereProveedor: this.tipo === 'hoja' && this.esAreaCadenaSuministro ? this.requiereProveedor : false,
       alertaWhatsapp: this.tipo === 'hoja' ? this.alertaWhatsapp : false,
       idsUsuariosSoporte: idsSoporteLimpios.length > 0 ? idsSoporteLimpios : undefined
     });

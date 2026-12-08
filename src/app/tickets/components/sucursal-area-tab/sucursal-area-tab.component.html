@@ -25,10 +25,6 @@
     <p-button class="btn-ticket-rapido-wrap" label="TICKET RÁPIDO" icon="pi pi-bolt"
       ariaLabel="TICKET RÁPIDO" title="TICKET RÁPIDO" styleClass="action-btn-custom btn-ticket-rapido"
       (click)="onClickGenerarTicket(true)"></p-button>
-
-    <!-- <p-button *ngIf="usuario.idRol == '2'" label="HISTORIAL TICKETS" icon="pi pi-history" styleClass="p-button-warning action-btn-custom"
-      (click)="mostrarModalHistorial = true">
-    </p-button> -->
   </div>
 </div>
 
@@ -57,9 +53,6 @@
 <app-detalle-ticket-dialog *ngIf="mostrarModalTicketDetail" [ticket]="ticket"
   [showModalTicketDetail]="mostrarModalTicketDetail"
   (closeEvent)="mostrarModalTicketDetail = false"></app-detalle-ticket-dialog>
-
-<app-historial-tickets-dialog *ngIf="mostrarModalHistorial" [showModalHistorial]="mostrarModalHistorial"
-  (closeEvent)="mostrarModalHistorial = false" [idArea]="idArea"></app-historial-tickets-dialog>
 
 <p-toast [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
   [showTransformOptions]="'translateY(100%)'" [showTransitionOptions]="'500ms'" [hideTransitionOptions]="'500ms'"

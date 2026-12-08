@@ -230,7 +230,7 @@
             <div class="textos-encabezado-bloque">
               <h6 class="titulo-bloque">Otras configuraciones</h6>
               <p class="descripcion-bloque">
-                Activa requisitos de evidencia al levantar el ticket y notificaciones automáticas por WhatsApp.
+                Activa requisitos de evidencia, personaliza el texto guía de la descripción y configura notificaciones por WhatsApp.
               </p>
             </div>
           </div>
@@ -311,6 +311,54 @@
                   <span class="switch-slider switch-slider-whatsapp"></span>
                 </div>
               </label>
+            </div>
+
+            <!-- Opción: Proveedor obligatorio (solo Área 20 - Cadena de Suministro) -->
+            <div *ngIf="esAreaCadenaSuministro" class="tarjeta-opcion-config toggle-proveedor" [class.esta-activo]="requiereProveedor">
+              <label class="fila-toggle-opcion" [for]="idSwitchProveedor">
+                <div class="cuerpo-opcion">
+                  <div class="icono-opcion icono-proveedor">
+                    <i class="bx bxs-truck"></i>
+                  </div>
+                  <div class="textos-opcion">
+                    <span class="titulo-opcion">Proveedor obligatorio</span>
+                    <span class="descripcion-opcion">Mostrar y exigir seleccionar un proveedor al levantar un ticket en esta categoría</span>
+                  </div>
+                </div>
+                <div class="switch-wrap">
+                  <input 
+                    class="switch-checkbox" 
+                    type="checkbox" 
+                    [id]="idSwitchProveedor"
+                    [(ngModel)]="requiereProveedor">
+                  <span class="switch-slider switch-slider-proveedor"></span>
+                </div>
+              </label>
+            </div>
+
+            <!-- Opción 3: Placeholder dinámico de Descripción del Problema -->
+            <div class="tarjeta-opcion-config tarjeta-placeholder-desc" [class.tiene-valor]="placeholderDescripcion.trim().length > 0">
+              <div class="panel-detalle-evidencia panel-placeholder-desc">
+                <label class="etiqueta-detalle-evidencia" [for]="idInputPlaceholderDesc">
+                  <i class="bx bx-detail"></i>
+                  <span>Placeholder de "Descripción del Problema" <span class="subtitulo-opcional">(Opcional)</span></span>
+                </label>
+                <input
+                  type="text"
+                  [id]="idInputPlaceholderDesc"
+                  [(ngModel)]="placeholderDescripcion"
+                  maxlength="300"
+                  placeholder="Ej. Indica número de serie, equipo afectado, mensaje de error exacto..."
+                  class="input-tipo-evidencia"
+                  (keyup.enter)="alGuardar()" />
+                <div class="pie-campo-evidencia">
+                  <span class="ayuda-campo-evidencia">
+                    <i class="bx bx-info-circle"></i>
+                    Si se deja vacío, al crear ticket se usará: "Describe detalladamente el problema o requerimiento..."
+                  </span>
+                  <span class="contador-caracteres">{{ placeholderDescripcion.length }}/300</span>
+                </div>
+              </div>
             </div>
 
           </div>
