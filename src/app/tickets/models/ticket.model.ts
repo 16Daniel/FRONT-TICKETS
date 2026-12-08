@@ -23,6 +23,7 @@ export class Ticket {
   unidadAtencion?: 'm' | 'h' | 'd';
   fecha: Timestamp | any = null;
   fechaAtencion?: Timestamp | any;
+  fechaFinSoporte: Timestamp | any;
   fechaFin: Timestamp | null = null;
   solicitante: string = '';
   idResponsable: string = '';
@@ -37,5 +38,4 @@ export class Ticket {
   revisionDesbloqueo: boolean = false;
   referenciaActivoFijo: string | undefined;
   codProveedor?:number|null|undefined;
-  fechaFinSoporte: Timestamp | any;
 }
