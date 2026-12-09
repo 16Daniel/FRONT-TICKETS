@@ -102,12 +102,12 @@
             optionValue="id"
             [filter]="true"
             filterBy="nombre"
-            [showClear]="true"
+            [showClear]="esAdministrador"
             placeholder="Seleccionar sucursales"
             appendTo="body"
             styleClass="rw-multiselect-h42 w-100"
             [style]="{ width: '100%' }"
-            [disabled]="usuario.idRol == '2'">
+            [disabled]="!esAdministrador">
             <ng-template let-sucursal pTemplate="item">
               <span>{{ sucursal.nombre }}</span>
             </ng-template>
@@ -130,7 +130,8 @@
             [optionValue]="'id'"
             [filter]="true"
             filterBy="nombre"
-            [showClear]="true"
+            [showClear]="esAdministrador"
+            [disabled]="!esAdministrador"
             placeholder="Todas las áreas"
             appendTo="body"
             styleClass="table-select-custom rw-dropdown-h42 w-100"
@@ -155,9 +156,10 @@
             optionLabel="ruta"
             optionValue="key"
             [filter]="true"
-            filterBy="ruta,areaNombre"
+            filterBy="ruta"
             [showClear]="true"
-            placeholder="Todas las categorías"
+            [disabled]="!idArea"
+            [placeholder]="idArea ? 'Todas las categorías' : 'Selecciona un área primero'"
             emptyFilterMessage="No se encontraron categorías"
             appendTo="body"
             styleClass="table-select-custom rw-dropdown-h42 w-100"
@@ -177,9 +179,6 @@
                 </i>
                 <span class="cat-option-label" [class.is-root]="cat.nivel === 0">
                   {{ cat.label }}
-                </span>
-                <span *ngIf="!idArea && cat.nivel === 0 && cat.areaNombre" class="cat-area-badge">
-                  {{ cat.areaNombre }}
                 </span>
               </div>
             </ng-template>
@@ -208,7 +207,7 @@
         *ngIf="ticketsFiltrados.length > 0"
         [tickets]="ticketsFiltrados"
         (clickEvent)="abrirModalDetalleTicket($event)"
-        [mostrarEstrellas]="true"
+        [mostrarEstrellas]="false"
         [mostrarSucursal]="true"
         [mostrarFechaSolicitud]="true"
         [mostrarFechaTermino]="true"

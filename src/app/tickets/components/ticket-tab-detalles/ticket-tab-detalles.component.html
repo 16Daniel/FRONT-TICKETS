@@ -160,6 +160,12 @@
       </div>
     </div>
 
+    <!-- Proveedor (solo cuando el ticket tiene proveedor asignado) -->
+    <div *ngIf="tieneProveedor" class="info-item">
+      <span class="info-label"><i class="bx bxs-truck"></i> Proveedor</span>
+      <span class="info-value">{{ obtenerNombreProveedor(ticket.codProveedor) }}</span>
+    </div>
+
     <!-- Row 4: Junta de Desbloqueo (Solo Roles 1 y 5) -->
     <div *ngIf="esAdmin" class="info-item" style="grid-column: 1 / -1;">
       <span class="info-label"><i class="bx bx-check-shield"></i> Junta de Desbloqueo</span>

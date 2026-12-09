@@ -17,6 +17,7 @@ import { HistorialAlertasService } from '../../../shared/services/historial-aler
 import { TicketDetailHelperService } from '../../services/ticket-detail-helper.service';
 import { RatingStarsComponent } from '../rating-stars/rating-stars.component';
 import { TicketAccionesBarComponent } from '../ticket-acciones-bar/ticket-acciones-bar.component';
+import { ProveedorPlaneacion } from '../../../devoluciones/models/proveedor-planeacion.model';
 
 @Component({
   selector: 'app-ticket-tab-detalles',
@@ -37,6 +38,7 @@ export class TicketTabDetallesComponent implements OnInit, OnChanges {
   @Input() estatusTickets: EstatusTicket[] = [];
   @Input() tiposSoporte: TipoSoporte[] = [];
   @Input() sucursales: any[] = [];
+  @Input() proveedores: ProveedorPlaneacion[] = [];
 
   estatusAnterior?: string;
 
@@ -227,6 +229,23 @@ export class TicketTabDetallesComponent implements OnInit, OnChanges {
     if (!idArea) return '---';
     const found = this.areasService.areas.find((a) => String(a.id) === String(idArea));
     return found?.nombre || `Área ${idArea}`;
+  }
+
+  get tieneProveedor(): boolean {
+    return (
+      this.ticket?.codProveedor !== null &&
+      this.ticket?.codProveedor !== undefined &&
+      String(this.ticket.codProveedor).trim() !== ''
+    );
+  }
+
+  obtenerNombreProveedor(codProveedor?: number | string | null): string {
+    if (codProveedor === null || codProveedor === undefined || String(codProveedor).trim() === '') {
+      return '';
+    }
+    const codStr = String(codProveedor).trim();
+    const found = this.proveedores?.find((p) => String(p.codproveedor) === codStr);
+    return found ? `${found.nombre} (#${found.codproveedor})` : `#${codStr}`;
   }
 
   obtenerNombreSucursal(idSucursal?: any): string {

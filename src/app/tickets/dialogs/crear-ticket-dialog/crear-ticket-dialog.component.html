@@ -131,7 +131,6 @@
         <ng-template pTemplate="selectedItem" let-selectedOption>
           <div class="d-flex align-items-center gap-2" *ngIf="selectedOption">
             <span>{{ selectedOption?.nombre || selectedOption?.name }}</span>
-            <small class="text-muted">(#{{ selectedOption?.codproveedor }})</small>
           </div>
         </ng-template>
         <ng-template let-prov pTemplate="item">
