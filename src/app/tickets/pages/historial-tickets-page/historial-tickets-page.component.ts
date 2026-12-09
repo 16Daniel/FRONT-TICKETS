@@ -106,12 +106,11 @@ export default class HistorialTicketsPageComponent implements OnDestroy, OnInit 
     private servicePlaneacion: PlaneacionCatService
   ) {
     this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk') || '{}');
-    const esAdminOGlobal =
-      String(this.usuario?.idRol || '') === '1' ||
-      String(this.usuario?.idRol || '') === '9';
-    if (!esAdminOGlobal && this.usuario?.idArea) {
-      this.idArea = String(this.usuario.idArea);
-    }
+  }
+
+  get esAdministrador(): boolean {
+    const rol = String(this.usuario?.idRol || '').trim();
+    return rol === '1' || rol === '5' || rol === '9';
   }
 
   ngOnInit(): void {
@@ -120,6 +119,7 @@ export default class HistorialTicketsPageComponent implements OnDestroy, OnInit 
     this.obtenerSucursales();
     this.obtenerUsuariosHelp();
     this.obtenerCatalogoEstatusTickets();
+    this.cargarTodosProveedores();
   }
 
   ngOnDestroy(): void {
@@ -140,8 +140,12 @@ export default class HistorialTicketsPageComponent implements OnDestroy, OnInit 
     this.subscriptions.add(
       this.branchesService.get().subscribe((sucursales) => {
         this.sucursales = sucursales || [];
-        if (this.idsucursales.length === 0 && this.usuario?.idSucursal) {
-          this.idsucursales = [String(this.usuario.idSucursal)];
+        if (this.idsucursales.length === 0) {
+          if (this.usuario?.idSucursal) {
+            this.idsucursales = [String(this.usuario.idSucursal)];
+          } else if (!this.esAdministrador) {
+            this.idsucursales = this.sucursales.map((s) => String(s.id));
+          }
         }
         this.cdr.detectChanges();
       })
@@ -169,11 +173,14 @@ export default class HistorialTicketsPageComponent implements OnDestroy, OnInit 
 
   private reconstruirOpcionesCategoria(): void {
     const areaFiltro = String(this.idArea || '').trim();
-    const catsFiltradas = this.todasCategorias.filter((c) => {
-      if (c.eliminado) return false;
-      if (!areaFiltro) return true;
-      return String(c.idArea) === areaFiltro;
-    });
+    if (!areaFiltro) {
+      this.opcionesCategoria = [];
+      return;
+    }
+
+    const catsFiltradas = this.todasCategorias.filter(
+      (c) => !c.eliminado && String(c.idArea) === areaFiltro
+    );
 
     const opciones: OpcionCategoriaFiltro[] = [];
 
@@ -254,7 +261,6 @@ export default class HistorialTicketsPageComponent implements OnDestroy, OnInit 
 
     this.loading = true;
     this.haBuscado = true;
-    this.cargarTodosProveedores();
 
     const opcionCat = this.categoriaSeleccionadaKey
       ? this.opcionesCategoria.find((o) => o.key === this.categoriaSeleccionadaKey)
@@ -425,15 +431,17 @@ export default class HistorialTicketsPageComponent implements OnDestroy, OnInit 
     const datosExportar = this.ticketsFiltrados.map((t) => ({
       FOLIO: t.folio,
       'FECHA DE SOLICITUD': this.formatDate(t.fecha),
+      'FECHA FIN SOPORTE': t.fechaFinSoporte ? this.formatDate(t.fechaFinSoporte) : 'N/A',
       'FECHA DE TERMINO': t.fechaFin ? this.formatDate(t.fechaFin) : 'N/A',
       SUCURSAL: this.obtenerNombreSucursal(t.idSucursal),
       AREA: this.obtenerNombreArea(t.idArea),
       SOLICITANTE: t.solicitante ? t.solicitante.toUpperCase() : '',
       RESPONSABLE: this.obtenerNombreResponsable(t.idResponsable),
       CATEGORÍA: t.nombreCategoria || '',
-      SUBCATEGORÍA: t.idSubcategoria == null ? 'N/A' : t.nombreSubcategoria,
+      PROVEEDOR: this.getNombreProveedor(t.codProveedor) || 'N/A',
       ESTATUS: this.obtenerNombreEstatusTicket(t.idEstatusTicket),
-      CALIFICACIÓN: t.calificacionSucursal || 0,
+      'CALIFICACIÓN SUCURSAL': t.calificacionSucursal || 0,
+      'CALIFICACIÓN RESPONSABLE': t.calificacionAnalista || 0,
       DESCRIPCIÓN: this.truncateExcelText(htmlATextoPlano(t.descripcion)),
     }));
 

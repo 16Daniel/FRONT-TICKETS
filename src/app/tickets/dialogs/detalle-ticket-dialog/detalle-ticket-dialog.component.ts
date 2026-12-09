@@ -33,6 +33,8 @@ import { Responsable } from '../../../usuarios/models/responsable.model';
 import { ComitesService } from '../../services/comites.service';
 import { MensajesPendientesService } from '../../../shared/services/mensajes-pendientes.service';
 import { BitacoraComponent } from '../../../shared/components/bitacora/bitacora.component';
+import { PlaneacionCatService } from '../../../devoluciones/services/planeacion.service';
+import { ProveedorPlaneacion } from '../../../devoluciones/models/proveedor-planeacion.model';
 
 import { TicketResumenKpisComponent } from '../../components/ticket-resumen-kpis/ticket-resumen-kpis.component';
 import { TicketTabDetallesComponent } from '../../components/ticket-tab-detalles/ticket-tab-detalles.component';
@@ -75,11 +77,15 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
   categorias: any[] = [];
   estatusTickets: EstatusTicket[] = [];
   tiposSoporte: TipoSoporte[] = [];
+  proveedores: ProveedorPlaneacion[] = [];
+  private proveedoresCargados = false;
+  private cargandoProveedores = false;
 
   private statusTicketSub?: Subscription;
   private supportTypesSub?: Subscription;
   private categoriesSub?: Subscription;
   private branchesSub?: Subscription;
+  private proveedoresSub?: Subscription;
 
   constructor(
     private branchesService: SucursalesService,
@@ -92,6 +98,7 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
     public responsablesService: ResponsablesService,
     public comitesService: ComitesService,
     private mensajesPendientesService: MensajesPendientesService,
+    private planeacionCatService: PlaneacionCatService,
     private cdr: ChangeDetectorRef
   ) {
     this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!);
@@ -119,16 +126,43 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
     }
   }
 
+  private cargarProveedoresSiAplica(): void {
+    const tieneProveedor =
+      this.ticket?.codProveedor !== null &&
+      this.ticket?.codProveedor !== undefined &&
+      String(this.ticket.codProveedor).trim() !== '';
+    if (!tieneProveedor || this.proveedoresCargados || this.cargandoProveedores) {
+      return;
+    }
+
+    this.cargandoProveedores = true;
+    this.proveedoresSub?.unsubscribe();
+    this.proveedoresSub = this.planeacionCatService.getProveedoresPorModulo('TK').subscribe({
+      next: (data) => {
+        this.proveedores = Array.isArray(data) ? data : [];
+        this.proveedoresCargados = true;
+        this.cargandoProveedores = false;
+        this.cdr.markForCheck();
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.cargandoProveedores = false;
+      },
+    });
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['ticket'] && this.ticket) {
       this.tipoBitacora = 'COMENTARIO';
       this.normalizarValoresTicket();
       this.marcarNotificacionesLeidas();
+      this.cargarProveedoresSiAplica();
       this.cdr.markForCheck();
       this.cdr.detectChanges();
     }
     if (changes['showModalTicketDetail'] && this.showModalTicketDetail) {
       this.marcarNotificacionesLeidas();
+      this.cargarProveedoresSiAplica();
       this.cdr.markForCheck();
       this.cdr.detectChanges();
     }
@@ -138,6 +172,7 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
     this.tipoBitacora = 'COMENTARIO';
     this.normalizarValoresTicket();
     this.marcarNotificacionesLeidas();
+    this.cargarProveedoresSiAplica();
     this.cdr.markForCheck();
     this.cdr.detectChanges();
   }
@@ -145,6 +180,7 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
   ngOnInit(): void {
     this.normalizarValoresTicket();
     this.marcarNotificacionesLeidas();
+    this.cargarProveedoresSiAplica();
 
     this.sucursales = (this.branchesService as any).sucursales || [];
     if (!this.sucursales || this.sucursales.length === 0) {
@@ -202,6 +238,7 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
     this.supportTypesSub?.unsubscribe();
     this.categoriesSub?.unsubscribe();
     this.branchesSub?.unsubscribe();
+    this.proveedoresSub?.unsubscribe();
   }
 
   get puedeCambiarResponsable(): boolean {
