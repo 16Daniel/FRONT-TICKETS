@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, NgZone, OnDestroy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { BehaviorSubject, Observable, map } from 'rxjs';
 import {
   collection,
   collectionData,
@@ -8,10 +8,13 @@ import {
   doc,
   Firestore,
   getDocs,
+  onSnapshot,
   setDoc,
+  Unsubscribe,
 } from '@angular/fire/firestore';
 import { Rol } from '../models/rol.model';
 import {
+  evaluarPermisoParaArea,
   normalizarRolFirestore,
   normalizarRutaInicio,
   sanearReglasAreaPorPermiso,
@@ -20,10 +23,139 @@ import {
 @Injectable({
   providedIn: 'root',
 })
-export class RolesService {
+export class RolesService implements OnDestroy {
   pathName: string = 'cat_roles';
 
-  constructor(private firestore: Firestore, private http: HttpClient) {}
+  private _roles: Rol[] = [];
+  private _rolesMap = new Map<string, Rol>();
+  private _rolesSubject = new BehaviorSubject<Rol[]>([]);
+  public roles$: Observable<Rol[]> = this._rolesSubject.asObservable();
+
+  private _loaded = false;
+  private _unsubscribeRoles: Unsubscribe | null = null;
+  private _loadPromise: Promise<void> | null = null;
+  private _loadResolve: (() => void) | null = null;
+
+  public get roles(): Rol[] {
+    return this._roles;
+  }
+
+  public get loaded(): boolean {
+    return this._loaded;
+  }
+
+  constructor(
+    private firestore: Firestore,
+    private http: HttpClient,
+    private ngZone: NgZone
+  ) {
+    this.initListener();
+  }
+
+  ngOnDestroy(): void {
+    if (this._unsubscribeRoles) {
+      this._unsubscribeRoles();
+      this._unsubscribeRoles = null;
+    }
+  }
+
+  private ordenarRoles(roles: Rol[]): Rol[] {
+    return [...roles].sort((a, b) => {
+      const numA = parseInt(a.id, 10);
+      const numB = parseInt(b.id, 10);
+      if (!isNaN(numA) && !isNaN(numB)) {
+        return numA - numB;
+      }
+      return (a.nombre || '').localeCompare(b.nombre || '');
+    });
+  }
+
+  public initListener(): void {
+    if (this._unsubscribeRoles) return;
+
+    if (!this._loaded && !this._loadPromise) {
+      this._loadPromise = new Promise<void>((resolve) => {
+        this._loadResolve = resolve;
+        setTimeout(() => {
+          this._loaded = true;
+          resolve();
+        }, 3000);
+      });
+    }
+
+    const rolesCollection = collection(this.firestore, this.pathName);
+    this._unsubscribeRoles = onSnapshot(
+      rolesCollection,
+      (snapshot) => {
+        const roles = this.ordenarRoles(
+          snapshot.docs.map((d) =>
+            normalizarRolFirestore({
+              id: d.id,
+              ...(d.data() as Omit<Rol, 'id'>),
+            })
+          )
+        );
+
+        this._roles = roles;
+        this._rolesMap = new Map(roles.map((r) => [String(r.id), r]));
+        this._loaded = true;
+
+        if (this._loadResolve) {
+          this._loadResolve();
+          this._loadResolve = null;
+        }
+
+        this.ngZone.run(() => {
+          this._rolesSubject.next(this._roles);
+        });
+      },
+      (error) => {
+        console.error('[RolesService] Error al escuchar cat_roles:', error);
+        this._loaded = true;
+        if (this._loadResolve) {
+          this._loadResolve();
+          this._loadResolve = null;
+        }
+      }
+    );
+  }
+
+  public async ensureLoaded(): Promise<void> {
+    this.initListener();
+    if (this._loaded) return;
+    if (this._loadPromise) {
+      await this._loadPromise;
+    }
+  }
+
+  public tienePermisoParaArea(
+    idRol: string | number | null | undefined,
+    permiso: string,
+    idAreaUsuario?: string | number | null
+  ): boolean {
+    const rolId = String(idRol ?? '').trim();
+    if (!rolId) return false;
+
+    const rol = this._rolesMap.get(rolId);
+    if (!rol) return false;
+
+    const permisosSet = new Set<string>(Array.isArray(rol.permisos) ? rol.permisos : []);
+    return evaluarPermisoParaArea(
+      permiso,
+      permisosSet,
+      rol.reglasAreaPorPermiso,
+      idAreaUsuario
+    );
+  }
+
+  public obtenerRolesConPermiso(
+    permiso: string,
+    idArea?: string | number | null
+  ): string[] {
+    return this._roles
+      .filter((rol) => this.tienePermisoParaArea(rol.id, permiso, idArea))
+      .map((rol) => String(rol.id));
+  }
 
   /**
    * Obtiene los roles directamente desde Firestore (única fuente de la verdad).
@@ -32,16 +164,7 @@ export class RolesService {
     const rolesCollection = collection(this.firestore, this.pathName);
     return (collectionData(rolesCollection, { idField: 'id' }) as Observable<Rol[]>).pipe(
       map((roles) =>
-        (roles || [])
-          .map((rol) => normalizarRolFirestore(rol))
-          .sort((a, b) => {
-            const numA = parseInt(a.id, 10);
-            const numB = parseInt(b.id, 10);
-            if (!isNaN(numA) && !isNaN(numB)) {
-              return numA - numB;
-            }
-            return (a.nombre || '').localeCompare(b.nombre || '');
-          })
+        this.ordenarRoles((roles || []).map((rol) => normalizarRolFirestore(rol)))
       )
     );
   }

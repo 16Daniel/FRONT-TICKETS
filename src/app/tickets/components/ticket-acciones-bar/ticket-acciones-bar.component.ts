@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Timestamp } from '@angular/fire/firestore';
 import { MessageService } from 'primeng/api';
 import { Ticket } from '../../models/ticket.model';
@@ -11,12 +11,13 @@ import { Categoria } from '../../models/categoria.model';
 import { Subcategoria } from '../../interfaces/subcategoria.interface';
 import { AreasService } from '../../../areas/services/areas.service';
 import { WhatsappService } from '../../../areas/services/whatsapp.service';
-import { firstValueFrom, take } from 'rxjs';
+import { firstValueFrom, Subscription, take } from 'rxjs';
 import { environment } from '../../../../environments/environments';
 import { SucursalesService } from '../../../sucursales/services/sucursales.service';
 import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { BitacoraService } from '../../../shared/services/bitacora.service';
 import { Bitacora } from '../../../shared/interfaces/bitacora.model';
+import { AccessControlService } from '../../../shared/services/access-control.service';
 
 @Component({
   selector: 'app-ticket-acciones-bar',
@@ -25,9 +26,12 @@ import { Bitacora } from '../../../shared/interfaces/bitacora.model';
   templateUrl: './ticket-acciones-bar.component.html',
   styleUrl: './ticket-acciones-bar.component.scss',
 })
-export class TicketAccionesBarComponent {
+export class TicketAccionesBarComponent implements OnInit, OnDestroy {
   @Input() ticket!: Ticket;
   @Input() usuario!: Usuario;
+
+  private readonly permisoSoporteAnalista = 'tickets.inicio_analista.ver';
+  private permisosSub?: Subscription;
 
   constructor(
     private ticketsService: TicketsService,
@@ -38,8 +42,25 @@ export class TicketAccionesBarComponent {
     private whatsappService: WhatsappService,
     private branchesService: SucursalesService,
     private UsuariosService: UsuariosService,
-    private bitacoraService: BitacoraService
+    private bitacoraService: BitacoraService,
+    private accessControl: AccessControlService,
+    private cdr: ChangeDetectorRef
   ) {}
+
+  ngOnInit(): void {
+    this.accessControl.inicializarEscuchaUsuario();
+    this.permisosSub = this.accessControl.permisos$.subscribe(() => {
+      this.cdr.markForCheck();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.permisosSub?.unsubscribe();
+  }
+
+  get puedeDarSoporteTicket(): boolean {
+    return this.accessControl.can(this.permisoSoporteAnalista);
+  }
 
   get hasVisibleActions(): boolean {
     return (
@@ -79,7 +100,7 @@ export class TicketAccionesBarComponent {
 
   get showBtnTrabajar(): boolean {
     return (
-      ['4', '7'].includes(String(this.usuario?.idRol)) &&
+      this.puedeDarSoporteTicket &&
       !!this.ticket?.idEstatusTicket &&
       ['1', '4', '6'].includes(this.ticket.idEstatusTicket)
     );
@@ -87,7 +108,7 @@ export class TicketAccionesBarComponent {
 
   get showBtnValidar(): boolean {
     return (
-      ['4', '7'].includes(String(this.usuario?.idRol)) &&
+      this.puedeDarSoporteTicket &&
       this.ticket?.idEstatusTicket === '2'
     );
   }

@@ -93,10 +93,6 @@ export class FormularioNodoCategoriaComponent implements OnInit, OnChanges, OnDe
 
   ngOnInit(): void {
     this.cargarAnalistasArea();
-    this.usuariosSub = this.usuariosService.usuarios$.subscribe(() => {
-      this.cargarAnalistasArea();
-      this.cdr.detectChanges();
-    });
 
     if (this.modo === 'editar' && this.nodoEditar) {
       this.nombre = this.nodoEditar.nombre || '';
@@ -162,18 +158,25 @@ export class FormularioNodoCategoriaComponent implements OnInit, OnChanges, OnDe
   }
 
   private cargarAnalistasArea(): void {
+    this.usuariosSub?.unsubscribe();
     if (!this.idArea) {
       this.analistasArea = [];
       return;
     }
 
-    this.analistasArea = this.usuariosService
-      .obtenerAnalistasPorArea(this.idArea)
-      .map((u) => ({
-        id: String(u.id),
-        nombreCompleto: `${u.nombre} ${u.apellidoP || ''}`.trim(),
-      }))
-      .sort((a, b) => a.nombreCompleto.localeCompare(b.nombreCompleto, 'es', { sensitivity: 'base' }));
+    this.usuariosSub = this.usuariosService
+      .obtenerUsuariosSoporte(this.idArea)
+      .subscribe((usuarios) => {
+        this.analistasArea = usuarios
+          .map((u) => ({
+            id: String(u.id),
+            nombreCompleto: `${u.nombre} ${u.apellidoP || ''}`.trim(),
+          }))
+          .sort((a, b) =>
+            a.nombreCompleto.localeCompare(b.nombreCompleto, 'es', { sensitivity: 'base' })
+          );
+        this.cdr.detectChanges();
+      });
   }
 
   get nombresSoporteHeredado(): string {

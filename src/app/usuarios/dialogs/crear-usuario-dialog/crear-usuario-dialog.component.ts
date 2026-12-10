@@ -82,6 +82,13 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
     return String(this.usuarioEnSesion?.idArea ?? '').trim();
   }
 
+  get esRolSoporteSeleccionado(): boolean {
+    return this.UsuariosService.esRolDeSoporteParaArea(
+      this.usuario?.idRol,
+      this.usuario?.idArea
+    );
+  }
+
   ngOnInit(): void {
     this.usuario.idRol = this.usuario.idRol ? String(this.usuario.idRol) : '';
     this.usuario.idArea = this.usuario.idArea ? String(this.usuario.idArea) : '';
@@ -268,10 +275,17 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
     try {
       await this.UsuariosService.update(this.usuario.id, { ...this.usuario });
 
+      const eraSoporteDelArea = this.UsuariosService.esRolDeSoporteParaArea(
+        this.rolOriginal,
+        this.areaOriginal
+      );
+      const esSoporteAhora = this.UsuariosService.esRolDeSoporteParaArea(
+        this.usuario.idRol,
+        this.usuario.idArea
+      );
       const dejoDeSerAnalistaDelArea =
-        this.rolOriginal === '4' &&
-        (String(this.usuario.idRol) !== '4' ||
-          String(this.usuario.idArea) !== this.areaOriginal);
+        eraSoporteDelArea &&
+        (!esSoporteAhora || String(this.usuario.idArea) !== this.areaOriginal);
 
       if (dejoDeSerAnalistaDelArea) {
         await Promise.all([

@@ -10,6 +10,7 @@ import { Usuario } from '../../../usuarios/models/usuario.model';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { TablaDispositivosSucursalComponent } from '../../../mantenimientos/components/tabla-dispositivos-sucursal/tabla-dispositivos-sucursal.component';
 import { UsuarioSucursalService } from '../../../sucursales/services/usuario-sucursal.service';
+import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { AcordeonTicketsPorPrioridadComponent } from '../acordeon-tickets-por-prioridad/acordeon-tickets-por-prioridad.component';
 
 @Component({
@@ -40,6 +41,7 @@ export class AcordeonTicketsPorUsuarioComponent implements OnInit, OnDestroy {
 
   constructor(
     private usuarioSucursalService: UsuarioSucursalService,
+    private usuariosService: UsuariosService,
     private cdr: ChangeDetectorRef
   ) { }
 
@@ -63,11 +65,12 @@ export class AcordeonTicketsPorUsuarioComponent implements OnInit, OnDestroy {
       return this.sucursales;
     }
 
-    if (String(this.usuarioAgrupacion.idRol) === '4') {
-      const areaId =
-        this.idArea && String(this.idArea) !== '0'
-          ? this.idArea
-          : this.usuarioAgrupacion.idArea;
+    const areaId =
+      this.idArea && String(this.idArea) !== '0'
+        ? this.idArea
+        : this.usuarioAgrupacion.idArea;
+
+    if (this.usuariosService.esUsuarioDeSoporte(this.usuarioAgrupacion, areaId)) {
       const idsSoporte = this.usuarioSucursalService.obtenerSucursalesPorUsuario(
         'SOPORTE',
         String(this.usuarioAgrupacion.id),
