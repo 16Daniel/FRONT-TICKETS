@@ -63,6 +63,7 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
   idNodoParaAgregar: string | null = null;
   idNodoEnEdicion: string | null = null;
   analistasNombreMap: Record<string, string> = {};
+  private usuariosSoporte: Usuario[] = [];
 
   private subscripcionAreas?: Subscription;
   private subscripcionCategorias?: Subscription;
@@ -111,17 +112,23 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
   }
 
   private cargarUsuariosArea(): void {
-    this.subscripcionUsuarios = this.usuariosService.usuarios$.subscribe(() => {
-      this.actualizarMapaAnalistas();
-      this.cdr.detectChanges();
-    });
+    this.subscripcionUsuarios = this.usuariosService
+      .obtenerUsuariosSoporte()
+      .subscribe((usuarios) => {
+        this.usuariosSoporte = usuarios;
+        this.actualizarMapaAnalistas();
+        this.cdr.detectChanges();
+      });
   }
 
   private actualizarMapaAnalistas(): void {
     const mapa: Record<string, string> = {};
     if (this.areaSeleccionadaId) {
-      for (const u of this.usuariosService.obtenerAnalistasPorArea(this.areaSeleccionadaId)) {
-        mapa[String(u.id)] = `${u.nombre} ${u.apellidoP || ''}`.trim();
+      const areaId = String(this.areaSeleccionadaId);
+      for (const u of this.usuariosSoporte) {
+        if (String(u.idArea) === areaId) {
+          mapa[String(u.id)] = `${u.nombre} ${u.apellidoP || ''}`.trim();
+        }
       }
     }
     this.analistasNombreMap = mapa;

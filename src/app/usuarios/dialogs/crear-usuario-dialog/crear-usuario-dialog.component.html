@@ -162,7 +162,7 @@
                 <small *ngIf="formSucursalCtrl.invalid && formSucursalCtrl.touched" class="p-error d-block mt-1">
                     Campo requerido.
                 </small>
-                <div *ngIf="usuario.idRol == '4'" class="soporte-info-hint mt-2">
+                <div *ngIf="esRolSoporteSeleccionado" class="soporte-info-hint mt-2">
                     <i class="bx bx-info-circle"></i>
                     <span>Las sucursales a las que este analista brinda soporte se asignan desde el módulo de <strong>Sucursales</strong>.</span>
                 </div>

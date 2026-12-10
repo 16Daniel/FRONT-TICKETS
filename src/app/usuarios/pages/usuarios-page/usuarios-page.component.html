@@ -81,7 +81,7 @@
                   </td>
                   <td>
                       <div class="d-flex justify-content-center align-items-center gap-2">
-                          <button *ngIf="String(usuario.idRol) === '4'" class="btn-action-table btn-action-branches" (click)="abrirModalSucursalesAsignadas(usuario)"
+                          <button *ngIf="esUsuarioSoporte(usuario)" class="btn-action-table btn-action-branches" (click)="abrirModalSucursalesAsignadas(usuario)"
                               pTooltip="VER ASIGNACIONES DE SOPORTE" tooltipPosition="top">
                               <i class="bx bx-store-alt"></i>
                           </button>

@@ -97,7 +97,7 @@ export class UmbralRecurrenciasPageComponent implements OnInit, OnDestroy {
 
   private cargarUsuariosPorArea(): void {
     this.subscripcionUsuarios?.unsubscribe();
-    this.subscripcionUsuarios = this.UsuariosService.getUsuariosPorRol(['4'], this.areaSeleccionadaId).subscribe(usuarios => {
+    this.subscripcionUsuarios = this.UsuariosService.obtenerUsuariosSoporte(this.areaSeleccionadaId).subscribe(usuarios => {
       this.usuariosRol4 = usuarios.map(u => ({
         ...u,
         nombreCompleto: `${u.nombre} ${u.apellidoP} ${u.apellidoM}`.trim()

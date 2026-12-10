@@ -43,6 +43,7 @@ export class CrearSucursalDialogComponent implements OnInit, OnDestroy {
   analistasPorArea: Record<string, { id: string; nombreCompleto: string }[]> = {};
   analistasNombreMap: Record<string, string> = {};
   soporteBorradorPorArea: Record<string, BorradorSoporteArea> = {};
+  private usuariosSoporte: Usuario[] = [];
   private areasModificadas = new Set<string>();
 
   private areasSub?: Subscription;
@@ -120,7 +121,8 @@ export class CrearSucursalDialogComponent implements OnInit, OnDestroy {
   }
 
   private cargarUsuarios(): void {
-    this.usuariosSub = this.usuariosService.usuarios$.subscribe(() => {
+    this.usuariosSub = this.usuariosService.obtenerUsuariosSoporte().subscribe((usuarios) => {
+      this.usuariosSoporte = usuarios;
       this.reconstruirAnalistasPorArea();
       this.sincronizarBorradoresNoModificados();
       this.cdr.detectChanges();
@@ -137,18 +139,23 @@ export class CrearSucursalDialogComponent implements OnInit, OnDestroy {
   private reconstruirAnalistasPorArea(): void {
     const mapaPorArea: Record<string, { id: string; nombreCompleto: string }[]> = {};
     const nombres: Record<string, string> = {};
+    const areasActivasIds = new Set(this.areas.map((a) => String(a.id)));
 
-    for (const area of this.areas) {
-      const areaId = String(area.id);
-      const analistas = this.usuariosService.obtenerAnalistasPorArea(areaId);
-      mapaPorArea[areaId] = analistas
-        .map((u) => {
-          const id = String(u.id);
-          const nombreCompleto = `${u.nombre} ${u.apellidoP}`.trim();
-          nombres[id] = nombreCompleto;
-          return { id, nombreCompleto };
-        })
-        .sort((a, b) => a.nombreCompleto.localeCompare(b.nombreCompleto));
+    for (const areaId of areasActivasIds) {
+      mapaPorArea[areaId] = [];
+    }
+
+    for (const u of this.usuariosSoporte) {
+      const areaId = String(u.idArea ?? '').trim();
+      if (!areasActivasIds.has(areaId)) continue;
+      const id = String(u.id);
+      const nombreCompleto = `${u.nombre} ${u.apellidoP}`.trim();
+      nombres[id] = nombreCompleto;
+      mapaPorArea[areaId].push({ id, nombreCompleto });
+    }
+
+    for (const areaId of areasActivasIds) {
+      mapaPorArea[areaId].sort((a, b) => a.nombreCompleto.localeCompare(b.nombreCompleto));
     }
 
     this.analistasPorArea = mapaPorArea;
