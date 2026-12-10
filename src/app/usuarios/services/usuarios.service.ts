@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, map } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subscription, map } from 'rxjs';
 import {
   addDoc,
   arrayUnion,
@@ -13,11 +13,14 @@ import {
 import { Usuario } from '../models/usuario.model';
 import { Auth, createUserWithEmailAndPassword } from '@angular/fire/auth';
 import { UsuarioSucursalService } from '../../sucursales/services/usuario-sucursal.service';
+import { RolesService } from '../../roles/services/roles.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UsuariosService {
+  public static readonly PERMISO_SOPORTE_TICKETS = 'tickets.inicio_analista.ver';
+
   pathName: string = 'usuarios';
 
   private _usuarios: Usuario[] = [];
@@ -25,6 +28,7 @@ export class UsuariosService {
   public usuarios$: Observable<Usuario[]> = this._usuariosSubject.asObservable();
 
   private _unsubscribe: (() => void) | null = null;
+  private _rolesSub: Subscription | null = null;
   private _loaded: boolean = false;
 
   public get usuarios(): Usuario[] {
@@ -34,9 +38,15 @@ export class UsuariosService {
   constructor(
     private firestore: Firestore,
     private auth: Auth,
-    private usuarioSucursalService: UsuarioSucursalService
+    private usuarioSucursalService: UsuarioSucursalService,
+    private rolesService: RolesService
   ) {
     this.initListener();
+    this._rolesSub = this.rolesService.roles$.subscribe(() => {
+      if (this._loaded) {
+        this._usuariosSubject.next(this._usuarios);
+      }
+    });
   }
 
   public initListener(): void {
@@ -87,16 +97,51 @@ export class UsuariosService {
     );
   }
 
-  obtenerAnalistasPorArea(idArea: string | number): Usuario[] {
-    if (idArea === null || idArea === undefined || idArea === '') {
-      return [];
-    }
+  async ensureRolesLoaded(): Promise<void> {
+    await this.rolesService.ensureLoaded();
+  }
 
-    return this._usuarios.filter(
-      (u) =>
-        !u.eliminado &&
-        String(u.idRol) === '4' &&
-        String(u.idArea) === String(idArea)
+  esRolDeSoporteParaArea(
+    idRol: string | number | null | undefined,
+    idArea?: string | number | null
+  ): boolean {
+    return this.rolesService.tienePermisoParaArea(
+      idRol,
+      UsuariosService.PERMISO_SOPORTE_TICKETS,
+      idArea
+    );
+  }
+
+  esUsuarioDeSoporte(
+    usuario: Pick<Usuario, 'idRol' | 'idArea' | 'eliminado'> | null | undefined,
+    idAreaEvaluar?: string | number | null
+  ): boolean {
+    if (!usuario || usuario.eliminado) return false;
+    const area =
+      idAreaEvaluar !== undefined &&
+      idAreaEvaluar !== null &&
+      String(idAreaEvaluar).trim() !== ''
+        ? idAreaEvaluar
+        : usuario.idArea;
+    return this.esRolDeSoporteParaArea(usuario.idRol, area);
+  }
+
+  obtenerUsuariosSoporte(idArea?: string): Observable<Usuario[]> {
+    const areaFiltro =
+      idArea !== undefined && idArea !== null ? String(idArea).trim() : '';
+    const filtrarArea = Boolean(areaFiltro && areaFiltro !== '0');
+
+    return combineLatest([this.usuarios$, this.rolesService.roles$]).pipe(
+      map(([usuarios]) =>
+        usuarios.filter((u) => {
+          if (u.eliminado) return false;
+          const areaOk = filtrarArea ? String(u.idArea) === areaFiltro : true;
+          return (
+            areaOk &&
+            this.esUsuarioDeSoporte(u, filtrarArea ? areaFiltro : u.idArea)
+          );
+        })
+      )
     );
   }
 
@@ -109,8 +154,8 @@ export class UsuariosService {
         (u) =>
           String(u.id) === String(idUsuario) &&
           !u.eliminado &&
-          String(u.idRol) === '4' &&
-          String(u.idArea) === String(idArea)
+          String(u.idArea) === String(idArea) &&
+          this.esUsuarioDeSoporte(u, idArea)
       ) || null
     );
   }
@@ -253,9 +298,9 @@ export class UsuariosService {
       const guardias = this._usuarios.filter(
         (u) =>
           !u.eliminado &&
-          String(u.idRol) === '4' &&
           String(u.idArea) === String(idArea) &&
-          u.esGuardia === true
+          u.esGuardia === true &&
+          this.esUsuarioDeSoporte(u, idArea)
       );
       for (const guardia of guardias) {
         agregarSiNoExiste(guardia);
@@ -303,9 +348,9 @@ export class UsuariosService {
       const guardias = this._usuarios.filter(
         (u) =>
           !u.eliminado &&
-          String(u.idRol) === '4' &&
           String(u.idArea) === String(idArea) &&
-          u.esGuardia === true
+          u.esGuardia === true &&
+          this.esUsuarioDeSoporte(u, idArea)
       );
       for (const guardia of guardias) {
         agregarSiNoExiste(guardia);
@@ -366,6 +411,10 @@ export class UsuariosService {
     if (this._unsubscribe) {
       this._unsubscribe();
       this._unsubscribe = null;
+    }
+    if (this._rolesSub) {
+      this._rolesSub.unsubscribe();
+      this._rolesSub = null;
     }
   }
 }

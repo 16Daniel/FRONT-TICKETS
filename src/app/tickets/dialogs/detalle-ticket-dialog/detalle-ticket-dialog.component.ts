@@ -256,18 +256,20 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
         : '');
     const filtrarArea = Boolean(areaObjetivo && areaObjetivo !== '0');
 
+    await this.usuariosService.ensureRolesLoaded();
+
     let usuariosSoporte = this.usuariosService.usuarios.filter(
       (u) =>
         !u.eliminado &&
-        String(u.idRol) === '4' &&
-        (!filtrarArea || String(u.idArea) === areaObjetivo)
+        (!filtrarArea || String(u.idArea) === areaObjetivo) &&
+        this.usuariosService.esUsuarioDeSoporte(u, filtrarArea ? areaObjetivo : u.idArea)
     );
 
     if (usuariosSoporte.length === 0) {
       try {
         usuariosSoporte = await firstValueFrom(
           this.usuariosService
-            .getUsuariosPorRol(['4'], filtrarArea ? areaObjetivo : undefined)
+            .obtenerUsuariosSoporte(filtrarArea ? areaObjetivo : undefined)
             .pipe(take(1))
         );
       } catch (error) {

@@ -346,8 +346,7 @@ export class AdminAreaTabComponent implements OnInit, OnDestroy {
   }
 
   obtenerUsuariosHelp() {
-    this.subscripcionUsuarios = this.UsuariosService.getUsuariosPorRol(
-      ['4', '7'],
+    this.subscripcionUsuarios = this.UsuariosService.obtenerUsuariosSoporte(
       this.esVistaGlobal ? undefined : this.idArea
     ).subscribe(usuarios => this.usuariosHelp = usuarios);
   }

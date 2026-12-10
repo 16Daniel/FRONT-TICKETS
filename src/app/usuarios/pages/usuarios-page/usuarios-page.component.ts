@@ -236,8 +236,12 @@ export default class UsuariosPageComponent implements OnDestroy, OnInit {
     }
   }
 
+  esUsuarioSoporte(usuario: Usuario): boolean {
+    return this.UsuariosService.esUsuarioDeSoporte(usuario);
+  }
+
   obtenerSucursalesSoporte(usuario: Usuario): string[] {
-    if (String(usuario.idRol) !== '4' || !usuario.id) return [];
+    if (!this.esUsuarioSoporte(usuario) || !usuario.id) return [];
     const ids = this.usuarioSucursalService.obtenerSucursalesPorUsuario(
       'SOPORTE',
       String(usuario.id),
@@ -249,7 +253,7 @@ export default class UsuariosPageComponent implements OnDestroy, OnInit {
   }
 
   obtenerTooltipSoporte(usuario: Usuario): string {
-    if (String(usuario.idRol) !== '4' || !usuario.id) {
+    if (!this.esUsuarioSoporte(usuario) || !usuario.id) {
       return 'Sin sucursales de soporte asignadas';
     }
     const detalle = this.usuarioSucursalService.obtenerDetalleSucursalesPorUsuario(
