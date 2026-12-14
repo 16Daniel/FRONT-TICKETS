@@ -1,10 +1,13 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TooltipModule } from 'primeng/tooltip';
+import { Subscription } from 'rxjs';
 
 import { Ticket } from '../../models/ticket.model';
 import { Compra } from '../../../compras/models/compra.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
+import { UsuarioSucursalService } from '../../../sucursales/services/usuario-sucursal.service';
+import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 
 @Component({
   selector: 'app-iconos-notificaciones-tickets',
@@ -13,22 +16,85 @@ import { Usuario } from '../../../usuarios/models/usuario.model';
   templateUrl: './iconos-notificaciones-tickets.component.html',
   styleUrl: './iconos-notificaciones-tickets.component.scss'
 })
-export class IconosNotificacionesTicketsComponent implements OnInit {
+export class IconosNotificacionesTicketsComponent implements OnInit, OnDestroy {
   @Input() tickets: Ticket[] = [];
   @Input() compras: Compra[] = [];
   @Input() usuario?: Usuario | any;
+  @Input() idArea?: string;
 
   loggedUser: Usuario | any;
+  private usuarioSucursalSub?: Subscription;
+
+  constructor(
+    private usuarioSucursalService: UsuarioSucursalService,
+    private usuariosService: UsuariosService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
-    this.loggedUser = JSON.parse(localStorage.getItem('rwuserdatatk')!);
+    try {
+      const rawUser = localStorage.getItem('rwuserdatatk');
+      this.loggedUser = rawUser ? JSON.parse(rawUser) : null;
+    } catch {
+      this.loggedUser = null;
+    }
+
+    this.usuarioSucursalSub = this.usuarioSucursalService.usuarioSucursal$.subscribe(() => {
+      this.cdr.markForCheck();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.usuarioSucursalSub?.unsubscribe();
   }
 
   /**
-   * Devuelve los ids de sucursales del usuario (solo si se pasó un usuario para filtrar)
+   * Evalúa si un ticket pertenece al usuario filtrado (si se proporcionó @Input() usuario).
+   * Soporta analistas (usuarioSucursalService + responsable/involucrados), guardia, sucursal (idSucursal) y formato legado (sucursales[]).
    */
-  private get sucursalesUsuario(): string[] {
-    return this.usuario?.sucursales?.map((s: any) => s.id) ?? [];
+  private cumpleFiltroUsuario(tk: Ticket): boolean {
+    if (!this.usuario) return true;
+
+    if (this.usuario.esGuardia || String(this.usuario.idRol) === '7') {
+      return true;
+    }
+
+    const idSucursalTicket = String(tk.idSucursal ?? '');
+    const idUsuarioStr = String(this.usuario.id ?? '');
+    const areaObjetivo =
+      this.idArea && String(this.idArea) !== '0'
+        ? String(this.idArea)
+        : (this.usuario.idArea ? String(this.usuario.idArea) : undefined);
+
+    if (this.usuariosService.esUsuarioDeSoporte(this.usuario, areaObjetivo)) {
+      const idsSoporte = this.usuarioSucursalService.obtenerSucursalesPorUsuario(
+        'SOPORTE',
+        idUsuarioStr,
+        areaObjetivo
+      );
+      if (idsSoporte.includes(idSucursalTicket)) return true;
+      if (idUsuarioStr && String(tk.idResponsable ?? '') === idUsuarioStr) return true;
+      if (
+        idUsuarioStr &&
+        Array.isArray(tk.idInvolucrados) &&
+        tk.idInvolucrados.map(String).includes(idUsuarioStr)
+      ) {
+        return true;
+      }
+      return false;
+    }
+
+    if (this.usuario.idSucursal != null && String(this.usuario.idSucursal).trim() !== '') {
+      return idSucursalTicket === String(this.usuario.idSucursal);
+    }
+
+    if (Array.isArray(this.usuario.sucursales) && this.usuario.sucursales.length > 0) {
+      return this.usuario.sucursales
+        .map((s: any) => String(s?.id ?? s))
+        .includes(idSucursalTicket);
+    }
+
+    return true;
   }
 
   /**
@@ -37,13 +103,9 @@ export class IconosNotificacionesTicketsComponent implements OnInit {
   get ticketsNotificacionTerminadoAdmin() {
     if (this.tickets.length === 0) return 0;
 
-    return this.tickets.filter(tk => {
-      const cumpleEstatus = tk.idEstatusTicket === '3';
-      const cumpleSucursal = this.usuario
-        ? this.sucursalesUsuario.includes(tk.idSucursal)
-        : true; // ✅ si no hay usuario, no filtra por sucursal
-      return cumpleEstatus && cumpleSucursal;
-    }).length;
+    return this.tickets.filter(
+      (tk) => String(tk.idEstatusTicket) === '3' && this.cumpleFiltroUsuario(tk)
+    ).length;
   }
 
   /**
@@ -52,13 +114,9 @@ export class IconosNotificacionesTicketsComponent implements OnInit {
   get ticketsNotificacionPorValidar() {
     if (this.tickets.length === 0) return 0;
 
-    return this.tickets.filter(tk => {
-      const cumpleEstatus = tk.idEstatusTicket === '7';
-      const cumpleSucursal = this.usuario
-        ? this.sucursalesUsuario.includes(tk.idSucursal)
-        : true;
-      return cumpleEstatus && cumpleSucursal;
-    }).length;
+    return this.tickets.filter(
+      (tk) => String(tk.idEstatusTicket) === '7' && this.cumpleFiltroUsuario(tk)
+    ).length;
   }
 
   /**
@@ -67,13 +125,9 @@ export class IconosNotificacionesTicketsComponent implements OnInit {
   get ticketsNotificacionNuevo() {
     if (this.tickets.length === 0) return 0;
 
-    return this.tickets.filter(tk => {
-      const cumpleEstatus = tk.idEstatusTicket === '1';
-      const cumpleSucursal = this.usuario
-        ? this.sucursalesUsuario.includes(tk.idSucursal)
-        : true;
-      return cumpleEstatus && cumpleSucursal;
-    }).length;
+    return this.tickets.filter(
+      (tk) => String(tk.idEstatusTicket) === '1' && this.cumpleFiltroUsuario(tk)
+    ).length;
   }
 
   /**
@@ -82,13 +136,9 @@ export class IconosNotificacionesTicketsComponent implements OnInit {
   get ticketsNotificacionTrabajando() {
     if (this.tickets.length === 0) return 0;
 
-    return this.tickets.filter(tk => {
-      const cumpleEstatus = tk.idEstatusTicket === '2';
-      const cumpleSucursal = this.usuario
-        ? this.sucursalesUsuario.includes(tk.idSucursal)
-        : true;
-      return cumpleEstatus && cumpleSucursal;
-    }).length;
+    return this.tickets.filter(
+      (tk) => String(tk.idEstatusTicket) === '2' && this.cumpleFiltroUsuario(tk)
+    ).length;
   }
 
   /**
@@ -97,8 +147,9 @@ export class IconosNotificacionesTicketsComponent implements OnInit {
   get ticketsNotificacionComprando() {
     if (this.compras.length === 0) return 0;
 
-    return this.compras.filter(compra => {
-      return compra.idEstatusCompra === '1' || compra.idEstatusCompra === '2';
+    return this.compras.filter((compra) => {
+      const estatus = String(compra.idEstatusCompra);
+      return estatus === '1' || estatus === '2';
     }).length;
   }
 }

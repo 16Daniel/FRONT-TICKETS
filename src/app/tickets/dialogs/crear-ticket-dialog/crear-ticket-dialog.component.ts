@@ -83,6 +83,7 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
   @Input() mostrarModalGenerateTicket: boolean = false;
   @Input() idArea: string = '0';
   @Input() ticketrapido: boolean = false;
+  @Input() desdeMisTickets: boolean = false;
   @Output() closeEvent = new EventEmitter<boolean>();
   @ViewChild('editorDescripcion') editorDescripcion?: Editor;
 
@@ -129,8 +130,17 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
   }
 
   get puedeSeleccionarArea(): boolean {
+    if (this.desdeActivoFijo) return false;
+    if (this.desdeMisTickets) return true;
     const idRol = String(this.usuarioActivo?.idRol ?? '').trim();
     return idRol === '1' || idRol === '2';
+  }
+
+  get puedeSeleccionarSucursal(): boolean {
+    if (this.desdeActivoFijo) return false;
+    if (this.desdeMisTickets) return false;
+    const idRol = String(this.usuarioActivo?.idRol ?? '').trim();
+    return idRol !== '2' && idRol !== '3';
   }
 
   get idAreaUsuarioConfigurada(): string {
@@ -305,6 +315,10 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
   private obtenerIdAreaInicial(): string {
     if (this.desdeActivoFijo && this.activoFijo?.idArea) {
       return String(this.activoFijo.idArea);
+    }
+
+    if (this.desdeMisTickets) {
+      return '';
     }
 
     if (!this.puedeSeleccionarArea) {
@@ -488,6 +502,11 @@ export class CrearTicketDialogComponent implements OnInit, OnDestroy {
         control.markAsTouched();
       });
       this.showMessage('error', 'Error', 'Campos requeridos incompletos');
+      return;
+    }
+
+    if (!this.ticket.idSucursal) {
+      this.showMessage('error', 'Sucursal requerida', 'No hay una sucursal o departamento seleccionado para crear el ticket');
       return;
     }
 
