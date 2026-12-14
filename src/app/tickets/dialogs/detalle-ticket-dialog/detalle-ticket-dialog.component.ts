@@ -71,6 +71,7 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
 
   usuario: Usuario;
   responsableTarea: Responsable | null;
+  readonly moduloBitacora: Bitacora['modulo'] = 'TICKETS';
   tipoBitacora: Bitacora['tipo'] = 'COMENTARIO';
 
   sucursales: any[] = [];

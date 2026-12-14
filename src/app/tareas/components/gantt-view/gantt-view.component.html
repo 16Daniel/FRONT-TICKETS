@@ -1,0 +1,103 @@
+<div class="gantt-panel-card">
+  <!-- Header del panel Gantt -->
+  <div class="gantt-panel-header">
+    <div class="gantt-title-group">
+      <i class="bx bx-bar-chart-alt-2"></i>
+      <span>CRONOGRAMA GANTT</span>
+      <span class="count-pill">{{ tareasActivas().length }}</span>
+    </div>
+
+    <div class="gantt-controls">
+      <div class="gantt-legend">
+        <span class="leg-item"><span class="dot dot-info"></span>Inicial (&lt;40%)</span>
+        <span class="leg-item"><span class="dot dot-warn"></span>Avance (40–79%)</span>
+        <span class="leg-item"><span class="dot dot-done"></span>Completado / ≥80%</span>
+      </div>
+
+      <button type="button" class="btn-today" (click)="scrollToToday()">
+        <i class="bx bx-target-lock"></i>
+        <span>Ir a hoy</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenido Gantt -->
+  <div *ngIf="rows().length > 0; else emptyGantt" class="gantt-wrapper" [style.--cell-width.px]="CELL_WIDTH">
+    <div class="gantt-scroll-container" #scrollContainer>
+      <!-- Columna fija izquierda -->
+      <div class="task-list">
+        <div class="header-cell">ACTIVIDAD</div>
+
+        @for (row of rows(); track row.id) {
+          <div
+            class="task-cell"
+            [class.is-subtask]="row.esSubtarea"
+            [style.padding-left.px]="12 + row.nivel * 18"
+            (click)="seleccionarTarea.emit(row.tareaRaiz)">
+
+            <button
+              *ngIf="row.tieneHijos"
+              type="button"
+              class="btn-gantt-expand"
+              (click)="toggleExpandir(row.id, $event)">
+              <i class="bx" [ngClass]="estaExpandido(row.id) ? 'bx-chevron-down' : 'bx-chevron-right'"></i>
+            </button>
+            <span *ngIf="!row.tieneHijos" class="expand-spacer"></span>
+
+            <span class="status-dot" [ngClass]="'st-' + row.idEstatus"></span>
+
+            <span class="task-title" [pTooltip]="row.titulo" tooltipPosition="top">
+              {{ row.titulo }}
+            </span>
+
+            <span class="task-pct">{{ row.porcentaje }}%</span>
+          </div>
+        }
+      </div>
+
+      <!-- Grid de días -->
+      <div class="timeline-grid">
+        <div class="header-row">
+          @for (day of timeline(); track day.getTime()) {
+            <div class="day-cell" [class.today]="isToday(day)" [class.weekend]="isWeekend(day)">
+              <span class="day-num">{{ day | date:'dd' }}</span>
+              <small class="day-month">{{ day | date:'MMM' }}</small>
+            </div>
+          }
+        </div>
+
+        <div class="rows-container">
+          <div class="grid-background">
+            @for (day of timeline(); track day.getTime()) {
+              <div class="grid-column" [class.today-column]="isToday(day)" [class.weekend-col]="isWeekend(day)"></div>
+            }
+          </div>
+
+          @for (row of rows(); track row.id) {
+            <div class="task-row" [class.is-subtask]="row.esSubtarea">
+              <div
+                class="task-bar"
+                [class.bar-subtask]="row.esSubtarea"
+                [style.left.px]="row.startOffset * CELL_WIDTH + 3"
+                [style.width.px]="row.durationDays * CELL_WIDTH - 6"
+                [style.background-color]="getBarColor(row.porcentaje, row.idEstatus)"
+                [pTooltip]="row.titulo + ' (' + row.porcentaje + '%)'"
+                tooltipPosition="top"
+                (click)="seleccionarTarea.emit(row.tareaRaiz)">
+                <span class="bar-label" *ngIf="row.durationDays >= 2">{{ row.porcentaje }}%</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #emptyGantt>
+    <div class="gantt-empty">
+      <i class="bx bx-calendar-x"></i>
+      <h6>Sin tareas para mostrar en el cronograma</h6>
+      <p>Crea tareas con fecha de inicio o fecha límite para visualizarlas aquí.</p>
+    </div>
+  </ng-template>
+</div>
