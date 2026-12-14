@@ -38,7 +38,7 @@
           [showClear]="true"
           placeholder="Seleccionar sucursal..." 
           [style]="{width:'100%'}"
-          [disabled]="desdeActivoFijo || usuarioActivo.idRol == '2' || usuarioActivo.idRol == '3'">
+          [disabled]="!puedeSeleccionarSucursal">
           <ng-template pTemplate="selectedItem" let-selectedOption>
             <div class="flex align-items-center gap-2">
               <div>{{ selectedOption.nombre }}</div>
@@ -64,7 +64,7 @@
           optionLabel="nombre"
           [filter]="true" 
           filterBy="nombre" 
-          [disabled]="desdeActivoFijo || !puedeSeleccionarArea" 
+          [disabled]="!puedeSeleccionarArea" 
           [showClear]="false"
           placeholder="Seleccionar área..." 
           [style]="{width:'100%'}" 
