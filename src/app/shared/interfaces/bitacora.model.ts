@@ -1,8 +1,11 @@
+export type ModuloBitacora = 'TICKETS' | 'TAREAS';
+export type TipoBitacora = 'COMENTARIO' | 'SISTEMA' | 'MITIGACION' | 'COMITE';
+
 export interface Bitacora {
   id?: string;
-  modulo: string; // Ej. 'TICKETS', 'PROYECTOS'
-  referenciaId: string; // Ej. ID del ticket
-  tipo: 'COMENTARIO' | 'SISTEMA' | 'MITIGACION' | 'COMITE';
+  modulo: ModuloBitacora;
+  referenciaId: string; // Ej. ID del ticket o tarea
+  tipo: TipoBitacora;
   contenido: string;
   
   // Basado en Responsable

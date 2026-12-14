@@ -1,273 +1,410 @@
-<p-dialog [header]="!esNuevoUsuario ? 'ACTUALIZAR USUARIO' : 'CREAR USUARIO'" [(visible)]="mostrarModalCrearUsuario"
-    [modal]="true" [style]="{ 'width': '800px', 'max-width': '95vw' }" [breakpoints]="{ '768px': '100vw' }"
-    [maximizable]="true" (onHide)="onHide()" styleClass="dialog-modern rw-dialog-mobile-fullscreen">
-    <form #form="ngForm" (ngSubmit)="enviar(form)" class="mt-3">
-        
-        <div class="row gy-4">
-            <div class="col-12 col-md-6">
-                <label class="rw-form-label">Nombre</label>
-                <input class="form-control rw-input" type="text" placeholder="Escribe el nombre"
-                    [(ngModel)]="usuario.nombre" name="nombre"
-                    [ngClass]="{'p-invalid': formNombreCtrl.invalid && formNombreCtrl.touched}" #formNombreCtrl="ngModel"
-                    required minlength="2" maxlength="50">
-                <small *ngIf="formNombreCtrl.errors?.['required'] && formNombreCtrl.touched" class="p-error d-block mt-1">
-                    Campo requerido.
-                </small>
-                <small *ngIf="formNombreCtrl.errors?.['minlength'] && formNombreCtrl.touched" class="p-error d-block mt-1">
-                    Mínimo 2 caracteres.
-                </small>
-            </div>
-            
-            <div class="col-12 col-md-6">
-                <label class="rw-form-label">Apellido Paterno</label>
-                <input class="form-control rw-input" type="text" placeholder="Escribe el apellido paterno"
-                    [(ngModel)]="usuario.apellidoP" name="apellidoP"
-                    [ngClass]="{'p-invalid': formApellidoPCtrl.invalid && formApellidoPCtrl.touched}"
-                    #formApellidoPCtrl="ngModel" required minlength="3" maxlength="50">
-                <small *ngIf="formApellidoPCtrl.errors?.['required'] && formApellidoPCtrl.touched" class="p-error d-block mt-1">
-                    Campo requerido.
-                </small>
-                <small *ngIf="formApellidoPCtrl.errors?.['minlength'] && formApellidoPCtrl.touched" class="p-error d-block mt-1">
-                    Mínimo 3 caracteres.
-                </small>
-            </div>
+<p-dialog
+  [(visible)]="mostrarModalCrearUsuario"
+  [modal]="true"
+  [style]="{ width: '52rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '1199px': '92vw', '575px': '100vw' }"
+  [maximizable]="true"
+  [draggable]="false"
+  styleClass="crear-usuario-dialog rw-dialog-mobile-fullscreen"
+  (onHide)="onHide()">
 
-            <div class="col-12 col-md-6">
-                <label class="rw-form-label">Apellido Materno</label>
-                <input class="form-control rw-input" type="text" placeholder="Escribe el apellido materno"
-                    [(ngModel)]="usuario.apellidoM" name="apellidoM"
-                    [ngClass]="{'p-invalid': formapellidoMCtrl.invalid && formapellidoMCtrl.touched}"
-                    #formapellidoMCtrl="ngModel" required minlength="3" maxlength="50">
-                <small *ngIf="formapellidoMCtrl.errors?.['required'] && formapellidoMCtrl.touched" class="p-error d-block mt-1">
-                    Campo requerido.
-                </small>
-                <small *ngIf="formapellidoMCtrl.errors?.['minlength'] && formapellidoMCtrl.touched" class="p-error d-block mt-1">
-                    Mínimo 3 caracteres.
-                </small>
-            </div>
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx text-danger" [ngClass]="esNuevoUsuario ? 'bx-user-plus' : 'bx-user-check'"></i>
+        <span>{{ esNuevoUsuario ? 'Crear Usuario' : 'Actualizar Usuario' }}</span>
+      </h4>
+      <span *ngIf="!esNuevoUsuario && usuario?.email" class="rw-ref-pill">
+        {{ usuario.email }}
+      </span>
+    </div>
+  </ng-template>
 
-            <div class="col-12 col-md-6">
-                <label class="rw-form-label">Correo Electrónico</label>
-                <input class="form-control rw-input" type="email" placeholder="Escribe el correo"
-                    [(ngModel)]="usuario.email" name="email"
-                    [ngClass]="{'p-invalid': formCorreoCtrl.invalid && formCorreoCtrl.touched}" #formCorreoCtrl="ngModel"
-                    required pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$">
-                <small *ngIf="formCorreoCtrl.errors?.['required'] && formCorreoCtrl.touched" class="p-error d-block mt-1">
-                    Campo requerido.
-                </small>
-                <small *ngIf="formCorreoCtrl.errors?.['pattern'] && formCorreoCtrl.touched" class="p-error d-block mt-1">
-                    Correo electrónico inválido.
-                </small>
-            </div>
+  <form #form="ngForm" (ngSubmit)="enviar(form)" class="crear-usuario-body">
+    <!-- Tarjeta 1: Datos Personales y Acceso -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-id-card"></i>
+          <span>DATOS PERSONALES Y ACCESO</span>
+        </div>
+      </div>
 
-            <div class="col-12 col-md-6">
-                <label class="rw-form-label">Contraseña</label>
-                <input class="form-control rw-input" type="password" placeholder="Escribe la contraseña"
-                    [(ngModel)]="usuario.password" name="password"
-                    [ngClass]="{'p-invalid': formPasswordCtrl.invalid && formPasswordCtrl.touched}" #formPasswordCtrl="ngModel"
-                    required minlength="8" maxlength="50">
-                <small *ngIf="formPasswordCtrl.errors?.['required'] && formPasswordCtrl.touched" class="p-error d-block mt-1">
-                    Campo requerido.
-                </small>
-                <small *ngIf="formPasswordCtrl.errors?.['minlength'] && formPasswordCtrl.touched" class="p-error d-block mt-1">
-                    Mínimo 8 caracteres.
-                </small>
-            </div>
-
-            <div class="col-12 col-md-6">
-                <label class="rw-form-label">Rol de Usuario</label>
-                <p-dropdown [options]="roles" [(ngModel)]="usuario.idRol" name="rol" optionValue="id" optionLabel="nombre"
-                    [filter]="true" filterBy="nombre" [showClear]="true" placeholder="Selecciona el rol"
-                    [style]="{width:'100%'}" #formRolCtrl="ngModel" styleClass="rw-dropdown" appendTo="body"
-                    [ngClass]="{'p-invalid': formRolCtrl.invalid && formRolCtrl.touched}" required>
-                    <ng-template pTemplate="selectedItem" let-selectedOption>
-                        <div class="d-flex align-items-center gap-2">
-                            <div>{{ selectedOption.nombre }}</div>
-                        </div>
-                    </ng-template>
-                    <ng-template let-rol pTemplate="item">
-                        <div class="d-flex align-items-center gap-2">
-                            <div>{{ rol.nombre }}</div>
-                        </div>
-                    </ng-template>
-                </p-dropdown>
-                <small *ngIf="formRolCtrl.invalid && formRolCtrl.touched" class="p-error d-block mt-1">
-                    Campo requerido.
-                </small>
-            </div>
-
-            <div class="col-12 col-md-6" *ngIf="usuario.idRol == '7'">
-                <label class="rw-form-label">Especialidad</label>
-                <input class="form-control rw-input" type="text" placeholder="Escribe la especialidad"
-                    [(ngModel)]="usuario.especialidad" name="especialidad"
-                    [ngClass]="{'p-invalid': formEspecialidadCtrl.invalid && formEspecialidadCtrl.touched}"
-                    #formEspecialidadCtrl="ngModel" required>
-                <small *ngIf="formEspecialidadCtrl.invalid && formEspecialidadCtrl.touched" class="p-error d-block mt-1">
-                    Campo requerido.
-                </small>
-            </div>
-
-            <div class="col-12 col-md-6">
-                <label class="rw-form-label">Área Asignada</label>
-                <p-dropdown [disabled]="!esRolAdministradorGlobal" [options]="areas"
-                    [(ngModel)]="usuario.idArea" name="area" optionValue="id" optionLabel="nombre" [filter]="true"
-                    filterBy="nombre" [showClear]="esRolAdministradorGlobal" placeholder="Selecciona el área" [style]="{width:'100%'}"
-                    #formAreaCtrl="ngModel" styleClass="rw-dropdown" appendTo="body" [ngClass]="{'p-invalid': formAreaCtrl.invalid && formAreaCtrl.touched}"
-                    required>
-                    <ng-template pTemplate="selectedItem" let-selectedOption>
-                        <div class="d-flex align-items-center gap-2">
-                            <div>{{ selectedOption.nombre }}</div>
-                        </div>
-                    </ng-template>
-                    <ng-template let-area pTemplate="item">
-                        <div class="d-flex align-items-center gap-2">
-                            <div>{{ area.nombre }}</div>
-                        </div>
-                    </ng-template>
-                </p-dropdown>
-                <small *ngIf="formAreaCtrl.invalid && formAreaCtrl.touched" class="p-error d-block mt-1">
-                    Campo requerido.
-                </small>
-            </div>
-
-            <div class="col-12 col-md-6">
-                <label class="rw-form-label">Sucursal / Departamento</label>
-                <p-dropdown
-                    [options]="sucursales"
-                    [(ngModel)]="usuario.idSucursal"
-                    name="idSucursal"
-                    optionValue="id"
-                    optionLabel="nombre"
-                    [filter]="true"
-                    filterBy="nombre"
-                    [showClear]="true"
-                    placeholder="Selecciona la sucursal o departamento"
-                    [style]="{ width: '100%' }"
-                    #formSucursalCtrl="ngModel"
-                    styleClass="rw-dropdown"
-                    appendTo="body"
-                    [ngClass]="{'p-invalid': formSucursalCtrl.invalid && formSucursalCtrl.touched}"
-                    required>
-                    <ng-template pTemplate="selectedItem" let-selectedOption>
-                        <div class="d-flex align-items-center gap-2">
-                            <div>{{ selectedOption.nombre }}</div>
-                        </div>
-                    </ng-template>
-                    <ng-template let-suc pTemplate="item">
-                        <div class="d-flex align-items-center gap-2">
-                            <div>{{ suc.nombre }}</div>
-                        </div>
-                    </ng-template>
-                </p-dropdown>
-                <small *ngIf="formSucursalCtrl.invalid && formSucursalCtrl.touched" class="p-error d-block mt-1">
-                    Campo requerido.
-                </small>
-                <div *ngIf="esRolSoporteSeleccionado" class="soporte-info-hint mt-2">
-                    <i class="bx bx-info-circle"></i>
-                    <span>Las sucursales a las que este analista brinda soporte se asignan desde el módulo de <strong>Sucursales</strong>.</span>
-                </div>
-                <div *ngIf="usuario.idRol == '6'" class="soporte-info-hint mt-2">
-                    <i class="bx bx-info-circle"></i>
-                    <span>Las sucursales de recolección de aceite para este usuario CEDIS se asignan desde el módulo de <strong>Aceites (Configuración)</strong>.</span>
-                </div>
-            </div>
-
-            <!-- Sección de Responsables PIN -->
-            <div class="col-12">
-                <div class="responsables-section-card">
-                    <div class="responsables-section-header">
-                        <div class="responsables-header-left">
-                            <label class="rw-form-label m-0">Responsables PIN</label>
-                            <span *ngIf="!esNuevoUsuario" class="responsables-count-pill">
-                                {{ responsablesUsuario.length }}
-                            </span>
-                        </div>
-                        <button
-                            *ngIf="!esNuevoUsuario && usuario.id"
-                            type="button"
-                            class="btn-add-responsable"
-                            [disabled]="!usuario.idSucursal"
-                            [pTooltip]="!usuario.idSucursal ? 'Selecciona primero una sucursal/departamento' : 'Agregar nuevo responsable PIN'"
-                            tooltipPosition="top"
-                            (click)="abrirModalAgregarResponsable()">
-                            <i class="bx bx-user-plus"></i>
-                            <span>Agregar responsable</span>
-                        </button>
-                    </div>
-
-                    <div *ngIf="esNuevoUsuario" class="responsables-hint-box">
-                        <i class="bx bx-info-circle"></i>
-                        <span>Guarda primero el usuario para poder ver y agregar sus responsables PIN desde aquí.</span>
-                    </div>
-
-                    <ng-container *ngIf="!esNuevoUsuario">
-                        <div *ngIf="responsablesUsuario.length > 0; else sinResponsablesTpl" class="responsables-list">
-                            <div *ngFor="let resp of responsablesUsuario" class="responsable-item-row">
-                                <div class="responsable-item-left">
-                                    <div class="responsable-avatar" [style.background-color]="resp.color || '#64748b'">
-                                        {{ obtenerInicialesResponsable(resp.nombre) }}
-                                    </div>
-                                    <div class="responsable-info">
-                                        <span class="responsable-nombre">{{ resp.nombre }}</span>
-                                        <span class="responsable-meta">
-                                            {{ resp.posicion || 'Sin puesto' }} · {{ resp.correo }}
-                                        </span>
-                                    </div>
-                                </div>
-                                <div class="responsable-item-actions">
-                                    <span class="responsable-pin-badge" pTooltip="PIN de acceso" tooltipPosition="top">
-                                        <i class="bx bx-key"></i>
-                                        <span>{{ resp.pin || '----' }}</span>
-                                    </span>
-                                    <button
-                                        type="button"
-                                        class="btn-edit-responsable"
-                                        [disabled]="regenerandoPinId === resp.id"
-                                        pTooltip="Regenerar PIN"
-                                        tooltipPosition="top"
-                                        (click)="regenerarPinResponsable(resp)">
-                                        <i class="bx bx-refresh" [class.bx-spin]="regenerandoPinId === resp.id"></i>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="btn-edit-responsable"
-                                        pTooltip="Editar responsable"
-                                        tooltipPosition="top"
-                                        (click)="abrirModalEditarResponsable(resp)">
-                                        <i class="bx bx-edit"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <ng-template #sinResponsablesTpl>
-                            <div class="responsables-empty-box">
-                                <i class="bx bx-key"></i>
-                                <span>Este usuario aún no tiene responsables PIN registrados.</span>
-                            </div>
-                        </ng-template>
-                    </ng-container>
-                </div>
-            </div>
-
+      <div class="rw-form-grid">
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="usuarioNombre">NOMBRE</label>
+          <input
+            id="usuarioNombre"
+            class="form-control rw-input"
+            type="text"
+            placeholder="Escribe el nombre"
+            [(ngModel)]="usuario.nombre"
+            name="nombre"
+            [ngClass]="{ 'p-invalid': formNombreCtrl.invalid && formNombreCtrl.touched }"
+            #formNombreCtrl="ngModel"
+            required
+            minlength="2"
+            maxlength="50">
+          <small *ngIf="formNombreCtrl.errors?.['required'] && formNombreCtrl.touched" class="p-error">
+            Campo requerido.
+          </small>
+          <small *ngIf="formNombreCtrl.errors?.['minlength'] && formNombreCtrl.touched" class="p-error">
+            Mínimo 2 caracteres.
+          </small>
         </div>
 
-        <div class="d-flex justify-content-end gap-3 mt-5 pt-3 border-top">
-            <button type="submit" class="btn-rw-cta" [disabled]="form.invalid">
-                <i class='bx bx-check-circle'></i>
-                <span *ngIf="esNuevoUsuario">CREAR USUARIO</span>
-                <span *ngIf="!esNuevoUsuario">GUARDAR CAMBIOS</span>
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="usuarioApellidoP">APELLIDO PATERNO</label>
+          <input
+            id="usuarioApellidoP"
+            class="form-control rw-input"
+            type="text"
+            placeholder="Escribe el apellido paterno"
+            [(ngModel)]="usuario.apellidoP"
+            name="apellidoP"
+            [ngClass]="{ 'p-invalid': formApellidoPCtrl.invalid && formApellidoPCtrl.touched }"
+            #formApellidoPCtrl="ngModel"
+            required
+            minlength="3"
+            maxlength="50">
+          <small *ngIf="formApellidoPCtrl.errors?.['required'] && formApellidoPCtrl.touched" class="p-error">
+            Campo requerido.
+          </small>
+          <small *ngIf="formApellidoPCtrl.errors?.['minlength'] && formApellidoPCtrl.touched" class="p-error">
+            Mínimo 3 caracteres.
+          </small>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="usuarioApellidoM">APELLIDO MATERNO</label>
+          <input
+            id="usuarioApellidoM"
+            class="form-control rw-input"
+            type="text"
+            placeholder="Escribe el apellido materno"
+            [(ngModel)]="usuario.apellidoM"
+            name="apellidoM"
+            [ngClass]="{ 'p-invalid': formapellidoMCtrl.invalid && formapellidoMCtrl.touched }"
+            #formapellidoMCtrl="ngModel"
+            required
+            minlength="3"
+            maxlength="50">
+          <small *ngIf="formapellidoMCtrl.errors?.['required'] && formapellidoMCtrl.touched" class="p-error">
+            Campo requerido.
+          </small>
+          <small *ngIf="formapellidoMCtrl.errors?.['minlength'] && formapellidoMCtrl.touched" class="p-error">
+            Mínimo 3 caracteres.
+          </small>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="usuarioEmail">CORREO ELECTRÓNICO</label>
+          <input
+            id="usuarioEmail"
+            class="form-control rw-input"
+            type="email"
+            placeholder="Escribe el correo"
+            [(ngModel)]="usuario.email"
+            name="email"
+            [ngClass]="{ 'p-invalid': formCorreoCtrl.invalid && formCorreoCtrl.touched }"
+            #formCorreoCtrl="ngModel"
+            required
+            pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$">
+          <small *ngIf="formCorreoCtrl.errors?.['required'] && formCorreoCtrl.touched" class="p-error">
+            Campo requerido.
+          </small>
+          <small *ngIf="formCorreoCtrl.errors?.['pattern'] && formCorreoCtrl.touched" class="p-error">
+            Correo electrónico inválido.
+          </small>
+        </div>
+
+        <div class="rw-field-item rw-field-full">
+          <label class="rw-field-label" for="usuarioPassword">CONTRASEÑA</label>
+          <div class="password-input-wrap">
+            <input
+              id="usuarioPassword"
+              class="form-control rw-input password-input"
+              [type]="mostrarPassword ? 'text' : 'password'"
+              placeholder="Escribe la contraseña"
+              [(ngModel)]="usuario.password"
+              name="password"
+              [ngClass]="{ 'p-invalid': formPasswordCtrl.invalid && formPasswordCtrl.touched }"
+              #formPasswordCtrl="ngModel"
+              required
+              minlength="8"
+              maxlength="50">
+            <button
+              type="button"
+              class="btn-toggle-password"
+              (click)="mostrarPassword = !mostrarPassword"
+              [pTooltip]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              tooltipPosition="top">
+              <i class="bx" [ngClass]="mostrarPassword ? 'bx-hide' : 'bx-show'"></i>
             </button>
+          </div>
+          <small *ngIf="formPasswordCtrl.errors?.['required'] && formPasswordCtrl.touched" class="p-error">
+            Campo requerido.
+          </small>
+          <small *ngIf="formPasswordCtrl.errors?.['minlength'] && formPasswordCtrl.touched" class="p-error">
+            Mínimo 8 caracteres.
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta 2: Rol y Asignación -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-shield-quarter"></i>
+          <span>ROL Y ASIGNACIÓN</span>
+        </div>
+      </div>
+
+      <div class="rw-form-grid">
+        <div class="rw-field-item">
+          <label class="rw-field-label">ROL DE USUARIO</label>
+          <p-dropdown
+            [options]="roles"
+            [(ngModel)]="usuario.idRol"
+            name="rol"
+            optionValue="id"
+            optionLabel="nombre"
+            [filter]="true"
+            filterBy="nombre"
+            [showClear]="true"
+            placeholder="Selecciona el rol"
+            [style]="{ width: '100%' }"
+            #formRolCtrl="ngModel"
+            styleClass="rw-dropdown-h42 w-100"
+            appendTo="body"
+            [ngClass]="{ 'p-invalid': formRolCtrl.invalid && formRolCtrl.touched }"
+            required>
+            <ng-template pTemplate="selectedItem" let-selectedOption>
+              <div class="d-flex align-items-center gap-2">
+                <div>{{ selectedOption.nombre }}</div>
+              </div>
+            </ng-template>
+            <ng-template let-rol pTemplate="item">
+              <div class="d-flex align-items-center gap-2">
+                <div>{{ rol.nombre }}</div>
+              </div>
+            </ng-template>
+          </p-dropdown>
+          <small *ngIf="formRolCtrl.invalid && formRolCtrl.touched" class="p-error">
+            Campo requerido.
+          </small>
         </div>
 
-    </form>
+        <div class="rw-field-item" *ngIf="usuario.idRol == '7'">
+          <label class="rw-field-label" for="usuarioEspecialidad">ESPECIALIDAD</label>
+          <input
+            id="usuarioEspecialidad"
+            class="form-control rw-input"
+            type="text"
+            placeholder="Escribe la especialidad"
+            [(ngModel)]="usuario.especialidad"
+            name="especialidad"
+            [ngClass]="{ 'p-invalid': formEspecialidadCtrl.invalid && formEspecialidadCtrl.touched }"
+            #formEspecialidadCtrl="ngModel"
+            required>
+          <small *ngIf="formEspecialidadCtrl.invalid && formEspecialidadCtrl.touched" class="p-error">
+            Campo requerido.
+          </small>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label">ÁREA ASIGNADA</label>
+          <p-dropdown
+            [disabled]="!esRolAdministradorGlobal"
+            [options]="areas"
+            [(ngModel)]="usuario.idArea"
+            name="area"
+            optionValue="id"
+            optionLabel="nombre"
+            [filter]="true"
+            filterBy="nombre"
+            [showClear]="esRolAdministradorGlobal"
+            placeholder="Selecciona el área"
+            [style]="{ width: '100%' }"
+            #formAreaCtrl="ngModel"
+            styleClass="rw-dropdown-h42 w-100"
+            appendTo="body"
+            [ngClass]="{ 'p-invalid': formAreaCtrl.invalid && formAreaCtrl.touched }"
+            required>
+            <ng-template pTemplate="selectedItem" let-selectedOption>
+              <div class="d-flex align-items-center gap-2">
+                <div>{{ selectedOption.nombre }}</div>
+              </div>
+            </ng-template>
+            <ng-template let-area pTemplate="item">
+              <div class="d-flex align-items-center gap-2">
+                <div>{{ area.nombre }}</div>
+              </div>
+            </ng-template>
+          </p-dropdown>
+          <small *ngIf="formAreaCtrl.invalid && formAreaCtrl.touched" class="p-error">
+            Campo requerido.
+          </small>
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label">SUCURSAL / DEPARTAMENTO</label>
+          <p-dropdown
+            [options]="sucursales"
+            [(ngModel)]="usuario.idSucursal"
+            name="idSucursal"
+            optionValue="id"
+            optionLabel="nombre"
+            [filter]="true"
+            filterBy="nombre"
+            [showClear]="true"
+            placeholder="Selecciona la sucursal o departamento"
+            [style]="{ width: '100%' }"
+            #formSucursalCtrl="ngModel"
+            styleClass="rw-dropdown-h42 w-100"
+            appendTo="body"
+            [ngClass]="{ 'p-invalid': formSucursalCtrl.invalid && formSucursalCtrl.touched }"
+            required>
+            <ng-template pTemplate="selectedItem" let-selectedOption>
+              <div class="d-flex align-items-center gap-2">
+                <div>{{ selectedOption.nombre }}</div>
+              </div>
+            </ng-template>
+            <ng-template let-suc pTemplate="item">
+              <div class="d-flex align-items-center gap-2">
+                <div>{{ suc.nombre }}</div>
+              </div>
+            </ng-template>
+          </p-dropdown>
+          <small *ngIf="formSucursalCtrl.invalid && formSucursalCtrl.touched" class="p-error">
+            Campo requerido.
+          </small>
+        </div>
+
+        <div *ngIf="esRolSoporteSeleccionado" class="rw-field-item rw-field-full">
+          <div class="soporte-info-hint">
+            <i class="bx bx-info-circle"></i>
+            <span>Las sucursales a las que este analista brinda soporte se asignan desde el módulo de <strong>Sucursales</strong>.</span>
+          </div>
+        </div>
+
+        <div *ngIf="usuario.idRol == '6'" class="rw-field-item rw-field-full">
+          <div class="soporte-info-hint">
+            <i class="bx bx-info-circle"></i>
+            <span>Las sucursales de recolección de aceite para este usuario CEDIS se asignan desde el módulo de <strong>Aceites (Configuración)</strong>.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta 3: Responsables PIN -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="responsables-header-left">
+          <div class="rw-card-title">
+            <i class="bx bx-key"></i>
+            <span>RESPONSABLES PIN</span>
+          </div>
+          <span *ngIf="!esNuevoUsuario" class="responsables-count-pill">
+            {{ responsablesUsuario.length }}
+          </span>
+        </div>
+
+        <button
+          *ngIf="!esNuevoUsuario && usuario.id"
+          type="button"
+          class="btn-add-responsable"
+          [disabled]="!usuario.idSucursal"
+          [pTooltip]="!usuario.idSucursal ? 'Selecciona primero una sucursal/departamento' : 'Agregar nuevo responsable PIN'"
+          tooltipPosition="top"
+          (click)="abrirModalAgregarResponsable()">
+          <i class="bx bx-user-plus"></i>
+          <span>Agregar responsable</span>
+        </button>
+      </div>
+
+      <div *ngIf="esNuevoUsuario" class="responsables-hint-box">
+        <i class="bx bx-info-circle"></i>
+        <span>Guarda primero el usuario para poder ver y agregar sus responsables PIN desde aquí.</span>
+      </div>
+
+      <ng-container *ngIf="!esNuevoUsuario">
+        <div *ngIf="responsablesUsuario.length > 0; else sinResponsablesTpl" class="responsables-list">
+          <div *ngFor="let resp of responsablesUsuario" class="responsable-item-row">
+            <div class="responsable-item-left">
+              <div class="responsable-avatar" [style.background-color]="resp.color || '#64748b'">
+                {{ obtenerInicialesResponsable(resp.nombre) }}
+              </div>
+              <div class="responsable-info">
+                <span class="responsable-nombre">{{ resp.nombre }}</span>
+                <span class="responsable-meta">
+                  {{ resp.posicion || 'Sin puesto' }} · {{ resp.correo }}
+                </span>
+              </div>
+            </div>
+            <div class="responsable-item-actions">
+              <span class="responsable-pin-badge" pTooltip="PIN de acceso" tooltipPosition="top">
+                <i class="bx bx-key"></i>
+                <span>{{ resp.pin || '----' }}</span>
+              </span>
+              <button
+                type="button"
+                class="btn-edit-responsable"
+                [disabled]="regenerandoPinId === resp.id"
+                pTooltip="Regenerar PIN"
+                tooltipPosition="top"
+                (click)="regenerarPinResponsable(resp)">
+                <i class="bx bx-refresh" [class.bx-spin]="regenerandoPinId === resp.id"></i>
+              </button>
+              <button
+                type="button"
+                class="btn-edit-responsable"
+                pTooltip="Editar responsable"
+                tooltipPosition="top"
+                (click)="abrirModalEditarResponsable(resp)">
+                <i class="bx bx-edit"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #sinResponsablesTpl>
+          <div class="responsables-empty-box">
+            <i class="bx bx-key"></i>
+            <span>Este usuario aún no tiene responsables PIN registrados.</span>
+          </div>
+        </ng-template>
+      </ng-container>
+    </div>
+
+    <!-- Pie de acciones -->
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        class="btn-rw-secondary"
+        [disabled]="guardando"
+        (click)="onHide()">
+        Cancelar
+      </button>
+
+      <button
+        type="submit"
+        class="btn-rw-cta rw-btn-mobile-full"
+        [disabled]="guardando">
+        <i class="bx" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : (esNuevoUsuario ? 'bx-check-circle' : 'bx-save')"></i>
+        <span *ngIf="esNuevoUsuario">{{ guardando ? 'GUARDANDO...' : 'CREAR USUARIO' }}</span>
+        <span *ngIf="!esNuevoUsuario">{{ guardando ? 'ACTUALIZANDO...' : 'GUARDAR CAMBIOS' }}</span>
+      </button>
+    </div>
+  </form>
 </p-dialog>
 
 <app-crear-responsable-dialog
-    *ngIf="mostrarModalResponsable"
-    [mostrarModal]="mostrarModalResponsable"
-    [responsable]="responsableSeleccionado"
-    [esNuevo]="esNuevoResponsable"
-    [bloquearUsuarioYSucursal]="true"
-    (closeEvent)="cerrarModalResponsable()">
+  *ngIf="mostrarModalResponsable"
+  [mostrarModal]="mostrarModalResponsable"
+  [responsable]="responsableSeleccionado"
+  [esNuevo]="esNuevoResponsable"
+  [bloquearUsuarioYSucursal]="true"
+  (closeEvent)="cerrarModalResponsable()">
 </app-crear-responsable-dialog>

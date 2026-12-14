@@ -1,0 +1,433 @@
+<div class="tareas-page-wrapper">
+  <div class="tareas-content-container">
+    <!-- Encabezado de Página Reutilizable -->
+    <app-page-header
+      subtitle="ORGANIZACIÓN Y PRODUCTIVIDAD"
+      title="Tableros y Tareas">
+    </app-page-header>
+
+    <!-- Switch superior: Mis Tableros | Mis Tareas -->
+    <div class="top-nav-row mb-4">
+      <div class="rw-segmented-control">
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="modoPrincipal === 'TABLEROS'"
+          (click)="cambiarModoPrincipal('TABLEROS')">
+          <i class="bx bx-columns"></i>
+          <span>Mis Tableros</span>
+          <span class="seg-badge">{{ tablerosActivosParaSelector.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="modoPrincipal === 'MIS_TAREAS'"
+          (click)="cambiarModoPrincipal('MIS_TAREAS')">
+          <i class="bx bx-user-check"></i>
+          <span>Mis Tareas</span>
+        </button>
+      </div>
+
+      <div class="top-nav-actions">
+        <button
+          *ngIf="modoPrincipal === 'TABLEROS'"
+          type="button"
+          class="btn-rw-cta"
+          (click)="abrirModalCrearTablero()">
+          <i class="bx bx-plus"></i>
+          <span>NUEVO TABLERO</span>
+        </button>
+
+        <button
+          *ngIf="modoPrincipal === 'MIS_TAREAS'"
+          type="button"
+          class="btn-rw-cta"
+          (click)="abrirModalCrearTarea('1')">
+          <i class="bx bx-plus"></i>
+          <span>NUEVA TAREA</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+    <!-- MODO A: GRID DE TABLEROS (clic navega a /main/tareas/:idTablero) -->
+    <!-- ================================================================ -->
+    <ng-container *ngIf="modoPrincipal === 'TABLEROS'">
+      <!-- KPIs Semánticos -->
+      <div class="tareas-kpi-grid mb-4">
+        <div class="kpi-card kpi-info">
+          <div class="kpi-icon"><i class="bx bx-columns"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Tableros Activos</span>
+            <span class="kpi-value">{{ kpiTableros.tableros }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-danger">
+          <div class="kpi-icon"><i class="bx bx-list-ul"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Por Hacer (To Do)</span>
+            <span class="kpi-value">{{ kpiTableros.pendientes }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-warning">
+          <div class="kpi-icon"><i class="bx bx-loader-circle"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">En Proceso / Check</span>
+            <span class="kpi-value">{{ kpiTableros.enProceso }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-success">
+          <div class="kpi-icon"><i class="bx bx-check-double"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Completadas (Done)</span>
+            <span class="kpi-value">{{ kpiTableros.completadas }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de búsqueda de tableros -->
+      <div class="toolbar-row mb-4">
+        <div class="search-input-wrapper">
+          <i class="bx bx-search search-icon"></i>
+          <input
+            type="text"
+            [(ngModel)]="busquedaTableros"
+            placeholder="Buscar tablero por nombre o descripción..."
+            class="rw-search-input" />
+          <button
+            *ngIf="busquedaTableros"
+            type="button"
+            class="search-clear-btn"
+            (click)="busquedaTableros = ''">
+            <i class="bx bx-x"></i>
+          </button>
+        </div>
+
+        <label class="toggle-archived-label">
+          <input
+            type="checkbox"
+            class="form-check-input m-0"
+            [(ngModel)]="mostrarTablerosArchivados" />
+          <span>Mostrar tableros archivados</span>
+        </label>
+      </div>
+
+      <!-- Grid de Tarjetas de Tableros -->
+      <div class="boards-grid">
+        <div
+          class="board-card"
+          *ngFor="let tab of tablerosVisibles"
+          [class.is-archived]="tab.archivado"
+          [style.--board-color]="tab.color || '#0F62FE'"
+          (click)="abrirTablero(tab)">
+
+          <div class="board-color-bar"></div>
+
+          <div class="board-card-body">
+            <div class="board-top-row">
+              <div class="board-icon-badge">
+                <i class="bx" [ngClass]="tab.icono || 'bx-columns'"></i>
+              </div>
+
+              <div class="board-top-right">
+                <span class="vis-pill" [class.is-public]="tab.visibleGlobal">
+                  <i class="bx" [ngClass]="tab.visibleGlobal ? 'bx-globe' : 'bx-lock-alt'"></i>
+                  {{ tab.visibleGlobal ? 'Público' : 'Privado' }}
+                </span>
+
+                <button
+                  type="button"
+                  class="btn-board-config"
+                  (click)="abrirModalEditarTablero(tab, $event)"
+                  pTooltip="Configurar tablero y miembros"
+                  tooltipPosition="top">
+                  <i class="bx bx-cog"></i>
+                </button>
+              </div>
+            </div>
+
+            <h5 class="board-name">{{ tab.nombre }}</h5>
+            <p class="board-desc">{{ tab.descripcion || 'Sin descripción registrada.' }}</p>
+
+            <!-- Progreso del tablero -->
+            <ng-container *ngIf="obtenerEstadisticasTablero(tab.id) as stats">
+              <div class="board-stats-row">
+                <span class="stats-text">
+                  <i class="bx bx-task"></i>
+                  {{ stats.total }} tarea(s) • {{ stats.completadas }} completada(s)
+                </span>
+                <span class="stats-pct">{{ stats.porcentaje }}%</span>
+              </div>
+              <div class="board-progress-track">
+                <div class="board-progress-fill" [style.width.%]="stats.porcentaje"></div>
+              </div>
+            </ng-container>
+
+            <!-- Pie: Miembros -->
+            <div class="board-footer">
+              <div class="board-members">
+                <div
+                  class="member-avatar"
+                  *ngFor="let m of obtenerMiembrosTablero(tab) | slice:0:4"
+                  [pTooltip]="m.nombre"
+                  tooltipPosition="top">
+                  <ngx-avatars
+                    [name]="m.nombre"
+                    [size]="28"
+                    [bgColor]="m.color || '#475569'"
+                    [round]="true">
+                  </ngx-avatars>
+                </div>
+                <span *ngIf="obtenerMiembrosTablero(tab).length > 4" class="member-more">
+                  +{{ obtenerMiembrosTablero(tab).length - 4 }}
+                </span>
+                <span *ngIf="obtenerMiembrosTablero(tab).length === 0" class="no-members">
+                  Sin miembros
+                </span>
+              </div>
+
+              <span class="open-link">
+                Abrir <i class="bx bx-right-arrow-alt"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta de creación rápida -->
+        <button
+          type="button"
+          class="board-card-create"
+          (click)="abrirModalCrearTablero()">
+          <div class="create-icon-circle">
+            <i class="bx bx-plus"></i>
+          </div>
+          <span class="create-title">Crear nuevo tablero</span>
+          <span class="create-sub">Organiza tareas y asigna responsables</span>
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- ================================================================ -->
+    <!-- MODO B: MIS TAREAS (global entre todos los tableros)             -->
+    <!-- ================================================================ -->
+    <ng-container *ngIf="modoPrincipal === 'MIS_TAREAS'">
+      <div class="tareas-kpi-grid mb-4">
+        <div class="kpi-card kpi-danger">
+          <div class="kpi-icon"><i class="bx bx-list-ul"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">To Do</span>
+            <span class="kpi-value">{{ toDo.length }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-warning">
+          <div class="kpi-icon"><i class="bx bx-loader-circle"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Working</span>
+            <span class="kpi-value">{{ working.length }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-admin">
+          <div class="kpi-icon"><i class="bx bx-check-shield"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Check</span>
+            <span class="kpi-value">{{ check.length }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-success">
+          <div class="kpi-icon"><i class="bx bx-check-double"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Done</span>
+            <span class="kpi-value">{{ done.length }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace-controls-card mb-4">
+        <div class="controls-top-row">
+          <div class="rw-segmented-control">
+            <button
+              type="button"
+              class="seg-btn"
+              [class.active]="vistaActiva === 'KANBAN'"
+              (click)="vistaActiva = 'KANBAN'">
+              <i class="bx bx-columns"></i>
+              <span>Kanban</span>
+            </button>
+
+            <button
+              type="button"
+              class="seg-btn"
+              [class.active]="vistaActiva === 'GANTT'"
+              (click)="vistaActiva = 'GANTT'">
+              <i class="bx bx-bar-chart-alt-2"></i>
+              <span>Gantt</span>
+            </button>
+
+            <button
+              type="button"
+              class="seg-btn"
+              [class.active]="vistaActiva === 'EISENHOWER'"
+              (click)="vistaActiva = 'EISENHOWER'">
+              <i class="bx bx-grid-alt"></i>
+              <span>Eisenhower</span>
+            </button>
+          </div>
+
+          <div class="controls-right">
+            <div class="search-input-wrapper">
+              <i class="bx bx-search search-icon"></i>
+              <input
+                type="text"
+                [(ngModel)]="textoBusqueda"
+                (ngModelChange)="distribuirColumnas()"
+                placeholder="Buscar tarea o subtarea..."
+                class="rw-search-input" />
+              <button
+                *ngIf="textoBusqueda"
+                type="button"
+                class="search-clear-btn"
+                (click)="textoBusqueda = ''; distribuirColumnas()">
+                <i class="bx bx-x"></i>
+              </button>
+            </div>
+
+            <button
+              *ngIf="hayFiltrosTareasActivos"
+              type="button"
+              class="btn-rw-secondary"
+              (click)="limpiarFiltrosTareas()">
+              <i class="bx bx-eraser"></i>
+              <span>Limpiar</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="filters-grid mt-3">
+          <div class="filter-field">
+            <label class="rw-form-label">Tablero</label>
+            <p-dropdown
+              [options]="tablerosActivosParaSelector"
+              [(ngModel)]="filtroTableroMisTareasId"
+              (ngModelChange)="distribuirColumnas()"
+              optionLabel="nombre"
+              optionValue="id"
+              [filter]="true"
+              [showClear]="true"
+              placeholder="Todos los tableros..."
+              appendTo="body"
+              styleClass="rw-dropdown-h42 w-100"
+              [style]="{ width: '100%' }">
+            </p-dropdown>
+          </div>
+
+          <div class="filter-field">
+            <label class="rw-form-label">Mostrar</label>
+            <p-dropdown
+              [options]="tiposElementoFiltro"
+              [(ngModel)]="filtroTipoElemento"
+              (ngModelChange)="distribuirColumnas()"
+              optionLabel="label"
+              optionValue="value"
+              appendTo="body"
+              styleClass="rw-dropdown-h42 w-100"
+              [style]="{ width: '100%' }">
+            </p-dropdown>
+          </div>
+
+          <div class="filter-field">
+            <label class="rw-form-label">Prioridad Eisenhower</label>
+            <p-dropdown
+              [options]="prioridadesFiltro"
+              [(ngModel)]="filtroPrioridad"
+              (ngModelChange)="distribuirColumnas()"
+              optionLabel="label"
+              optionValue="value"
+              [showClear]="true"
+              placeholder="Todas..."
+              appendTo="body"
+              styleClass="rw-dropdown-h42 w-100"
+              [style]="{ width: '100%' }">
+            </p-dropdown>
+          </div>
+        </div>
+      </div>
+
+      <app-kanban-board
+        *ngIf="vistaActiva === 'KANBAN'"
+        [toDo]="toDo"
+        [working]="working"
+        [check]="check"
+        [done]="done"
+        [responsablesMap]="responsablesMap"
+        [tablerosMap]="tablerosMap"
+        [mostrarTableroEnTarjeta]="true"
+        [permitirCrearRapido]="false"
+        (dropItem)="onDropKanban($event)"
+        (seleccionarElemento)="abrirModalDetalleElemento($event)"
+        (archivarElemento)="onArchivarElementoRapido($event)">
+      </app-kanban-board>
+
+      <app-gantt-view
+        *ngIf="vistaActiva === 'GANTT'"
+        [tareas]="tareasParaGantt"
+        (seleccionarTarea)="abrirModalDetalleTarea($event)">
+      </app-gantt-view>
+
+      <app-eisenhower-view
+        *ngIf="vistaActiva === 'EISENHOWER'"
+        [elementos]="elementosFiltrados"
+        [responsablesMap]="responsablesMap"
+        [tablerosMap]="tablerosMap"
+        [mostrarTableroEnTarjeta]="true"
+        (seleccionarElemento)="abrirModalDetalleElemento($event)"
+        (cambiarCuadrante)="onCambiarCuadranteEisenhower($event)">
+      </app-eisenhower-view>
+    </ng-container>
+  </div>
+</div>
+
+<!-- Diálogos -->
+<app-tablero-dialog
+  *ngIf="mostrarModalTablero"
+  [visible]="mostrarModalTablero"
+  [tableroEditar]="tableroParaEditar"
+  [responsables]="responsablesTodos"
+  [sucursalesMap]="sucursalesMap"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarModalTablero = false"
+  (guardado)="onTableroGuardado($event)">
+</app-tablero-dialog>
+
+<app-tarea-dialog
+  *ngIf="mostrarModalTarea"
+  [visible]="mostrarModalTarea"
+  [esSubtarea]="esSubtareaModal"
+  [tareaEditar]="tareaParaEditar"
+  [subtareaEditar]="subtareaParaEditar"
+  [tituloTareaPadre]="tareaPadreDeSubtarea?.titulo || ''"
+  [idTableroDefault]="tareaPadreDeSubtarea?.idTablero || ''"
+  [idEstatusDefault]="estatusNuevaTarea"
+  [tableros]="tablerosActivosParaSelector"
+  [estatusTareas]="estatusTareas"
+  [responsablesTodos]="responsablesTodos"
+  [sucursalesMap]="sucursalesMap"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarModalTarea = false"
+  (guardado)="onTareaGuardada($event)"
+  (subtareaGuardada)="onSubtareaDirectaGuardada($event)"
+  (subtareaEliminada)="onSubtareaDirectaEliminada($event)">
+</app-tarea-dialog>
+
+<p-toast
+  [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
+  [showTransformOptions]="'translateX(100%)'"
+  [showTransitionOptions]="'400ms'"
+  [hideTransitionOptions]="'400ms'">
+</p-toast>

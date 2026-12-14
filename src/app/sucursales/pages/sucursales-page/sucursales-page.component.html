@@ -50,11 +50,11 @@
                   <td>{{ sucursal.nombre }}</td>
                   <td>
                       <div class="d-flex justify-content-start align-items-center gap-2" style="justify-content: center !important;">
-                          <button class="btn-action-table btn-action-info" (click)="abrirModalEditarSucursal(sucursal)"
+                          <button type="button" class="btn-action-table btn-action-info" (click)="abrirModalEditarSucursal(sucursal)"
                               pTooltip="EDITAR" tooltipPosition="top">
                               <i class="bx bx-edit"></i>
                           </button>
-                          <button class="btn-action-table btn-action-danger" (click)="confirmaEliminacion(sucursal.id)"
+                          <button *ngIf="esRolAdministradorGlobal" type="button" class="btn-action-table btn-action-danger" (click)="confirmaEliminacion(sucursal)"
                               pTooltip="ELIMINAR" tooltipPosition="top">
                               <i class="bx bx-trash"></i>
                           </button>
@@ -67,16 +67,29 @@
   </div>
 </div>
 
-<p-toast [breakpoints]="{'920px': {width: '100%', right: '0', left: '0'}}" [showTransformOptions]="'translateY(100%)'"
-    [showTransitionOptions]="'500ms'" [hideTransitionOptions]="'500ms'"
-    [showTransformOptions]="'translateX(100%)'"></p-toast>
-<p-confirmDialog>
-    <ng-template pTemplate="message" let-message>
-        <div class="flex flex-column align-items-center w-full gap-3 border-bottom-1 surface-border">
-            <i class="pi pi-exclamation-circle text-6xl text-primary-500"></i>
-            <p>{{ message.message }}</p>
-        </div>
-    </ng-template>
+<p-toast
+  [breakpoints]="{'920px': {width: '100%', right: '0', left: '0'}}"
+  [showTransformOptions]="'translateY(100%)'"
+  [showTransitionOptions]="'300ms'"
+  [hideTransitionOptions]="'300ms'">
+</p-toast>
+
+<p-confirmDialog
+  styleClass="dialog-confirm-rw"
+  [style]="{ width: '460px', maxWidth: '92vw' }">
+  <ng-template pTemplate="message" let-message>
+    <div class="confirm-content-wrapper">
+      <div class="confirm-badge badge-danger">
+        <i class="bx bx-trash"></i>
+        <span>ELIMINAR SUCURSAL</span>
+      </div>
+      <p class="confirm-desc">{{ message.message }}</p>
+      <div class="confirm-callout">
+        <i class="bx bx-info-circle"></i>
+        <span>Esta acción marcará la sucursal como eliminada en el catálogo operativo.</span>
+      </div>
+    </div>
+  </ng-template>
 </p-confirmDialog>
 
 <app-crear-sucursal-dialog *ngIf="mostrarModalSucursal" [mostrarModalCrearSucursal]="mostrarModalSucursal"

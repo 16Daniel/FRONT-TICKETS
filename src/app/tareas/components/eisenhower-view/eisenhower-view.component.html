@@ -1,0 +1,78 @@
+<div class="eisenhower-wrapper">
+  <!-- Elementos sin prioridad asignada -->
+  <div *ngIf="sinClasificar.length > 0" class="unclassified-card mb-3">
+    <div class="unclassified-header">
+      <div class="unclassified-title">
+        <i class="bx bx-help-circle"></i>
+        <span>SIN PRIORIDAD EISENHOWER ({{ sinClasificar.length }})</span>
+      </div>
+      <small class="text-muted">Arrastra tareas o subtareas hacia el cuadrante correspondiente</small>
+    </div>
+
+    <div
+      class="unclassified-list"
+      cdkDropList
+      id="eisenUnclassified"
+      [cdkDropListData]="sinClasificar"
+      [cdkDropListConnectedTo]="dropListIds"
+      (cdkDropListDropped)="onDrop($event)">
+      <app-tarjeta-tarea
+        *ngFor="let item of sinClasificar"
+        [elemento]="item"
+        [responsablesMap]="responsablesMap"
+        [mostrarTablero]="mostrarTableroEnTarjeta"
+        [tableroNombre]="obtenerTablero(item.idTablero)?.nombre || ''"
+        [tableroColor]="obtenerTablero(item.idTablero)?.color || '#0F62FE'"
+        (seleccionar)="seleccionarElemento.emit($event)">
+      </app-tarjeta-tarea>
+    </div>
+  </div>
+
+  <!-- Matriz 2x2 -->
+  <div class="matrix-grid">
+    <div
+      class="quadrant-card"
+      *ngFor="let q of cuadrantes"
+      [ngClass]="q.cssClass">
+
+      <div class="quadrant-header">
+        <div class="quad-icon-box">
+          <i class="bx" [ngClass]="q.icon"></i>
+        </div>
+
+        <div class="quad-meta">
+          <div class="quad-title-row">
+            <span class="quad-code">{{ q.codigo }}</span>
+            <span class="quad-title">{{ q.titulo }}</span>
+          </div>
+          <span class="quad-subtitle">{{ q.subtitulo }}</span>
+        </div>
+
+        <span class="quad-count">{{ obtenerLista(q.id).length }}</span>
+      </div>
+
+      <div
+        class="quadrant-body"
+        cdkDropList
+        [id]="q.listId"
+        [cdkDropListData]="obtenerLista(q.id)"
+        [cdkDropListConnectedTo]="dropListIds"
+        (cdkDropListDropped)="onDrop($event)">
+
+        <app-tarjeta-tarea
+          *ngFor="let item of obtenerLista(q.id)"
+          [elemento]="item"
+          [responsablesMap]="responsablesMap"
+          [mostrarTablero]="mostrarTableroEnTarjeta"
+          [tableroNombre]="obtenerTablero(item.idTablero)?.nombre || ''"
+          [tableroColor]="obtenerTablero(item.idTablero)?.color || '#0F62FE'"
+          (seleccionar)="seleccionarElemento.emit($event)">
+        </app-tarjeta-tarea>
+
+        <div *ngIf="obtenerLista(q.id).length === 0" class="quad-empty">
+          Arrastra tareas o subtareas aquí
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

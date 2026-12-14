@@ -3,217 +3,230 @@ import {
   addDoc,
   collection,
   collectionData,
+  doc,
+  docData,
   Firestore,
   query,
-  where,
-  orderBy,
-  doc,
   updateDoc,
-  docData,
-  getDocs,
-  QueryConstraint,
+  where,
 } from '@angular/fire/firestore';
-import { BehaviorSubject, combineLatest, map, Observable, of } from 'rxjs';
-import { Tarea } from '../interfaces/tarea.interface';
+import { map, Observable, of } from 'rxjs';
+import { ActividadTarea, Subtarea, Tarea, generateSubtareaGUID } from '../models/tarea.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TareasService {
   private pathName: string = 'tareas';
-  private tasksSubject = new BehaviorSubject<any[]>([]);
-  tasks$ = this.tasksSubject.asObservable();
 
-  constructor(private firestore: Firestore) { }
+  constructor(private firestore: Firestore) {}
 
   async create(tarea: Tarea): Promise<string> {
     const ref = collection(this.firestore, this.pathName);
-    const docRef = await addDoc(ref, tarea);
+    const { id, ...rest } = this.serializarParaFirestore({
+      ...tarea,
+      fechaCreacion: tarea.fechaCreacion ?? new Date(),
+      eliminado: false,
+    });
+    const docRef = await addDoc(ref, rest);
     return docRef.id;
-  }
-
-  getAll(): Observable<Tarea[]> {
-    const ref = collection(this.firestore, this.pathName);
-
-    const q = query(
-      ref,
-      where('eliminado', '==', false),
-      where('idEstatus', 'in', ['1', '2', '3', '4']),
-      orderBy('orden', 'asc')
-    );
-
-    return collectionData(q, { idField: 'id' }).pipe(
-      map((tareas: any[]) =>
-        tareas.map(t => ({
-          ...t,
-          fecha: t.fecha?.toDate ? t.fecha.toDate() : t.fecha,
-          fechaFin: t.fechaFin?.toDate ? t.fechaFin.toDate() : t.fechaFin,
-          deathline: t.deathline?.toDate ? t.deathline.toDate() : t.deathline
-        }))
-      )
-    ) as Observable<Tarea[]>;
-  }
-
-  getBySucursal(idSucursal: string): Observable<Tarea[]> {
-    const ref = collection(this.firestore, this.pathName);
-
-    const q = query(
-      ref,
-      where('eliminado', '==', false),
-      where('idSucursal', '==', idSucursal),
-      where('idEstatus', 'in', ['1', '2', '3', '4']),
-      orderBy('orden', 'asc')
-    );
-
-    return collectionData(q, { idField: 'id' }).pipe(
-      map((tareas: any[]) =>
-        tareas.map(t => ({
-          ...t,
-          fecha: t.fecha?.toDate ? t.fecha.toDate() : t.fecha,
-          fechaFin: t.fechaFin?.toDate ? t.fechaFin.toDate() : t.fechaFin
-        }))
-      )
-    ) as Observable<Tarea[]>;
-  }
-
-  getByEstatus(idEstatus: string): Observable<Tarea[]> {
-    const ref = collection(this.firestore, this.pathName);
-    const q = query(
-      ref,
-      where('eliminado', '==', false),
-      where('idEstatus', '==', idEstatus),
-      // orderBy('fecha', 'desc')
-      orderBy('orden', 'asc')
-    );
-    return collectionData(q, { idField: 'id' }) as Observable<Tarea[]>;
-  }
-
-  getArchivedTasks(
-    idSucursal: string,
-    fechaInicio?: Date,
-    fechaFin?: Date
-  ): Observable<Tarea[]> {
-    const ref = collection(this.firestore, this.pathName);
-
-    const constraints: QueryConstraint[] = [
-      where('eliminado', '==', false),
-      where('idEstatus', '==', '5'),
-      where('idSucursal', '==', idSucursal),
-    ];
-
-    if (fechaInicio) {
-      constraints.push(where('fecha', '>=', fechaInicio));
-    }
-
-    if (fechaFin) {
-      constraints.push(where('fecha', '<=', fechaFin));
-    }
-
-    constraints.push(orderBy('fecha', 'desc'));
-    constraints.push(orderBy('orden', 'asc'));
-
-    const q = query(ref, ...constraints);
-
-    return collectionData(q, { idField: 'id' }) as Observable<Tarea[]>;
-  }
-
-  getById(idTarea: string): Observable<Tarea> {
-    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
-    return docData(documentRef, { idField: 'id' }) as Observable<Tarea>;
   }
 
   async update(tarea: Partial<Tarea>, idTarea: string): Promise<void> {
     const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
-    return updateDoc(documentRef, tarea);
+    const { id, ...rest } = this.serializarParaFirestore(tarea);
+    return updateDoc(documentRef, rest);
   }
 
-  async normalizarOrden(): Promise<void> {
-    const ref = collection(this.firestore, this.pathName);
-    const q = query(ref, where('eliminado', '==', false));
-
-    const snapshot = await getDocs(q);
-
-    for (const docSnap of snapshot.docs) {
-      const data = docSnap.data() as Tarea;
-
-      if (data.orden === undefined) {
-        await updateDoc(docSnap.ref, { orden: 0 });
-      }
-    }
+  async delete(idTarea: string): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, { eliminado: true });
   }
 
-  getByResponsables(idsResponsables: string[]): Observable<Tarea[]> {
-    if (!idsResponsables.length) {
-      return of([]);
-    }
-
-    const ref = collection(this.firestore, this.pathName);
-    const estatusValidos = ['1', '2', '3', '4'];
-
-    const queries$ = estatusValidos.map(idEstatus => {
-      const q = query(
-        ref,
-        where('eliminado', '==', false),
-        where('idEstatus', '==', idEstatus),
-        where('idsResponsables', 'array-contains-any', idsResponsables),
-        orderBy('orden', 'asc')
-      );
-
-      return collectionData(q, { idField: 'id' }) as Observable<Tarea[]>;
+  async archivar(idTarea: string): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, {
+      idEstatus: '5',
+      fechaFin: new Date(),
     });
-
-    return combineLatest(queries$).pipe(
-      map(results => {
-        const mapTareas = new Map<string, Tarea>();
-
-        results.flat().forEach(t => {
-          mapTareas.set(t.id!, {
-            ...t,
-            fecha: (t as any).fecha?.toDate?.() ?? t.fecha,
-            fechaFin: (t as any).fechaFin?.toDate?.() ?? t.fechaFin
-          });
-        });
-
-        return Array.from(mapTareas.values()).sort(
-          (a, b) => (a.orden ?? 0) - (b.orden ?? 0)
-        );
-      })
-    );
   }
 
-  updateTasks(tasks: any[]) {
-    this.tasksSubject.next(tasks);
+  async desarchivar(idTarea: string): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, {
+      idEstatus: '4',
+      fechaFin: null,
+    });
   }
 
-  getCurrentTasks() {
-    return this.tasksSubject.value;
-  }
-
-  async buscarTareasPorCoincidencia(termino: string): Promise<Tarea[]> {
-    termino = termino.toLowerCase().trim();
-    if (!termino) return [];
+  getByTablero(idTablero: string): Observable<Tarea[]> {
+    if (!idTablero) return of([]);
 
     const ref = collection(this.firestore, this.pathName);
     const q = query(
       ref,
-      where('eliminado', '==', false)
+      where('eliminado', '==', false),
+      where('idTablero', '==', idTablero)
     );
 
-    const snapshot = await getDocs(q);
-    const resultados: Tarea[] = [];
+    return collectionData(q, { idField: 'id' }).pipe(
+      map((tareas: any[]) =>
+        tareas
+          .filter((t) => ['1', '2', '3', '4'].includes(String(t.idEstatus)))
+          .map((t) => this.normalizarTarea(t))
+          .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0))
+      )
+    );
+  }
 
-    snapshot.forEach(docSnap => {
-      const data: any = docSnap.data() as Tarea;
-      data.id = docSnap.id;
+  getArchivadasByTablero(idTablero: string): Observable<Tarea[]> {
+    if (!idTablero) return of([]);
 
-      const tituloMatch = data.titulo?.toLowerCase().includes(termino);
-      const descMatch = data.descripcion?.toLowerCase().includes(termino);
+    const ref = collection(this.firestore, this.pathName);
+    const q = query(
+      ref,
+      where('eliminado', '==', false),
+      where('idTablero', '==', idTablero)
+    );
 
-      if (tituloMatch || descMatch) {
-        resultados.push(data);
+    return collectionData(q, { idField: 'id' }).pipe(
+      map((tareas: any[]) =>
+        tareas
+          .filter((t) => String(t.idEstatus) === '5')
+          .map((t) => this.normalizarTarea(t))
+          .sort((a, b) => {
+            const fa = a.fechaFin ? new Date(a.fechaFin).getTime() : 0;
+            const fb = b.fechaFin ? new Date(b.fechaFin).getTime() : 0;
+            return fb - fa;
+          })
+      )
+    );
+  }
+
+  getMisTareas(idResponsable: string): Observable<Tarea[]> {
+    if (!idResponsable) return of([]);
+
+    const ref = collection(this.firestore, this.pathName);
+    const q = query(
+      ref,
+      where('eliminado', '==', false),
+      where('idsResponsables', 'array-contains', idResponsable)
+    );
+
+    return collectionData(q, { idField: 'id' }).pipe(
+      map((tareas: any[]) =>
+        tareas
+          .filter(
+            (t) =>
+              Boolean(t.idTablero) &&
+              ['1', '2', '3', '4'].includes(String(t.idEstatus))
+          )
+          .map((t) => this.normalizarTarea(t))
+          .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0))
+      )
+    );
+  }
+
+  getTodasDeTablerosActivos(): Observable<Tarea[]> {
+    const ref = collection(this.firestore, this.pathName);
+    const q = query(ref, where('eliminado', '==', false));
+
+    return collectionData(q, { idField: 'id' }).pipe(
+      map((tareas: any[]) =>
+        tareas
+          .filter(
+            (t) =>
+              Boolean(t.idTablero) &&
+              ['1', '2', '3', '4'].includes(String(t.idEstatus))
+          )
+          .map((t) => this.normalizarTarea(t))
+      )
+    );
+  }
+
+  getById(idTarea: string): Observable<Tarea> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return docData(documentRef, { idField: 'id' }).pipe(
+      map((t: any) => this.normalizarTarea(t))
+    );
+  }
+
+  private normalizarFecha(valor: any): Date | null {
+    if (!valor) return null;
+    if (valor instanceof Date) return isNaN(valor.getTime()) ? null : valor;
+    if (typeof valor?.toDate === 'function') return valor.toDate();
+    if (typeof valor === 'string') {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+        const [y, m, d] = valor.split('-').map(Number);
+        return new Date(y, m - 1, d);
       }
-    });
+      const parsed = new Date(valor);
+      return isNaN(parsed.getTime()) ? null : parsed;
+    }
+    const parsed = new Date(valor);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
 
-    return resultados;
+  private normalizarActividades(actividades: any[]): ActividadTarea[] {
+    if (!Array.isArray(actividades)) return [];
+    return actividades.map((a) => ({
+      id: a.id || generateSubtareaGUID(),
+      titulo: a.titulo || '',
+      terminado: Boolean(a.terminado),
+      idResponsable: a.idResponsable ?? null,
+    }));
+  }
+
+  private normalizarSubtareas(subtareas: any[]): Subtarea[] {
+    if (!Array.isArray(subtareas)) return [];
+    return subtareas.map(
+      (st) =>
+        new Subtarea({
+          ...st,
+          fechaCreacion: this.normalizarFecha(st.fechaCreacion ?? st.fecha) ?? new Date(),
+          fechaInicio: this.normalizarFecha(st.fechaInicio),
+          fechaFin: this.normalizarFecha(st.fechaFin),
+          deathline: this.normalizarFecha(st.deathline),
+          idsResponsables: Array.isArray(st.idsResponsables)
+            ? st.idsResponsables
+            : st.idResponsable
+              ? [st.idResponsable]
+              : [],
+          actividades: this.normalizarActividades(st.actividades || []),
+        })
+    );
+  }
+
+  private normalizarTarea(t: any): Tarea {
+    return new Tarea({
+      ...t,
+      idTablero: t.idTablero ?? '',
+      fechaCreacion: this.normalizarFecha(t.fechaCreacion ?? t.fecha) ?? new Date(),
+      fechaInicio: this.normalizarFecha(t.fechaInicio),
+      fechaFin: this.normalizarFecha(t.fechaFin),
+      deathline: this.normalizarFecha(t.deathline),
+      idsResponsables: Array.isArray(t.idsResponsables) ? t.idsResponsables : [],
+      subtareas: this.normalizarSubtareas(t.subtareas || []),
+      actividades: this.normalizarActividades(t.actividades || []),
+    });
+  }
+
+  private serializarParaFirestore(obj: any): any {
+    if (obj === null || obj === undefined) return obj;
+    if (obj instanceof Date) return obj;
+    if (typeof obj?.toDate === 'function') return obj;
+    if (Array.isArray(obj)) {
+      return obj.map((item) => this.serializarParaFirestore(item));
+    }
+    if (typeof obj === 'object') {
+      const plain: Record<string, any> = {};
+      for (const [key, value] of Object.entries(obj)) {
+        if (value !== undefined) {
+          plain[key] = this.serializarParaFirestore(value);
+        }
+      }
+      return plain;
+    }
+    return obj;
   }
 }

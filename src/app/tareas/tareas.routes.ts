@@ -8,6 +8,15 @@ export const TAREAS_MAIN_ROUTES: Routes = [
     canActivate: [permissionGuard('tareas.ver')],
     loadComponent: () =>
       import('./pages/tareas-page/tareas-page.component').then(m => m.TareasPageComponent),
+  },
+  {
+    path: 'tareas/:idTablero',
+    title: 'Tablero de Tareas',
+    canActivate: [permissionGuard('tareas.ver')],
+    loadComponent: () =>
+      import('./pages/tablero-detalle-page/tablero-detalle-page.component').then(
+        m => m.TableroDetallePageComponent
+      ),
   }
 ];
 

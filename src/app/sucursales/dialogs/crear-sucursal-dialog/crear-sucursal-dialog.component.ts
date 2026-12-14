@@ -27,7 +27,6 @@ interface BorradorSoporteArea {
   templateUrl: './crear-sucursal-dialog.component.html',
   styleUrl: './crear-sucursal-dialog.component.scss'
 })
-
 export class CrearSucursalDialogComponent implements OnInit, OnDestroy {
   readonly String = String;
   @Input() mostrarModalCrearSucursal: boolean = false;
@@ -35,8 +34,11 @@ export class CrearSucursalDialogComponent implements OnInit, OnDestroy {
   @Input() sucursal: Sucursal | any;
   @Input() esNuevaSucursal: boolean = true;
   @Input() areaInicialId: string = '';
+
   idSucursalEditar: string = '';
-  usuario: Usuario;
+  usuario: Usuario = {} as Usuario;
+  cargandoId: boolean = false;
+  guardando: boolean = false;
 
   areas: Area[] = [];
   areaSoporteSeleccionadaId: string = '';
@@ -57,29 +59,44 @@ export class CrearSucursalDialogComponent implements OnInit, OnDestroy {
     private areasService: AreasService,
     private usuariosService: UsuariosService,
     private usuarioSucursalService: UsuarioSucursalService
-  ) { this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!); }
+  ) {
+    try {
+      const rawUser = localStorage.getItem('rwuserdatatk');
+      this.usuario = rawUser ? JSON.parse(rawUser) : ({} as Usuario);
+    } catch {
+      this.usuario = {} as Usuario;
+    }
+  }
 
   async ngOnInit() {
-    if (!this.esNuevaSucursal) {
+    // Clonar para evitar mutar el objeto del componente padre si se cancela el modal
+    const base = this.sucursal ? { ...this.sucursal } : {};
+    base.activoMantenimientos = Array.isArray(base.activoMantenimientos)
+      ? Array.from(new Set(base.activoMantenimientos.map((id: any) => String(id))))
+      : [];
+    this.sucursal = base;
+
+    if (!this.esNuevaSucursal && this.sucursal?.id != null) {
       this.idSucursalEditar = String(this.sucursal.id);
-    }
-
-    if (this.esNuevaSucursal) {
-      this.sucursal.id = await this.branchesService.obtenerSecuencial();
-      this.cdr.detectChanges();
-    }
-
-    if (Array.isArray(this.sucursal?.activoMantenimientos)) {
-      this.sucursal.activoMantenimientos = Array.from(
-        new Set(this.sucursal.activoMantenimientos.map((id: any) => String(id)))
-      );
-    } else if (this.sucursal) {
-      this.sucursal.activoMantenimientos = [];
     }
 
     this.cargarAreas();
     this.cargarUsuarios();
     this.cargarSoporteExistente();
+
+    if (this.esNuevaSucursal) {
+      this.cargandoId = true;
+      this.cdr.detectChanges();
+      try {
+        this.sucursal.id = await this.branchesService.obtenerSecuencial();
+      } catch (error) {
+        console.error('Error al obtener ID secuencial de sucursal:', error);
+        this.showMessage('error', 'Error', 'No se pudo generar el ID de la sucursal');
+      } finally {
+        this.cargandoId = false;
+        this.cdr.detectChanges();
+      }
+    }
   }
 
   ngOnDestroy(): void {
@@ -292,7 +309,9 @@ export class CrearSucursalDialogComponent implements OnInit, OnDestroy {
   onHide = () => this.closeEvent.emit(false);
 
   async enviar(form: NgForm) {
-    if (form.form.status == 'INVALID') {
+    if (this.guardando || this.cargandoId) return;
+
+    if (form.form.status === 'INVALID') {
       Object.values(form.controls).forEach((control) => {
         control.markAsTouched();
       });
@@ -301,8 +320,11 @@ export class CrearSucursalDialogComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // console.log(this.sucursal)
-    this.esNuevaSucursal ? this.crear() : this.actualizar();
+    if (this.esNuevaSucursal) {
+      await this.crear();
+    } else {
+      await this.actualizar();
+    }
   }
 
   showMessage(sev: string, summ: string, det: string) {
@@ -310,30 +332,45 @@ export class CrearSucursalDialogComponent implements OnInit, OnDestroy {
   }
 
   async crear() {
-    this.sucursal = { ...this.sucursal, id: parseInt(this.sucursal.id) }
+    const idNumerico = parseInt(String(this.sucursal?.id), 10);
+    if (!Number.isFinite(idNumerico)) {
+      this.showMessage('error', 'Error', 'El ID de la sucursal aún no está disponible');
+      return;
+    }
+
+    this.guardando = true;
+    this.cdr.detectChanges();
+    this.sucursal = { ...this.sucursal, id: idNumerico };
     try {
       await this.branchesService.create({ ...this.sucursal });
       await this.guardarCambiosSoporte(String(this.sucursal.id));
-      this.cdr.detectChanges();
-      this.closeEvent.emit(false); // Cerrar modal
-      this.showMessage('success', 'Success', 'Guardado correctamente');
-
+      this.closeEvent.emit(false);
+      this.showMessage('success', 'Éxito', 'Sucursal guardada correctamente');
     } catch (error: any) {
-      this.showMessage('error', 'Error', error.message);
+      console.error('Error al crear la sucursal:', error);
+      this.showMessage('error', 'Error', error?.message || 'No se pudo guardar la sucursal');
+    } finally {
+      this.guardando = false;
+      this.cdr.detectChanges();
     }
   }
 
   async actualizar() {
-    this.sucursal = { ...this.sucursal, id: parseInt(this.sucursal.id) }
+    const idNumerico = parseInt(String(this.sucursal?.id), 10);
+    this.guardando = true;
+    this.cdr.detectChanges();
+    this.sucursal = { ...this.sucursal, id: Number.isFinite(idNumerico) ? idNumerico : this.sucursal.id };
     try {
-      await this.branchesService.update(this.sucursal, this.idSucursalEditar);
+      await this.branchesService.update({ ...this.sucursal }, this.idSucursalEditar);
       await this.guardarCambiosSoporte(String(this.idSucursalEditar));
-      this.cdr.detectChanges();
-      this.closeEvent.emit(false); // Cerrar modal
-      this.showMessage('success', 'Success', 'Enviado correctamente');
+      this.closeEvent.emit(false);
+      this.showMessage('success', 'Éxito', 'Sucursal actualizada correctamente');
     } catch (error: any) {
       console.error('Error al actualizar la sucursal:', error);
       this.showMessage('error', 'Error', 'No se pudo actualizar la sucursal');
+    } finally {
+      this.guardando = false;
+      this.cdr.detectChanges();
     }
   }
 

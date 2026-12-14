@@ -1,0 +1,227 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '48rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '1199px': '92vw', '575px': '100vw' }"
+  [draggable]="false"
+  styleClass="tablero-dialog"
+  (onHide)="onHide()">
+
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx bx-columns text-danger"></i>
+        <span>{{ esEdicion ? 'Configurar Tablero' : 'Nuevo Tablero' }}</span>
+      </h4>
+      <span class="rw-preview-pill" [style.background]="tablero.color + '18'" [style.color]="tablero.color">
+        <i class="bx" [ngClass]="tablero.icono"></i>
+        <span>{{ tablero.nombre || 'Vista previa' }}</span>
+      </span>
+    </div>
+  </ng-template>
+
+  <form #form="ngForm" (ngSubmit)="enviar(form)" class="tablero-form-body">
+    <!-- Tarjeta 1: Identidad del tablero -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-edit"></i>
+          <span>INFORMACIÓN DEL TABLERO</span>
+        </div>
+      </div>
+
+      <div class="rw-form-grid">
+        <div class="rw-field-item rw-field-full">
+          <label class="rw-field-label" for="nombreTablero">NOMBRE DEL TABLERO</label>
+          <input
+            id="nombreTablero"
+            type="text"
+            class="form-control h-42"
+            name="nombre"
+            [(ngModel)]="tablero.nombre"
+            #nombreCtrl="ngModel"
+            placeholder="Ej. Operaciones, Apertura Sucursal, Sistemas Q4..."
+            required
+            minlength="3"
+            maxlength="60"
+            [ngClass]="{ 'p-invalid': nombreCtrl.invalid && nombreCtrl.touched }" />
+          <small *ngIf="nombreCtrl.errors?.['required'] && nombreCtrl.touched" class="p-error">
+            Campo requerido.
+          </small>
+          <small *ngIf="nombreCtrl.errors?.['minlength'] && nombreCtrl.touched" class="p-error">
+            Mínimo 3 caracteres.
+          </small>
+        </div>
+
+        <div class="rw-field-item rw-field-full">
+          <label class="rw-field-label" for="descTablero">DESCRIPCIÓN (OPCIONAL)</label>
+          <textarea
+            id="descTablero"
+            class="form-control"
+            rows="2"
+            name="descripcion"
+            [(ngModel)]="tablero.descripcion"
+            placeholder="Describe brevemente el propósito de este tablero..."></textarea>
+        </div>
+
+        <!-- Color -->
+        <div class="rw-field-item">
+          <label class="rw-field-label">COLOR DE ACENTO</label>
+          <div class="picker-row">
+            <button
+              *ngFor="let color of coloresPreset"
+              type="button"
+              class="color-swatch"
+              [style.background]="color"
+              [class.is-selected]="tablero.color === color"
+              (click)="tablero.color = color">
+              <i *ngIf="tablero.color === color" class="bx bx-check"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Icono -->
+        <div class="rw-field-item">
+          <label class="rw-field-label">ICONO</label>
+          <div class="picker-row">
+            <button
+              *ngFor="let icono of iconosPreset"
+              type="button"
+              class="icon-swatch"
+              [class.is-selected]="tablero.icono === icono"
+              [style.--active-color]="tablero.color"
+              (click)="tablero.icono = icono">
+              <i class="bx" [ngClass]="icono"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta 2: Miembros y Visibilidad -->
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-group"></i>
+          <span>MIEMBROS Y ACCESO</span>
+        </div>
+        <span class="members-count-pill">{{ tablero.idsResponsables.length }} miembro(s)</span>
+      </div>
+
+      <div class="rw-form-grid">
+        <div class="rw-field-item rw-field-full">
+          <label class="rw-field-label">RESPONSABLES ASOCIADOS AL TABLERO</label>
+          <p-multiSelect
+            [options]="responsables"
+            [(ngModel)]="tablero.idsResponsables"
+            name="idsResponsables"
+            optionLabel="nombre"
+            optionValue="id"
+            [filter]="true"
+            display="chip"
+            placeholder="Seleccionar responsables que participan..."
+            appendTo="body"
+            styleClass="rw-multiselect w-100"
+            [style]="{ width: '100%' }">
+            <ng-template pTemplate="item" let-item>
+              <div class="d-flex justify-content-between align-items-center w-100 gap-2">
+                <div class="d-flex align-items-center gap-2">
+                  <ngx-avatars
+                    [name]="item.nombre"
+                    [size]="28"
+                    [bgColor]="item.color || '#475569'"
+                    [round]="true">
+                  </ngx-avatars>
+                  <div class="d-flex flex-column">
+                    <span class="fw-semibold text-dark" style="font-size: 0.85rem;">{{ item.nombre }}</span>
+                    <small class="text-muted" style="font-size: 0.72rem;">
+                      {{ item.posicion || 'Responsable' }}
+                      <ng-container *ngIf="obtenerSucursalResponsable(item)">
+                        • {{ obtenerSucursalResponsable(item) }}
+                      </ng-container>
+                    </small>
+                  </div>
+                </div>
+                <span *ngIf="item.esGlobal" class="badge-global-pill">GLOBAL</span>
+              </div>
+            </ng-template>
+          </p-multiSelect>
+        </div>
+
+        <!-- Switch Visibilidad Global -->
+        <div class="rw-field-item rw-field-full">
+          <div class="tarjeta-switch" [class.is-active]="tablero.visibleGlobal">
+            <div class="switch-info-group">
+              <div class="switch-icon-circle">
+                <i class="bx" [ngClass]="tablero.visibleGlobal ? 'bx-globe' : 'bx-lock-alt'"></i>
+              </div>
+              <div class="switch-text-content">
+                <label class="switch-title" for="switchVisibleGlobal">
+                  {{ tablero.visibleGlobal ? 'Tablero Público (Visible para todos)' : 'Tablero Privado (Solo miembros)' }}
+                </label>
+                <span class="switch-helper">
+                  {{
+                    tablero.visibleGlobal
+                      ? 'Cualquier usuario con acceso a Tareas podrá consultar este tablero.'
+                      : 'Únicamente el creador y los responsables asociados podrán ver y gestionar este tablero.'
+                  }}
+                </span>
+              </div>
+            </div>
+
+            <div class="form-check form-switch m-0">
+              <input
+                class="form-check-input switch-rw m-0"
+                type="checkbox"
+                role="switch"
+                id="switchVisibleGlobal"
+                name="visibleGlobal"
+                [(ngModel)]="tablero.visibleGlobal" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie de acciones -->
+    <div class="modal-footer-actions">
+      <div class="footer-left-actions" *ngIf="esEdicion">
+        <button
+          type="button"
+          class="btn-rw-danger-outline"
+          [disabled]="guardando"
+          (click)="eliminarTablero()">
+          <i class="bx bx-trash"></i>
+          <span>Eliminar</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn-rw-secondary"
+          [disabled]="guardando"
+          (click)="toggleArchivar()">
+          <i class="bx" [ngClass]="tablero.archivado ? 'bx-archive-out' : 'bx-archive-in'"></i>
+          <span>{{ tablero.archivado ? 'Restaurar' : 'Archivar' }}</span>
+        </button>
+      </div>
+
+      <div class="footer-right-actions ms-auto">
+        <button
+          type="button"
+          class="btn-rw-secondary"
+          [disabled]="guardando"
+          (click)="onHide()">
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          class="btn-rw-cta"
+          [disabled]="guardando">
+          <i class="bx" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : (esEdicion ? 'bx-save' : 'bx-check-circle')"></i>
+          <span>{{ esEdicion ? (guardando ? 'GUARDANDO...' : 'GUARDAR CAMBIOS') : (guardando ? 'CREANDO...' : 'CREAR TABLERO') }}</span>
+        </button>
+      </div>
+    </div>
+  </form>
+</p-dialog>
