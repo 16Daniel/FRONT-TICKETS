@@ -40,15 +40,15 @@ export class AdminTabsComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.areasSub = this.areasService.areas$.subscribe((areas) => {
       let filteredAreas = areas.filter(a => a.activarTickets === true && !a.eliminado);
-      const idRol = String(this.usuario?.idRol || '');
-      const esDireccion = idRol === '9';
-      const puedeVerTodasLasAreas = idRol === '1' || esDireccion;
+      const idRol = String(this.usuario?.idRol ?? '').trim();
+      // 1: Super Admin, 9: Dirección
+      const puedeVerTodasLasAreas = idRol === '1' || idRol === '9';
 
       if (!puedeVerTodasLasAreas) {
         filteredAreas = filteredAreas.filter(a => String(a.id) === String(this.usuario.idArea));
       }
 
-      if (esDireccion) {
+      if (puedeVerTodasLasAreas) {
         const tabGlobal: Area = {
           id: '0',
           nombre: 'Global',

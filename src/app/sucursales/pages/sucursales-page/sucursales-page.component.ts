@@ -12,6 +12,7 @@ import { Subscription } from 'rxjs';
 
 import { SucursalesService } from '../../services/sucursales.service';
 import { Sucursal } from '../../models/sucursal.model';
+import { Usuario } from '../../../usuarios/models/usuario.model';
 import { CrearSucursalDialogComponent } from '../../dialogs/crear-sucursal-dialog/crear-sucursal-dialog.component';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 
@@ -36,6 +37,7 @@ import { PageHeaderComponent } from '../../../shared/components/page-header/page
 })
 
 export default class SucursalesPageComponent implements OnInit, OnDestroy {
+  usuario: Usuario | null = null;
   esNuevaSucursal: boolean = false;
   mostrarModalSucursal: boolean = false;
   sucursales: Sucursal[] = [];
@@ -49,7 +51,19 @@ export default class SucursalesPageComponent implements OnInit, OnDestroy {
     private messageService: MessageService
   ) { }
 
+  get esRolAdministradorGlobal(): boolean {
+    return String(this.usuario?.idRol ?? '').trim() === '1';
+  }
+
   ngOnInit(): void {
+    const rawUser = localStorage.getItem('rwuserdatatk');
+    if (rawUser) {
+      try {
+        this.usuario = JSON.parse(rawUser);
+      } catch {
+        this.usuario = null;
+      }
+    }
     this.obtenerSucursales();
   }
 
@@ -83,24 +97,43 @@ export default class SucursalesPageComponent implements OnInit, OnDestroy {
     this.sucursalSeleccionada = sucursal;
   }
 
-  confirmaEliminacion(id: string | any) {
+  confirmaEliminacion(sucursal: Sucursal) {
+    if (!this.esRolAdministradorGlobal) {
+      this.showMessage('warn', 'Acceso restringido', 'Solo el administrador global puede eliminar sucursales.');
+      return;
+    }
+
+    const nombreSucursal = sucursal?.nombre ? `"${sucursal.nombre}"` : 'esta sucursal';
     this.confirmationService.confirm({
-      header: 'Confirmación',
-      message: '¿Está seguro que desea eliminar?',
-      acceptIcon: 'pi pi-check mr-2',
-      rejectIcon: 'pi pi-times mr-2',
-      acceptButtonStyleClass: 'btn bg-p-b p-3',
-      rejectButtonStyleClass: 'btn btn-light me-3 p-3',
+      header: '¿Eliminar sucursal?',
+      message: `¿Estás seguro de eliminar ${nombreSucursal}?`,
+      icon: 'pi pi-trash',
+      acceptLabel: 'Sí, eliminar',
+      rejectLabel: 'Cancelar',
+      acceptIcon: 'pi pi-trash',
+      rejectIcon: 'pi pi-times',
+      acceptButtonStyleClass: 'btn-confirm-accept',
+      rejectButtonStyleClass: 'btn-confirm-reject',
       accept: () => {
-        this.eliminarSucursal(id);
+        if (sucursal?.id != null) {
+          this.eliminarSucursal(String(sucursal.id));
+        }
       },
       reject: () => { },
     });
   }
 
   async eliminarSucursal(idSucursal: string) {
-    await this.branchesServicce.delete(idSucursal);
-    this.showMessage('success', 'Success', 'Eliminada correctamente');
+    if (!this.esRolAdministradorGlobal) {
+      return;
+    }
+    try {
+      await this.branchesServicce.delete(idSucursal);
+      this.showMessage('success', 'Eliminado', 'Sucursal eliminada correctamente.');
+    } catch (error) {
+      console.error('Error al eliminar sucursal:', error);
+      this.showMessage('error', 'Error', 'No se pudo eliminar la sucursal.');
+    }
   }
 
   cerrarModalSucursal() {
