@@ -32,7 +32,7 @@ Quill.register('modules/magicUrl', MagicUrl);
   styleUrl: './bitacora.component.scss'
 })
 export class BitacoraComponent implements OnInit, OnChanges, OnDestroy {
-  @Input() modulo!: string;
+  @Input() modulo!: Bitacora['modulo'];
   @Input() referenciaId!: string;
   @Input() tipo: Bitacora['tipo'] = 'COMENTARIO';
   @Input() usuariosEtiquetables: Responsable[] = [];
@@ -237,7 +237,7 @@ export class BitacoraComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   private async crearAlertasMenciones(usuariosEtiquetados: string[], comentario: string): Promise<void> {
-    if (!usuariosEtiquetados || usuariosEtiquetados.length === 0 || !this.referenciaId) {
+    if (this.modulo !== 'TICKETS' || !usuariosEtiquetados || usuariosEtiquetados.length === 0 || !this.referenciaId) {
       return;
     }
 

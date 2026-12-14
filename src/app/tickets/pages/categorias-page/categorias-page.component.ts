@@ -81,7 +81,9 @@ export default class CategoriasPageComponent implements OnInit, OnDestroy {
   ) {}
 
   get esRolAdministradorGlobal(): boolean {
-    return String(this.usuario?.idRol ?? '').trim() === '1';
+    const idRol = String(this.usuario?.idRol ?? '').trim();
+    // 1: Super Admin, 9: Dirección
+    return idRol === '1' || idRol === '9';
   }
 
   get idAreaUsuarioSesion(): string {

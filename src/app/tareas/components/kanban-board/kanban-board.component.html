@@ -1,0 +1,52 @@
+<div class="kanban-grid">
+  <div
+    class="kanban-column"
+    *ngFor="let col of columnas"
+    [ngClass]="col.cssClass">
+
+    <!-- Cabecera de columna -->
+    <div class="column-header">
+      <div class="column-title-group">
+        <span class="status-dot"></span>
+        <span class="column-title">{{ col.titulo }}</span>
+        <span class="column-count">{{ obtenerLista(col.id).length }}</span>
+      </div>
+
+      <button
+        *ngIf="permitirCrearRapido"
+        type="button"
+        class="btn-col-add"
+        (click)="crearEnEstatus.emit(col.id)"
+        [pTooltip]="'Nueva tarea en ' + col.titulo"
+        tooltipPosition="top">
+        <i class="bx bx-plus"></i>
+      </button>
+    </div>
+
+    <!-- Lista arrastrable -->
+    <div
+      class="column-drop-zone"
+      cdkDropList
+      [id]="col.listId"
+      [cdkDropListData]="obtenerLista(col.id)"
+      [cdkDropListConnectedTo]="dropListIds"
+      (cdkDropListDropped)="onDrop($event)">
+
+      <app-tarjeta-tarea
+        *ngFor="let item of obtenerLista(col.id); trackBy: trackByElemento"
+        [elemento]="item"
+        [responsablesMap]="responsablesMap"
+        [mostrarTablero]="mostrarTableroEnTarjeta"
+        [tableroNombre]="obtenerTablero(item.idTablero)?.nombre || ''"
+        [tableroColor]="obtenerTablero(item.idTablero)?.color || '#0F62FE'"
+        (seleccionar)="seleccionarElemento.emit($event)"
+        (archivar)="archivarElemento.emit($event)">
+      </app-tarjeta-tarea>
+
+      <div *ngIf="obtenerLista(col.id).length === 0" class="column-empty">
+        <i class="bx" [ngClass]="col.icon"></i>
+        <span>Sin elementos en {{ col.titulo }}</span>
+      </div>
+    </div>
+  </div>
+</div>

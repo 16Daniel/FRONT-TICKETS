@@ -1,0 +1,127 @@
+<div
+  class="rw-task-card"
+  [class.is-subtask-card]="esSubtarea"
+  cdkDrag
+  [cdkDragDisabled]="!draggable"
+  [cdkDragData]="elemento"
+  (click)="onCardClick()">
+
+  <!-- Fila superior: Badge tipo (Tarea vs Subtarea) + Tablero + Prioridad -->
+  <div class="card-top-badges">
+    <span class="type-pill" [class.type-subtask]="esSubtarea" [class.type-task]="!esSubtarea">
+      <i class="bx" [ngClass]="esSubtarea ? 'bx-subdirectory-right' : 'bx-task'"></i>
+      {{ esSubtarea ? 'SUBTAREA' : 'TAREA' }}
+    </span>
+
+    <span
+      *ngIf="mostrarTablero && tableroNombre"
+      class="board-pill"
+      [style.--board-color]="tableroColor">
+      <span class="board-dot"></span>
+      {{ tableroNombre }}
+    </span>
+
+    <span
+      *ngIf="eisenhowerInfo as prio"
+      class="prio-pill ms-auto"
+      [ngClass]="prio.cssClass"
+      [pTooltip]="prio.label"
+      tooltipPosition="top">
+      {{ prio.code }}
+    </span>
+  </div>
+
+  <!-- Referencia a la tarea padre (solo cuando es subtarea) -->
+  <div *ngIf="esSubtarea && elemento.tareaPadre?.titulo" class="parent-task-ref">
+    <i class="bx bx-link-alt"></i>
+    <span [pTooltip]="'Tarea padre: ' + elemento.tareaPadre.titulo" tooltipPosition="top">
+      {{ elemento.tareaPadre.titulo }}
+    </span>
+  </div>
+
+  <!-- Título y Categoría -->
+  <h6 class="card-title">{{ elemento.titulo }}</h6>
+
+  <div *ngIf="elemento.categoria" class="card-category">
+    <i class="bx bx-bookmark"></i>
+    <span>{{ elemento.categoria }}</span>
+  </div>
+
+  <!-- Subtareas, Actividades & Progreso -->
+  <div class="card-progress-block" *ngIf="subtareasResumen.total > 0 || actividadesResumen.total > 0 || (elemento.porcentaje ?? 0) > 0">
+    <div class="progress-info-row">
+      <div class="d-flex align-items-center gap-2">
+        <span
+          *ngIf="!esSubtarea && subtareasResumen.total > 0"
+          class="subtasks-count"
+          pTooltip="Subtareas completadas"
+          tooltipPosition="top">
+          <i class="bx bx-git-branch"></i>
+          {{ subtareasResumen.completadas }}/{{ subtareasResumen.total }}
+        </span>
+        <span
+          *ngIf="actividadesResumen.total > 0"
+          class="subtasks-count"
+          pTooltip="Actividades completadas"
+          tooltipPosition="top">
+          <i class="bx bx-check-square"></i>
+          {{ actividadesResumen.completadas }}/{{ actividadesResumen.total }}
+        </span>
+      </div>
+      <span class="pct-text ms-auto">{{ elemento.porcentaje || 0 }}%</span>
+    </div>
+    <div class="mini-progress-track">
+      <div
+        class="mini-progress-fill"
+        [ngClass]="progresoClase"
+        [style.width.%]="elemento.porcentaje || 0">
+      </div>
+    </div>
+  </div>
+
+  <!-- Pie de tarjeta: Deadline + Avatares + Archivar (solo tareas) -->
+  <div class="card-footer-row">
+    <div class="footer-left">
+      <span
+        *ngIf="deadlineInfo as dl"
+        class="deadline-pill"
+        [ngClass]="'dl-' + dl.estado"
+        pTooltip="Fecha límite"
+        tooltipPosition="top">
+        <i class="bx bx-time-five"></i>
+        {{ dl.texto }}
+      </span>
+    </div>
+
+    <div class="footer-right">
+      <button
+        *ngIf="!esSubtarea && elemento.idEstatus === '4'"
+        type="button"
+        class="btn-archive-mini"
+        (click)="onArchivarClick($event)"
+        pTooltip="Archivar tarea"
+        tooltipPosition="top">
+        <i class="bx bx-archive-in"></i>
+      </button>
+
+      <div class="avatar-stack" *ngIf="responsablesAsignados.length > 0">
+        <div
+          class="avatar-item"
+          *ngFor="let resp of responsablesAsignados | slice:0:3"
+          [class.is-leader]="elemento.idResponsablePrincipal === resp.id"
+          [pTooltip]="resp.nombre + (elemento.idResponsablePrincipal === resp.id ? ' (Líder)' : '')"
+          tooltipPosition="top">
+          <ngx-avatars
+            [name]="resp.nombre"
+            [size]="25"
+            [bgColor]="resp.color || '#475569'"
+            [round]="true">
+          </ngx-avatars>
+        </div>
+        <span *ngIf="responsablesAsignados.length > 3" class="avatar-more">
+          +{{ responsablesAsignados.length - 3 }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>

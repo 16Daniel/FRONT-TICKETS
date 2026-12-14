@@ -36,12 +36,12 @@ import { CrearResponsableDialogComponent } from '../crear-responsable-dialog/cre
   templateUrl: './crear-usuario-dialog.component.html',
   styleUrl: './crear-usuario-dialog.component.scss'
 })
-
 export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
   @Input() mostrarModalCrearUsuario: boolean = false;
   @Output() closeEvent = new EventEmitter<boolean>();
-  @Input() usuario: Usuario = new Usuario;
+  @Input() usuario: Usuario = new Usuario();
   @Input() esNuevoUsuario: boolean = true;
+
   sucursales: Sucursal[] | any[] = [];
   roles: Rol[] = [];
   areas: Area[] = [];
@@ -50,8 +50,10 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
   esNuevoResponsable: boolean = true;
   responsableSeleccionado: Responsable = new Responsable();
   regenerandoPinId: string | null = null;
+  guardando: boolean = false;
+  mostrarPassword: boolean = false;
 
-  usuarioEnSesion: Usuario;
+  usuarioEnSesion: Usuario = {} as Usuario;
   private rolOriginal: string = '';
   private areaOriginal: string = '';
   private areasSub?: Subscription;
@@ -68,10 +70,14 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
     private usuarioSucursalService: UsuarioSucursalService,
     private categoriasService: CategoriasService,
     private rolesService: RolesService,
-    private areasService: AreasService,
+    private areasService: AreasService
   ) {
-    this.usuario = this.usuario.idRol ? this.usuario : new Usuario;
-    this.usuarioEnSesion = JSON.parse(localStorage.getItem('rwuserdatatk')!);
+    try {
+      const rawUser = localStorage.getItem('rwuserdatatk');
+      this.usuarioEnSesion = rawUser ? JSON.parse(rawUser) : ({} as Usuario);
+    } catch {
+      this.usuarioEnSesion = {} as Usuario;
+    }
   }
 
   get esRolAdministradorGlobal(): boolean {
@@ -90,13 +96,17 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.usuario.idRol = this.usuario.idRol ? String(this.usuario.idRol) : '';
-    this.usuario.idArea = this.usuario.idArea ? String(this.usuario.idArea) : '';
-    this.usuario.idSucursal = this.usuario.idSucursal ? String(this.usuario.idSucursal) : '';
+    // Clonar para evitar mutar el objeto del componente padre si se cancela el modal
+    const base: Usuario = this.usuario ? { ...this.usuario } : new Usuario();
+    base.idRol = base.idRol ? String(base.idRol) : '';
+    base.idArea = base.idArea ? String(base.idArea) : '';
+    base.idSucursal = base.idSucursal ? String(base.idSucursal) : '';
 
     if (!this.esRolAdministradorGlobal) {
-      this.usuario.idArea = this.idAreaUsuarioSesion;
+      base.idArea = this.idAreaUsuarioSesion;
     }
+
+    this.usuario = base;
 
     if (!this.esNuevoUsuario && this.usuario.id) {
       this.cargarResponsablesUsuario();
@@ -186,7 +196,7 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
       const nuevoPin = await this.responsablesService.generarPinUnico();
       await this.responsablesService.update({ pin: nuevoPin }, responsable.id);
       responsable.pin = nuevoPin;
-      this.showMessage('success', 'Actualizado', 'PIN regenerado');
+      this.showMessage('success', 'Actualizado', 'PIN regenerado correctamente');
 
       const nombreSucursal =
         this.sucursales.find(
@@ -197,7 +207,7 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
         .enviarCorreoPin(responsable, nombreSucursal, nuevoPin)
         .subscribe({
           next: () => {
-            this.showMessage('success', 'Success', 'Email enviado');
+            this.showMessage('success', 'Éxito', 'Correo enviado correctamente');
           },
           error: (err) => {
             console.error('Error al enviar correo', err);
@@ -213,11 +223,14 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
   }
 
   async enviar(form: NgForm) {
-    if (form.form.status == 'INVALID') {
+    if (this.guardando) return;
+
+    if (form.form.status === 'INVALID') {
       Object.values(form.controls).forEach((control) => {
         control.markAsTouched();
       });
 
+      this.showMessage('error', 'Error', 'Campos requeridos incompletos');
       return;
     }
 
@@ -226,31 +239,38 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
       : this.idAreaUsuarioSesion;
     this.usuario.idSucursal = this.usuario.idSucursal ? String(this.usuario.idSucursal) : '';
 
-    this.esNuevoUsuario ? this.guardarAutenticacionFb() : this.actualizarUsuario();
+    if (this.esNuevoUsuario) {
+      await this.guardarAutenticacionFb();
+    } else {
+      await this.actualizarUsuario();
+    }
   }
 
   /**
- * Guarda al usuario en la autenticaciond e firebase
- * @returns
- */
+   * Guarda al usuario en la autenticación de Firebase y después en Firestore
+   */
   async guardarAutenticacionFb() {
+    this.guardando = true;
+    this.cdr.detectChanges();
     try {
       const uid = await this.UsuariosService.registerAuthFirebaseUser(
         this.usuario.email!,
         this.usuario.password!
       );
       if (uid != null) {
-        this.guardarUsuario(uid);
+        await this.guardarUsuario(uid);
       }
     } catch (error: any) {
       console.error('Error during registration:', error);
-      this.showMessage('error', 'Error', error.toString());
+      this.showMessage('error', 'Error', error?.message || error?.toString() || 'No se pudo registrar el usuario');
+    } finally {
+      this.guardando = false;
+      this.cdr.detectChanges();
     }
   }
 
   /**
-   * Guardar al usuario en la tabla de usuarios
-   * @param uid
+   * Guardar al usuario en la colección de usuarios
    */
   async guardarUsuario(uid: string) {
     this.usuario.uid = uid;
@@ -259,16 +279,17 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
 
     try {
       await this.UsuariosService.create({ ...this.usuario });
+      this.closeEvent.emit(false);
+      this.showMessage('success', 'Éxito', 'Usuario guardado correctamente');
     } catch (error) {
       console.error('Error al agregar usuario:', error);
+      this.showMessage('error', 'Error', 'No se pudo guardar el usuario');
     }
-
-    this.cdr.detectChanges();
-    this.closeEvent.emit(false); // Cerrar modal
-    this.showMessage('success', 'Success', 'Guardado correctamente');
   }
 
   async actualizarUsuario() {
+    this.guardando = true;
+    this.cdr.detectChanges();
     this.usuario.idArea = this.usuario.idArea ? this.usuario.idArea.toString() : '';
     this.usuario.idSucursal = this.usuario.idSucursal ? this.usuario.idSucursal.toString() : '';
 
@@ -297,17 +318,19 @@ export class CrearUsuarioDialogComponent implements OnInit, OnDestroy {
         ]);
       }
 
-      this.cdr.detectChanges();
-      this.closeEvent.emit(false); // Cerrar modal
-      this.showMessage('success', 'Success', 'Enviado correctamente');
+      this.closeEvent.emit(false);
+      this.showMessage('success', 'Éxito', 'Usuario actualizado correctamente');
     } catch (error) {
       console.error('Error al actualizar el usuario:', error);
       this.showMessage('error', 'Error', 'No se pudo actualizar el usuario');
+    } finally {
+      this.guardando = false;
+      this.cdr.detectChanges();
     }
   }
 
   onHide() {
-    this.closeEvent.emit(false); // Cerrar modal
+    this.closeEvent.emit(false);
   }
 
   showMessage(sev: string, summ: string, det: string) {

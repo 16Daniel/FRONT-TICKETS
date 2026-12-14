@@ -1,0 +1,247 @@
+$rw-primary: #d3152a;
+$rw-primary-soft: #fff1f2;
+$rw-dark: #1e1e24;
+$status-danger: #ef4444;
+$status-warning: #f59e0b;
+$status-success: #10b981;
+
+.actividades-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+
+  &.is-compact {
+    gap: 0.45rem;
+  }
+}
+
+.act-progress-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.7rem 0.9rem;
+
+  .act-progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.4rem;
+  }
+
+  .act-progress-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #475569;
+
+    i {
+      color: $rw-primary;
+      font-size: 1rem;
+    }
+  }
+
+  .act-progress-pct {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: $rw-dark;
+
+    &.is-complete {
+      color: $status-success;
+    }
+  }
+
+  .act-progress-track {
+    height: 7px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+
+  .act-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+
+    &.fill-danger {
+      background: $status-danger;
+    }
+    &.fill-warning {
+      background: $status-warning;
+    }
+    &.fill-success {
+      background: $status-success;
+    }
+  }
+}
+
+.add-act-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 0.3rem 0.4rem 0.3rem 0.75rem;
+
+  &:focus-within {
+    border-style: solid;
+    border-color: $rw-primary;
+    box-shadow: 0 0 0 3px rgba(211, 21, 42, 0.08);
+  }
+
+  .add-icon {
+    color: #94a3b8;
+    font-size: 1.1rem;
+  }
+
+  .add-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 0.84rem;
+    color: $rw-dark;
+    background: transparent;
+  }
+
+  .btn-add-act {
+    border: none;
+    border-radius: 8px;
+    padding: 0.34rem 0.75rem;
+    background: $rw-dark;
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: $rw-primary;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.act-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.act-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.48rem 0.65rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  &.is-done {
+    background: #f8fafc;
+
+    .act-title {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+  }
+}
+
+.act-check {
+  width: 19px;
+  height: 19px;
+  border-radius: 5px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+
+  &.checked {
+    background: $status-success;
+    border-color: $status-success;
+  }
+}
+
+.act-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: $rw-dark;
+  word-break: break-word;
+}
+
+.act-right {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+:host ::ng-deep .rw-act-dropdown {
+  height: 30px !important;
+  min-width: 120px;
+  max-width: 155px;
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #f8fafc !important;
+  display: flex;
+  align-items: center;
+
+  .p-dropdown-label {
+    font-size: 0.74rem;
+    padding: 0 0.4rem;
+  }
+
+  .selected-name {
+    max-width: 82px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.btn-del-act {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:hover {
+    background: $rw-primary-soft;
+    color: $status-danger;
+  }
+}
+
+.act-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 1.15rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  color: #94a3b8;
+  font-size: 0.82rem;
+
+  i {
+    font-size: 1.2rem;
+  }
+}

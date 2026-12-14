@@ -1,0 +1,100 @@
+<div class="actividades-box" [class.is-compact]="compacto">
+  <!-- Barra de progreso -->
+  <div *ngIf="!compacto && resumen.total > 0" class="act-progress-box">
+    <div class="act-progress-meta">
+      <span class="act-progress-title">
+        <i class="bx bx-check-square"></i>
+        Checklist de actividades ({{ resumen.completadas }}/{{ resumen.total }})
+      </span>
+      <span class="act-progress-pct" [class.is-complete]="porcentaje === 100">
+        {{ porcentaje }}%
+      </span>
+    </div>
+    <div class="act-progress-track">
+      <div
+        class="act-progress-fill"
+        [style.width.%]="porcentaje"
+        [class.fill-danger]="porcentaje < 40"
+        [class.fill-warning]="porcentaje >= 40 && porcentaje < 80"
+        [class.fill-success]="porcentaje >= 80">
+      </div>
+    </div>
+  </div>
+
+  <!-- Alta rápida -->
+  <div class="add-act-bar">
+    <i class="bx bx-plus add-icon"></i>
+    <input
+      type="text"
+      class="add-input"
+      [(ngModel)]="nuevaActividad"
+      placeholder="Agregar actividad al checklist y presiona Enter..."
+      (keydown.enter)="$event.preventDefault(); agregar()" />
+    <button
+      type="button"
+      class="btn-add-act"
+      [disabled]="!nuevaActividad.trim()"
+      (click)="agregar()">
+      Agregar
+    </button>
+  </div>
+
+  <!-- Items del checklist -->
+  <div class="act-list" *ngIf="actividades.length > 0">
+    <div
+      class="act-item"
+      *ngFor="let act of actividades; let i = index"
+      [class.is-done]="act.terminado">
+
+      <button
+        type="button"
+        class="act-check"
+        [class.checked]="act.terminado"
+        (click)="toggle(act)">
+        <i class="bx bx-check" *ngIf="act.terminado"></i>
+      </button>
+
+      <span class="act-title">{{ act.titulo }}</span>
+
+      <div class="act-right">
+        <p-dropdown
+          [options]="responsables"
+          [ngModel]="act.idResponsable || null"
+          (ngModelChange)="onResponsableChange(act, $event)"
+          optionLabel="nombre"
+          optionValue="id"
+          [filter]="true"
+          [showClear]="true"
+          placeholder="Asignar"
+          appendTo="body"
+          styleClass="rw-act-dropdown">
+          <ng-template pTemplate="selectedItem" let-selected>
+            <div class="d-flex align-items-center gap-1" *ngIf="selected">
+              <ngx-avatars
+                [name]="selected.nombre"
+                [size]="18"
+                [bgColor]="selected.color || '#64748b'"
+                [round]="true">
+              </ngx-avatars>
+              <span class="selected-name">{{ selected.nombre }}</span>
+            </div>
+          </ng-template>
+        </p-dropdown>
+
+        <button
+          type="button"
+          class="btn-del-act"
+          (click)="eliminar(i)"
+          pTooltip="Eliminar actividad"
+          tooltipPosition="top">
+          <i class="bx bx-trash"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!compacto && actividades.length === 0" class="act-empty">
+    <i class="bx bx-list-check"></i>
+    <span>Sin actividades en el checklist todavía.</span>
+  </div>
+</div>

@@ -1,0 +1,74 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '54rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '1199px': '92vw', '575px': '100vw' }"
+  [draggable]="false"
+  styleClass="archivadas-dialog"
+  (onHide)="onHide()">
+
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx bx-archive text-danger"></i>
+        <span>Tareas Archivadas</span>
+      </h4>
+      <span *ngIf="nombreTablero" class="rw-board-pill">{{ nombreTablero }}</span>
+    </div>
+  </ng-template>
+
+  <div class="archivadas-body">
+    <div class="search-bar">
+      <i class="bx bx-search"></i>
+      <input
+        type="text"
+        [(ngModel)]="textoBusqueda"
+        placeholder="Buscar tarea archivada por título o categoría..." />
+    </div>
+
+    <div *ngIf="cargando" class="empty-box">
+      <i class="bx bx-loader-alt bx-spin"></i>
+      <span>Cargando tareas archivadas...</span>
+    </div>
+
+    <div *ngIf="!cargando && archivadasFiltradas.length === 0" class="empty-box">
+      <i class="bx bx-folder-open"></i>
+      <span>No hay tareas archivadas en este tablero.</span>
+    </div>
+
+    <div class="archived-list" *ngIf="!cargando && archivadasFiltradas.length > 0">
+      <div class="archived-item" *ngFor="let t of archivadasFiltradas">
+        <div class="archived-info">
+          <div class="archived-title">{{ t.titulo }}</div>
+          <div class="archived-meta">
+            <span *ngIf="t.categoria"><i class="bx bx-bookmark"></i> {{ t.categoria }}</span>
+            <span *ngIf="t.fechaFin"><i class="bx bx-calendar-check"></i> Archivada {{ t.fechaFin | date:'dd/MM/yyyy' }}</span>
+            <span *ngIf="resumenSubtareas(t).total > 0">
+              <i class="bx bx-git-branch"></i>
+              {{ resumenSubtareas(t).completadas }}/{{ resumenSubtareas(t).total }} subtareas
+            </span>
+          </div>
+        </div>
+
+        <div class="archived-right">
+          <div class="avatar-row">
+            <ngx-avatars
+              *ngFor="let r of obtenerResponsables(t) | slice:0:3"
+              [name]="r.nombre"
+              [size]="26"
+              [bgColor]="r.color || '#64748b'"
+              [round]="true"
+              [pTooltip]="r.nombre"
+              tooltipPosition="top">
+            </ngx-avatars>
+          </div>
+
+          <button type="button" class="btn-restore" (click)="restaurar(t)">
+            <i class="bx bx-revision"></i>
+            <span>Restaurar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</p-dialog>

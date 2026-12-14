@@ -1,0 +1,150 @@
+<div class="jira-subtasks-box">
+  <!-- Barra de progreso -->
+  <div *ngIf="resumen.total > 0" class="subtareas-progress-box">
+    <div class="progress-meta">
+      <span class="progress-title">
+        <i class="bx bx-git-branch"></i>
+        Progreso de subtareas ({{ resumen.completadas }}/{{ resumen.total }})
+      </span>
+      <span class="progress-pct" [class.is-complete]="porcentajeTotal === 100">
+        {{ porcentajeTotal }}%
+      </span>
+    </div>
+    <div class="progress-track">
+      <div
+        class="progress-fill"
+        [style.width.%]="porcentajeTotal"
+        [class.fill-danger]="porcentajeTotal < 40"
+        [class.fill-warning]="porcentajeTotal >= 40 && porcentajeTotal < 80"
+        [class.fill-success]="porcentajeTotal >= 80">
+      </div>
+    </div>
+  </div>
+
+  <!-- Alta rápida + botón crear completa -->
+  <div class="add-subtarea-row">
+    <div class="add-subtarea-bar">
+      <i class="bx bx-plus add-icon"></i>
+      <input
+        type="text"
+        class="add-input"
+        [(ngModel)]="nuevoTitulo"
+        placeholder="Agregar subtarea rápida y presiona Enter..."
+        (keydown.enter)="$event.preventDefault(); agregarRapida()" />
+      <button
+        type="button"
+        class="btn-add-inline"
+        [disabled]="!nuevoTitulo.trim()"
+        (click)="agregarRapida()">
+        Agregar
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="btn-new-detailed"
+      (click)="crearSubtareaDetalle.emit()"
+      pTooltip="Abrir formulario completo de subtarea"
+      tooltipPosition="top">
+      <i class="bx bx-window-open"></i>
+      <span>Con detalle</span>
+    </button>
+  </div>
+
+  <!-- Lista Jira-style de subtareas -->
+  <div class="jira-subtasks-list" *ngIf="subtareasVisibles.length > 0">
+    <div
+      class="jira-subtask-item"
+      *ngFor="let st of subtareasVisibles"
+      [class.is-done]="st.terminado || st.idEstatus === '4'"
+      (click)="onAbrirSubtarea(st)"
+      pTooltip="Haz clic para abrir el detalle de la subtarea"
+      tooltipPosition="top">
+
+      <!-- Check rápido -->
+      <button
+        type="button"
+        class="subtarea-check"
+        [class.checked]="st.terminado || st.idEstatus === '4'"
+        (click)="toggleCompletada(st, $event)"
+        [pTooltip]="st.terminado ? 'Marcar pendiente' : 'Marcar completada'"
+        tooltipPosition="top">
+        <i class="bx bx-check" *ngIf="st.terminado || st.idEstatus === '4'"></i>
+      </button>
+
+      <!-- Icono subtarea -->
+      <span class="subtask-type-icon">
+        <i class="bx bx-subdirectory-right"></i>
+      </span>
+
+      <!-- Título y metadatos -->
+      <div class="subtarea-content">
+        <div class="subtarea-title-line">
+          <span class="subtarea-title">{{ st.titulo }}</span>
+        </div>
+
+        <div class="subtarea-meta-row">
+          <span *ngIf="st.idEisenhower" class="mini-chip" [ngClass]="'chip-prio-' + st.idEisenhower">
+            C{{ st.idEisenhower }}
+          </span>
+
+          <span *ngIf="resumenActividades(st).total > 0" class="mini-chip chip-act">
+            <i class="bx bx-check-square"></i>
+            {{ resumenActividades(st).completadas }}/{{ resumenActividades(st).total }}
+          </span>
+
+          <span *ngIf="st.deathline" class="mini-chip chip-date">
+            <i class="bx bx-calendar"></i>
+            {{ st.deathline | date:'dd MMM' }}
+          </span>
+
+          <span *ngIf="(st.porcentaje ?? 0) > 0" class="mini-chip chip-pct">
+            {{ st.porcentaje }}%
+          </span>
+        </div>
+      </div>
+
+      <!-- Lado derecho: estatus + avatares + acciones -->
+      <div class="subtarea-right">
+        <span class="status-pill" [ngClass]="'st-' + (st.idEstatus || '1')">
+          {{ nombreEstatus(st.idEstatus) }}
+        </span>
+
+        <div class="avatar-stack" *ngIf="obtenerResponsables(st).length > 0">
+          <div
+            class="avatar-item"
+            *ngFor="let r of obtenerResponsables(st) | slice:0:2"
+            [pTooltip]="r.nombre"
+            tooltipPosition="top">
+            <ngx-avatars
+              [name]="r.nombre"
+              [size]="22"
+              [bgColor]="r.color || '#64748b'"
+              [round]="true">
+            </ngx-avatars>
+          </div>
+          <span *ngIf="obtenerResponsables(st).length > 2" class="avatar-more">
+            +{{ obtenerResponsables(st).length - 2 }}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          class="btn-row-action btn-danger"
+          (click)="eliminarSubtarea(st, $event)"
+          pTooltip="Eliminar subtarea"
+          tooltipPosition="top">
+          <i class="bx bx-trash"></i>
+        </button>
+
+        <i class="bx bx-chevron-right open-chevron"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estado vacío -->
+  <div *ngIf="subtareasVisibles.length === 0" class="subtareas-empty">
+    <i class="bx bx-git-branch"></i>
+    <span>Aún no hay subtareas. Agrega una arriba o haz clic en "Con detalle".</span>
+  </div>
+</div>
