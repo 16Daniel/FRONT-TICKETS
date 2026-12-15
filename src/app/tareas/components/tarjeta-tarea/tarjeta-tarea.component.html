@@ -108,8 +108,8 @@
         <div
           class="avatar-item"
           *ngFor="let resp of responsablesAsignados | slice:0:3"
-          [class.is-leader]="elemento.idResponsablePrincipal === resp.id"
-          [pTooltip]="resp.nombre + (elemento.idResponsablePrincipal === resp.id ? ' (Líder)' : '')"
+          [class.is-leader]="elemento.idResponsable === resp.id"
+          [pTooltip]="resp.nombre + (elemento.idResponsable === resp.id ? ' (Responsable)' : ' (Involucrado)')"
           tooltipPosition="top">
           <ngx-avatars
             [name]="resp.nombre"

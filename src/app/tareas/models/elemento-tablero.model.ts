@@ -13,10 +13,23 @@ export interface ElementoTablero {
   urgente: string;
   importante: string;
   deathline: Date | null;
-  idsResponsables: string[];
-  idResponsablePrincipal: string | null;
+  idResponsable: string | null;
+  idInvolucrados: string[];
+  usuariosEtiquetados: string[];
   tareaPadre: Tarea;
   subtarea?: Subtarea;
+}
+
+export function obtenerTodosParticipantesElemento(el: {
+  idResponsable?: string | null;
+  idInvolucrados?: string[];
+}): string[] {
+  const ids = new Set<string>();
+  if (el.idResponsable) ids.add(el.idResponsable);
+  (el.idInvolucrados || []).forEach((id) => {
+    if (id) ids.add(id);
+  });
+  return Array.from(ids);
 }
 
 export function tareaAElemento(tarea: Tarea): ElementoTablero {
@@ -33,20 +46,14 @@ export function tareaAElemento(tarea: Tarea): ElementoTablero {
     urgente: tarea.urgente || '',
     importante: tarea.importante || '',
     deathline: tarea.deathline ?? null,
-    idsResponsables: tarea.idsResponsables || [],
-    idResponsablePrincipal: tarea.idResponsablePrincipal ?? null,
+    idResponsable: tarea.idResponsable ?? null,
+    idInvolucrados: tarea.idInvolucrados || [],
+    usuariosEtiquetados: tarea.usuariosEtiquetados || [],
     tareaPadre: tarea,
   };
 }
 
 export function subtareaAElemento(subtarea: Subtarea, tareaPadre: Tarea): ElementoTablero {
-  const idsResp =
-    subtarea.idsResponsables && subtarea.idsResponsables.length > 0
-      ? subtarea.idsResponsables
-      : subtarea.idResponsable
-        ? [subtarea.idResponsable]
-        : [];
-
   return {
     tipo: 'SUBTAREA',
     id: subtarea.id,
@@ -60,8 +67,9 @@ export function subtareaAElemento(subtarea: Subtarea, tareaPadre: Tarea): Elemen
     urgente: subtarea.urgente || '',
     importante: subtarea.importante || '',
     deathline: subtarea.deathline ?? null,
-    idsResponsables: idsResp,
-    idResponsablePrincipal: subtarea.idResponsablePrincipal ?? idsResp[0] ?? null,
+    idResponsable: subtarea.idResponsable ?? null,
+    idInvolucrados: subtarea.idInvolucrados || [],
+    usuariosEtiquetados: subtarea.usuariosEtiquetados || [],
     tareaPadre,
     subtarea,
   };

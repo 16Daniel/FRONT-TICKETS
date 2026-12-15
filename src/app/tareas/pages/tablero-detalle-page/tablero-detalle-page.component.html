@@ -1,4 +1,4 @@
-<div class="tareas-page-wrapper">
+<div class="tableros-tareas-page-wrapper">
   <div class="tareas-content-container">
     <!-- Encabezado de Página Reutilizable -->
     <app-page-header
@@ -235,7 +235,7 @@
       </div>
 
       <!-- Vistas activas -->
-      <app-kanban-board
+      <app-tablero-kanban
         *ngIf="vistaActiva === 'KANBAN'"
         [toDo]="toDo"
         [working]="working"
@@ -249,15 +249,15 @@
         (seleccionarElemento)="abrirModalDetalleElemento($event)"
         (archivarElemento)="onArchivarElementoRapido($event)"
         (crearEnEstatus)="abrirModalCrearTarea($event)">
-      </app-kanban-board>
+      </app-tablero-kanban>
 
-      <app-gantt-view
+      <app-vista-gantt
         *ngIf="vistaActiva === 'GANTT'"
         [tareas]="tareasParaGantt"
         (seleccionarTarea)="abrirModalDetalleTarea($event)">
-      </app-gantt-view>
+      </app-vista-gantt>
 
-      <app-eisenhower-view
+      <app-vista-eisenhower
         *ngIf="vistaActiva === 'EISENHOWER'"
         [elementos]="elementosFiltrados"
         [responsablesMap]="responsablesMap"
@@ -265,7 +265,7 @@
         [mostrarTableroEnTarjeta]="false"
         (seleccionarElemento)="abrirModalDetalleElemento($event)"
         (cambiarCuadrante)="onCambiarCuadranteEisenhower($event)">
-      </app-eisenhower-view>
+      </app-vista-eisenhower>
     </ng-container>
   </div>
 </div>

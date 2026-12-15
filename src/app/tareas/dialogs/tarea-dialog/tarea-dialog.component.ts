@@ -24,8 +24,9 @@ import { ResponsablesService } from '../../../usuarios/services/responsables.ser
 import { EnviarCorreoRequest, MailService } from '../../../shared/services/mail.service';
 import { Bitacora } from '../../../shared/interfaces/bitacora.model';
 import { BitacoraComponent } from '../../../shared/components/bitacora/bitacora.component';
-import { SubtareasTreeComponent } from '../../components/subtareas-tree/subtareas-tree.component';
-import { ActividadesListComponent } from '../../components/actividades-list/actividades-list.component';
+import { ListaSubtareasComponent } from '../../components/lista-subtareas/lista-subtareas.component';
+import { ListaActividadesComponent } from '../../components/lista-actividades/lista-actividades.component';
+import { ResumenKpisTareaComponent } from '../../components/resumen-kpis-tarea/resumen-kpis-tarea.component';
 
 @Component({
   selector: 'app-tarea-dialog',
@@ -40,8 +41,9 @@ import { ActividadesListComponent } from '../../components/actividades-list/acti
     TooltipModule,
     AvatarModule,
     BitacoraComponent,
-    SubtareasTreeComponent,
-    ActividadesListComponent,
+    ListaSubtareasComponent,
+    ListaActividadesComponent,
+    ResumenKpisTareaComponent,
   ],
   templateUrl: './tarea-dialog.component.html',
   styleUrl: './tarea-dialog.component.scss',
@@ -80,7 +82,7 @@ export class TareaDialogComponent implements OnInit {
   tarea: Tarea = new Tarea();
   guardando: boolean = false;
   mostrarTodosResponsables: boolean = false;
-  private idsResponsablesOriginales: string[] = [];
+  private idsParticipantesOriginales: string[] = [];
 
   fechaInicioStr: string = '';
   deathlineStr: string = '';
@@ -157,16 +159,12 @@ export class TareaDialogComponent implements OnInit {
 
     const setIds = new Set<string>([
       ...this.tableroActual.idsResponsables,
-      ...(this.tarea.idsResponsables || []),
+      ...(this.tarea.idResponsable ? [this.tarea.idResponsable] : []),
+      ...(this.tarea.idInvolucrados || []),
     ]);
 
     const delTablero = this.responsablesTodos.filter((r) => r.id && setIds.has(r.id));
     return delTablero.length > 0 ? delTablero : this.responsablesTodos;
-  }
-
-  get responsablesAsignados(): Responsable[] {
-    if (!this.tarea.idsResponsables?.length) return [];
-    return this.responsablesTodos.filter((r) => this.tarea.idsResponsables.includes(r.id!));
   }
 
   get resumenSubtareas() {
@@ -180,13 +178,6 @@ export class TareaDialogComponent implements OnInit {
   ngOnInit(): void {
     if (this.esSubtarea) {
       if (this.subtareaEditar) {
-        const idsResp =
-          this.subtareaEditar.idsResponsables && this.subtareaEditar.idsResponsables.length > 0
-            ? [...this.subtareaEditar.idsResponsables]
-            : this.subtareaEditar.idResponsable
-              ? [this.subtareaEditar.idResponsable]
-              : [];
-
         this.tarea = new Tarea({
           id: this.subtareaEditar.id,
           idTablero: this.idTableroDefault,
@@ -203,8 +194,9 @@ export class TareaDialogComponent implements OnInit {
           urgente: this.subtareaEditar.urgente || '',
           importante: this.subtareaEditar.importante || '',
           idEisenhower: this.subtareaEditar.idEisenhower || '',
-          idsResponsables: idsResp,
-          idResponsablePrincipal: this.subtareaEditar.idResponsablePrincipal ?? idsResp[0] ?? null,
+          idResponsable: this.subtareaEditar.idResponsable ?? null,
+          idInvolucrados: [...(this.subtareaEditar.idInvolucrados || [])],
+          usuariosEtiquetados: [...(this.subtareaEditar.usuariosEtiquetados || [])],
           eliminado: Boolean(this.subtareaEditar.eliminado),
           actividades: (this.subtareaEditar.actividades || []).map((a) => ({ ...a })),
           subtareas: [],
@@ -215,8 +207,9 @@ export class TareaDialogComponent implements OnInit {
           fechaCreacion: new Date(),
           fechaInicio: new Date(),
           idEstatus: this.idEstatusDefault || '1',
-          idsResponsables: this.responsableActual?.id ? [this.responsableActual.id] : [],
-          idResponsablePrincipal: this.responsableActual?.id || null,
+          idResponsable: this.responsableActual?.id || null,
+          idInvolucrados: [],
+          usuariosEtiquetados: [],
         });
         this.tarea = new Tarea({
           id: nueva.id,
@@ -225,28 +218,33 @@ export class TareaDialogComponent implements OnInit {
           fechaInicio: nueva.fechaInicio,
           idEstatus: nueva.idEstatus,
           orden: nueva.orden,
-          idsResponsables: [...nueva.idsResponsables],
-          idResponsablePrincipal: nueva.idResponsablePrincipal,
+          idResponsable: nueva.idResponsable,
+          idInvolucrados: [],
+          usuariosEtiquetados: [],
           actividades: [],
           subtareas: [],
         });
       }
-      this.idsResponsablesOriginales = [...this.tarea.idsResponsables];
+      this.idsParticipantesOriginales = this.obtenerParticipantesActuales();
     } else if (this.tareaEditar) {
       this.tarea = new Tarea({
         ...this.tareaEditar,
-        idsResponsables: [...(this.tareaEditar.idsResponsables || [])],
+        idResponsable: this.tareaEditar.idResponsable ?? null,
+        idInvolucrados: [...(this.tareaEditar.idInvolucrados || [])],
+        usuariosEtiquetados: [...(this.tareaEditar.usuariosEtiquetados || [])],
         subtareas: (this.tareaEditar.subtareas || []).map(
           (st) =>
             new Subtarea({
               ...st,
-              idsResponsables: [...(st.idsResponsables || [])],
+              idResponsable: st.idResponsable ?? null,
+              idInvolucrados: [...(st.idInvolucrados || [])],
+              usuariosEtiquetados: [...(st.usuariosEtiquetados || [])],
               actividades: (st.actividades || []).map((a) => ({ ...a })),
             })
         ),
         actividades: (this.tareaEditar.actividades || []).map((a) => ({ ...a })),
       });
-      this.idsResponsablesOriginales = [...this.tarea.idsResponsables];
+      this.idsParticipantesOriginales = this.obtenerParticipantesActuales();
     } else {
       this.tarea = new Tarea({
         idTablero: this.idTableroDefault || this.tableros[0]?.id || '',
@@ -254,10 +252,11 @@ export class TareaDialogComponent implements OnInit {
         orden: this.ordenSiguiente,
         fechaCreacion: new Date(),
         fechaInicio: new Date(),
-        idsResponsables: this.responsableActual?.id ? [this.responsableActual.id] : [],
-        idResponsablePrincipal: this.responsableActual?.id || null,
+        idResponsable: this.responsableActual?.id || null,
+        idInvolucrados: [],
+        usuariosEtiquetados: [],
       });
-      this.idsResponsablesOriginales = [];
+      this.idsParticipantesOriginales = [];
     }
 
     this.fechaInicioStr = this.formatearFechaInput(this.tarea.fechaInicio);
@@ -280,10 +279,25 @@ export class TareaDialogComponent implements OnInit {
     this.tarea.importante = op.importante;
   }
 
-  toggleLider(resp: Responsable): void {
-    if (!resp.id) return;
-    this.tarea.idResponsablePrincipal =
-      this.tarea.idResponsablePrincipal === resp.id ? null : resp.id;
+  onResponsablePrincipalChange(nuevoId: string | null): void {
+    this.tarea.idResponsable = nuevoId || null;
+    if (nuevoId && this.tarea.idInvolucrados?.includes(nuevoId)) {
+      this.tarea.idInvolucrados = this.tarea.idInvolucrados.filter((id) => id !== nuevoId);
+    }
+  }
+
+  async onUsuariosEtiquetados(nuevosIds: string[]): Promise<void> {
+    if (!nuevosIds?.length) return;
+    const actuales = this.tarea.usuariosEtiquetados || [];
+    this.tarea.usuariosEtiquetados = Array.from(new Set([...actuales, ...nuevosIds]));
+
+    if (!this.esSubtarea && this.esEdicion && this.tarea.id) {
+      try {
+        await this.tareasService.agregarUsuariosEtiquetados(this.tarea.id, nuevosIds);
+      } catch (err) {
+        console.error('Error al guardar usuarios etiquetados:', err);
+      }
+    }
   }
 
   onFechaInicioChange(val: string): void {
@@ -333,7 +347,6 @@ export class TareaDialogComponent implements OnInit {
 
     this.onSubtareasOActividadesChange();
 
-    // Si la tarea padre ya existe en Firestore, persistir el cambio de subtarea de inmediato
     if (!this.esSubtarea && this.esEdicion && this.tarea.id) {
       try {
         await this.tareasService.update(
@@ -390,7 +403,14 @@ export class TareaDialogComponent implements OnInit {
       this.tarea.fechaFin = null;
     }
 
-    // MODO SUBTAREA: devolver objeto actualizado a la tarea padre
+    // Limpiar idResponsable de idInvolucrados si se duplicó
+    if (this.tarea.idResponsable) {
+      this.tarea.idInvolucrados = (this.tarea.idInvolucrados || []).filter(
+        (id) => id !== this.tarea.idResponsable
+      );
+    }
+
+    // MODO SUBTAREA
     if (this.esSubtarea) {
       const subResultado = new Subtarea({
         id: this.tarea.id,
@@ -408,9 +428,9 @@ export class TareaDialogComponent implements OnInit {
         urgente: this.tarea.urgente || '',
         importante: this.tarea.importante || '',
         idEisenhower: this.tarea.idEisenhower || '',
-        idResponsable: this.tarea.idsResponsables?.[0] ?? null,
-        idsResponsables: [...(this.tarea.idsResponsables || [])],
-        idResponsablePrincipal: this.tarea.idResponsablePrincipal ?? null,
+        idResponsable: this.tarea.idResponsable ?? null,
+        idInvolucrados: [...(this.tarea.idInvolucrados || [])],
+        usuariosEtiquetados: [...(this.tarea.usuariosEtiquetados || [])],
         eliminado: false,
         actividades: (this.tarea.actividades || []).map((a) => ({ ...a })),
       });
@@ -435,11 +455,11 @@ export class TareaDialogComponent implements OnInit {
     try {
       if (this.esEdicion && this.tarea.id) {
         await this.tareasService.update(this.tarea, this.tarea.id);
-        this.notificarNuevosResponsables();
+        this.notificarNuevosParticipantes();
         this.guardado.emit({ accion: 'actualizada' });
       } else {
         await this.tareasService.create(this.tarea);
-        this.notificarNuevosResponsables();
+        this.notificarNuevosParticipantes();
         this.guardado.emit({ accion: 'creada' });
       }
 
@@ -514,9 +534,19 @@ export class TareaDialogComponent implements OnInit {
     }
   }
 
-  private notificarNuevosResponsables(): void {
-    const nuevosIds = (this.tarea.idsResponsables || []).filter(
-      (id) => !this.idsResponsablesOriginales.includes(id)
+  private obtenerParticipantesActuales(): string[] {
+    const ids = new Set<string>();
+    if (this.tarea.idResponsable) ids.add(this.tarea.idResponsable);
+    (this.tarea.idInvolucrados || []).forEach((id) => {
+      if (id) ids.add(id);
+    });
+    return Array.from(ids);
+  }
+
+  private notificarNuevosParticipantes(): void {
+    const actuales = this.obtenerParticipantesActuales();
+    const nuevosIds = actuales.filter(
+      (id) => !this.idsParticipantesOriginales.includes(id)
     );
 
     nuevosIds.forEach((idResp) => {
@@ -534,7 +564,7 @@ export class TareaDialogComponent implements OnInit {
       });
     });
 
-    this.idsResponsablesOriginales = [...this.tarea.idsResponsables];
+    this.idsParticipantesOriginales = actuales;
   }
 
   private generarBodyCorreo(resp: Responsable): string {

@@ -54,29 +54,13 @@
       <div [ngClass]="esEdicion ? 'col-lg-7 p-0 pe-lg-3 main-scroll-col' : 'col-12 p-0'">
         <div class="d-flex flex-column gap-3">
 
-          <!-- Strip resumen superior (solo en edición) -->
-          <div *ngIf="esEdicion" class="summary-strip" [class.strip-4]="esSubtarea">
-            <div class="summary-item">
-              <span class="s-label">CREADA</span>
-              <span class="s-value">{{ tarea.fechaCreacion | date:'dd/MM/yyyy' }}</span>
-            </div>
-            <div class="summary-item">
-              <span class="s-label">INICIO</span>
-              <span class="s-value">{{ tarea.fechaInicio ? (tarea.fechaInicio | date:'dd/MM/yyyy') : 'Sin definir' }}</span>
-            </div>
-            <div class="summary-item">
-              <span class="s-label">LÍMITE</span>
-              <span class="s-value" [class.text-danger]="tarea.deathline">{{ tarea.deathline ? (tarea.deathline | date:'dd/MM/yyyy') : 'Sin límite' }}</span>
-            </div>
-            <div class="summary-item" *ngIf="!esSubtarea">
-              <span class="s-label">SUBTAREAS</span>
-              <span class="s-value">{{ resumenSubtareas.completadas }}/{{ resumenSubtareas.total }}</span>
-            </div>
-            <div class="summary-item">
-              <span class="s-label">ACTIVIDADES</span>
-              <span class="s-value">{{ resumenActividades.completadas }}/{{ resumenActividades.total }}</span>
-            </div>
-          </div>
+          <!-- Tarjetas KPI superiores homologadas con detalle-ticket-dialog -->
+          <app-resumen-kpis-tarea
+            [tarea]="tarea"
+            [esSubtarea]="esSubtarea"
+            [responsables]="responsablesTodos"
+            [estatusTareas]="estatusActivos">
+          </app-resumen-kpis-tarea>
 
           <!-- En Tarea principal: Tab Detalles + Tab Subtareas (para no ocupar espacio en la vista principal) -->
           <ng-container *ngIf="!esSubtarea; else subtareaDirectaTpl">
@@ -97,13 +81,13 @@
                     </div>
                   </div>
 
-                  <app-subtareas-tree
+                  <app-lista-subtareas
                     [subtareas]="tarea.subtareas"
                     [responsables]="responsablesDisponibles"
                     (subtareasChange)="onSubtareasOActividadesChange()"
                     (abrirSubtarea)="abrirDetalleSubtarea($event)"
                     (crearSubtareaDetalle)="abrirCrearSubtareaDetalle()">
-                  </app-subtareas-tree>
+                  </app-lista-subtareas>
                 </div>
               </p-tabPanel>
             </p-tabView>
@@ -284,12 +268,12 @@
             </div>
           </div>
 
-          <!-- Tarjeta 3: Responsables -->
+          <!-- Tarjeta 3: Responsable e Involucrados -->
           <div class="rw-form-card">
             <div class="rw-card-header">
               <div class="rw-card-title">
                 <i class="bx bx-group"></i>
-                <span>RESPONSABLES</span>
+                <span>EQUIPO ASIGNADO</span>
               </div>
               <button
                 *ngIf="tableroActual?.idsResponsables?.length"
@@ -300,25 +284,27 @@
               </button>
             </div>
 
-            <div class="rw-field-item">
-              <p-multiSelect
-                [options]="responsablesDisponibles"
-                [(ngModel)]="tarea.idsResponsables"
-                name="idsResponsables"
-                optionLabel="nombre"
-                optionValue="id"
-                [filter]="true"
-                display="chip"
-                placeholder="Asignar responsables..."
-                appendTo="body"
-                styleClass="rw-multiselect w-100"
-                [style]="{ width: '100%' }">
-                <ng-template pTemplate="item" let-item>
-                  <div class="d-flex justify-content-between align-items-center w-100 gap-2">
+            <div class="rw-form-grid">
+              <div class="rw-field-item rw-field-full">
+                <label class="rw-field-label">RESPONSABLE PRINCIPAL</label>
+                <p-dropdown
+                  [options]="responsablesDisponibles"
+                  [ngModel]="tarea.idResponsable"
+                  (ngModelChange)="onResponsablePrincipalChange($event)"
+                  name="idResponsable"
+                  optionLabel="nombre"
+                  optionValue="id"
+                  [filter]="true"
+                  [showClear]="true"
+                  placeholder="Seleccionar responsable principal..."
+                  appendTo="body"
+                  styleClass="rw-dropdown-h42 w-100"
+                  [style]="{ width: '100%' }">
+                  <ng-template pTemplate="item" let-item>
                     <div class="d-flex align-items-center gap-2">
                       <ngx-avatars
                         [name]="item.nombre"
-                        [size]="26"
+                        [size]="24"
                         [bgColor]="item.color || '#475569'"
                         [round]="true">
                       </ngx-avatars>
@@ -332,29 +318,46 @@
                         </small>
                       </div>
                     </div>
-                  </div>
-                </ng-template>
-              </p-multiSelect>
-            </div>
+                  </ng-template>
+                </p-dropdown>
+              </div>
 
-            <div class="leader-selector mt-3" *ngIf="responsablesAsignados.length > 0">
-              <span class="leader-hint">Haz clic en un responsable para marcarlo como líder:</span>
-              <div class="leader-chips">
-                <button
-                  *ngFor="let r of responsablesAsignados"
-                  type="button"
-                  class="leader-chip"
-                  [class.is-leader]="tarea.idResponsablePrincipal === r.id"
-                  (click)="toggleLider(r)">
-                  <i class="bx bxs-crown" *ngIf="tarea.idResponsablePrincipal === r.id"></i>
-                  <ngx-avatars
-                    [name]="r.nombre"
-                    [size]="20"
-                    [bgColor]="r.color || '#64748b'"
-                    [round]="true">
-                  </ngx-avatars>
-                  <span>{{ r.nombre }}</span>
-                </button>
+              <div class="rw-field-item rw-field-full">
+                <label class="rw-field-label">INVOLUCRADOS</label>
+                <p-multiSelect
+                  [options]="responsablesDisponibles"
+                  [(ngModel)]="tarea.idInvolucrados"
+                  name="idInvolucrados"
+                  optionLabel="nombre"
+                  optionValue="id"
+                  [filter]="true"
+                  display="chip"
+                  placeholder="Agregar involucrados..."
+                  appendTo="body"
+                  styleClass="rw-multiselect w-100"
+                  [style]="{ width: '100%' }">
+                  <ng-template pTemplate="item" let-item>
+                    <div class="d-flex justify-content-between align-items-center w-100 gap-2">
+                      <div class="d-flex align-items-center gap-2">
+                        <ngx-avatars
+                          [name]="item.nombre"
+                          [size]="26"
+                          [bgColor]="item.color || '#475569'"
+                          [round]="true">
+                        </ngx-avatars>
+                        <div class="d-flex flex-column">
+                          <span class="fw-semibold text-dark" style="font-size: 0.84rem;">{{ item.nombre }}</span>
+                          <small class="text-muted" style="font-size: 0.72rem;">
+                            {{ item.posicion || 'Responsable' }}
+                            <ng-container *ngIf="obtenerSucursalResponsable(item)">
+                              • {{ obtenerSucursalResponsable(item) }}
+                            </ng-container>
+                          </small>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-template>
+                </p-multiSelect>
               </div>
             </div>
           </div>
@@ -369,11 +372,11 @@
               </div>
             </div>
 
-            <app-actividades-list
+            <app-lista-actividades
               [actividades]="tarea.actividades"
               [responsables]="responsablesDisponibles"
               (actividadesChange)="onSubtareasOActividadesChange()">
-            </app-actividades-list>
+            </app-lista-actividades>
           </div>
             </div>
           </ng-template>
@@ -435,7 +438,8 @@
           [modulo]="moduloBitacora"
           [tipo]="tipoBitacora"
           [referenciaId]="tarea.id"
-          [usuariosEtiquetables]="responsablesDisponibles">
+          [usuariosEtiquetables]="responsablesDisponibles"
+          (usuariosEtiquetadosChange)="onUsuariosEtiquetados($event)">
         </app-bitacora>
       </div>
     </div>

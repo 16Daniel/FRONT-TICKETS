@@ -66,7 +66,12 @@ export class ArchivadasDialogComponent implements OnInit, OnDestroy {
   }
 
   obtenerResponsables(t: Tarea): Responsable[] {
-    return (t.idsResponsables || [])
+    const ids = new Set<string>();
+    if (t.idResponsable) ids.add(t.idResponsable);
+    (t.idInvolucrados || []).forEach((id) => {
+      if (id) ids.add(id);
+    });
+    return Array.from(ids)
       .map((id) => this.responsablesMap.get(id))
       .filter((r): r is Responsable => !!r);
   }

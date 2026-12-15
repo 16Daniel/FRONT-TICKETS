@@ -7,13 +7,13 @@ import { Subtarea, contarActividades, contarSubtareas } from '../../models/tarea
 import { Responsable } from '../../../usuarios/models/responsable.model';
 
 @Component({
-  selector: 'app-subtareas-tree',
+  selector: 'app-lista-subtareas',
   standalone: true,
   imports: [CommonModule, FormsModule, AvatarModule, TooltipModule],
-  templateUrl: './subtareas-tree.component.html',
-  styleUrl: './subtareas-tree.component.scss',
+  templateUrl: './lista-subtareas.component.html',
+  styleUrl: './lista-subtareas.component.scss',
 })
-export class SubtareasTreeComponent {
+export class ListaSubtareasComponent {
   @Input() subtareas: Subtarea[] = [];
   @Input() responsables: Responsable[] = [];
 
@@ -81,14 +81,13 @@ export class SubtareasTreeComponent {
   }
 
   obtenerResponsables(st: Subtarea): Responsable[] {
-    const ids =
-      st.idsResponsables && st.idsResponsables.length > 0
-        ? st.idsResponsables
-        : st.idResponsable
-          ? [st.idResponsable]
-          : [];
-    if (!ids.length) return [];
-    return ids
+    const ids = new Set<string>();
+    if (st.idResponsable) ids.add(st.idResponsable);
+    (st.idInvolucrados || []).forEach((id) => {
+      if (id) ids.add(id);
+    });
+    if (!ids.size) return [];
+    return Array.from(ids)
       .map((id) => this.responsables.find((r) => r.id === id))
       .filter((r): r is Responsable => !!r);
   }

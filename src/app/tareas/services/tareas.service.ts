@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import {
   addDoc,
+  arrayUnion,
   collection,
   collectionData,
   doc,
@@ -36,6 +37,14 @@ export class TareasService {
     const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
     const { id, ...rest } = this.serializarParaFirestore(tarea);
     return updateDoc(documentRef, rest);
+  }
+
+  async agregarUsuariosEtiquetados(idTarea: string, nuevosIds: string[]): Promise<void> {
+    if (!idTarea || !nuevosIds?.length) return;
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, {
+      usuariosEtiquetados: arrayUnion(...nuevosIds),
+    });
   }
 
   async delete(idTarea: string): Promise<void> {
@@ -103,30 +112,6 @@ export class TareasService {
     );
   }
 
-  getMisTareas(idResponsable: string): Observable<Tarea[]> {
-    if (!idResponsable) return of([]);
-
-    const ref = collection(this.firestore, this.pathName);
-    const q = query(
-      ref,
-      where('eliminado', '==', false),
-      where('idsResponsables', 'array-contains', idResponsable)
-    );
-
-    return collectionData(q, { idField: 'id' }).pipe(
-      map((tareas: any[]) =>
-        tareas
-          .filter(
-            (t) =>
-              Boolean(t.idTablero) &&
-              ['1', '2', '3', '4'].includes(String(t.idEstatus))
-          )
-          .map((t) => this.normalizarTarea(t))
-          .sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0))
-      )
-    );
-  }
-
   getTodasDeTablerosActivos(): Observable<Tarea[]> {
     const ref = collection(this.firestore, this.pathName);
     const q = query(ref, where('eliminado', '==', false));
@@ -179,25 +164,38 @@ export class TareasService {
 
   private normalizarSubtareas(subtareas: any[]): Subtarea[] {
     if (!Array.isArray(subtareas)) return [];
-    return subtareas.map(
-      (st) =>
-        new Subtarea({
-          ...st,
-          fechaCreacion: this.normalizarFecha(st.fechaCreacion ?? st.fecha) ?? new Date(),
-          fechaInicio: this.normalizarFecha(st.fechaInicio),
-          fechaFin: this.normalizarFecha(st.fechaFin),
-          deathline: this.normalizarFecha(st.deathline),
-          idsResponsables: Array.isArray(st.idsResponsables)
-            ? st.idsResponsables
-            : st.idResponsable
-              ? [st.idResponsable]
-              : [],
-          actividades: this.normalizarActividades(st.actividades || []),
-        })
-    );
+    return subtareas.map((st) => {
+      const legacyInvolucrados = Array.isArray(st.idInvolucrados)
+        ? st.idInvolucrados
+        : Array.isArray(st.idsResponsables)
+          ? st.idsResponsables
+          : [];
+      const responsable =
+        st.idResponsable ?? st.idResponsablePrincipal ?? legacyInvolucrados[0] ?? null;
+
+      return new Subtarea({
+        ...st,
+        fechaCreacion: this.normalizarFecha(st.fechaCreacion ?? st.fecha) ?? new Date(),
+        fechaInicio: this.normalizarFecha(st.fechaInicio),
+        fechaFin: this.normalizarFecha(st.fechaFin),
+        deathline: this.normalizarFecha(st.deathline),
+        idResponsable: responsable,
+        idInvolucrados: legacyInvolucrados.filter((id: string) => id && id !== responsable),
+        usuariosEtiquetados: Array.isArray(st.usuariosEtiquetados) ? st.usuariosEtiquetados : [],
+        actividades: this.normalizarActividades(st.actividades || []),
+      });
+    });
   }
 
   private normalizarTarea(t: any): Tarea {
+    const legacyInvolucrados = Array.isArray(t.idInvolucrados)
+      ? t.idInvolucrados
+      : Array.isArray(t.idsResponsables)
+        ? t.idsResponsables
+        : [];
+    const responsable =
+      t.idResponsable ?? t.idResponsablePrincipal ?? legacyInvolucrados[0] ?? null;
+
     return new Tarea({
       ...t,
       idTablero: t.idTablero ?? '',
@@ -205,7 +203,9 @@ export class TareasService {
       fechaInicio: this.normalizarFecha(t.fechaInicio),
       fechaFin: this.normalizarFecha(t.fechaFin),
       deathline: this.normalizarFecha(t.deathline),
-      idsResponsables: Array.isArray(t.idsResponsables) ? t.idsResponsables : [],
+      idResponsable: responsable,
+      idInvolucrados: legacyInvolucrados.filter((id: string) => id && id !== responsable),
+      usuariosEtiquetados: Array.isArray(t.usuariosEtiquetados) ? t.usuariosEtiquetados : [],
       subtareas: this.normalizarSubtareas(t.subtareas || []),
       actividades: this.normalizarActividades(t.actividades || []),
     });

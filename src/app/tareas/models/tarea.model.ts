@@ -27,15 +27,19 @@ export class Tarea {
   subtareas: Subtarea[] = [];
   actividades: ActividadTarea[] = [];
   porcentaje: number = 0;
-  idsResponsables: string[] = [];
-  idResponsablePrincipal: string | null = null;
+  idResponsable: string | null = null;
+  idInvolucrados: string[] = [];
+  usuariosEtiquetados: string[] = [];
   eliminado: boolean = false;
 
   constructor(init?: Partial<Tarea>) {
     if (init) {
       Object.assign(this, init);
-      if (!Array.isArray(this.idsResponsables)) {
-        this.idsResponsables = [];
+      if (!Array.isArray(this.idInvolucrados)) {
+        this.idInvolucrados = [];
+      }
+      if (!Array.isArray(this.usuariosEtiquetados)) {
+        this.usuariosEtiquetados = [];
       }
       if (Array.isArray(init.subtareas)) {
         this.subtareas = init.subtareas.map((s) =>

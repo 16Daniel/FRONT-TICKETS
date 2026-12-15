@@ -35,11 +35,13 @@
 
     <!-- Contenedor Principal (Tabla) -->
     <div class="areas-nodes-container">
-      <p-table #dt [value]="(areasService.areas$ | async) ?? []" [globalFilterFields]="['nombre']" [tableStyle]="{ 'min-width': '10rem' }"
+      <p-table #dt [value]="(areas$ | async) ?? []" [globalFilterFields]="['nombre']"
+          sortField="id" [sortOrder]="1" [customSort]="true" (sortFunction)="ordenarAreas($event)"
+          [tableStyle]="{ 'min-width': '10rem' }"
           styleClass="p-datatable-gridlines table-tk">
           <ng-template pTemplate="header">
               <tr>
-                  <th>ID</th>
+                  <th pSortableColumn="id">ID <p-sortIcon field="id"></p-sortIcon></th>
                   <th>NOMBRE</th>
                   <th style="text-align: center;">MÓDULO TICKETS</th>
                   <th style="width: 120px; text-align: center;">ACCIONES</th>

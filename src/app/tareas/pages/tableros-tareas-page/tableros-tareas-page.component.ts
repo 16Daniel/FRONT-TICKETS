@@ -21,6 +21,7 @@ import {
 } from '../../models/tarea.model';
 import {
   ElementoTablero,
+  obtenerTodosParticipantesElemento,
   subtareaAElemento,
   tareaAElemento,
 } from '../../models/elemento-tablero.model';
@@ -32,17 +33,17 @@ import { StatusTaskService } from '../../services/status-task.service';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
 import { SucursalesService } from '../../../sucursales/services/sucursales.service';
 
-import { KanbanBoardComponent } from '../../components/kanban-board/kanban-board.component';
-import { GanttViewComponent } from '../../components/gantt-view/gantt-view.component';
+import { TableroKanbanComponent } from '../../components/tablero-kanban/tablero-kanban.component';
+import { VistaGanttComponent } from '../../components/vista-gantt/vista-gantt.component';
 import {
   EisenhowerCambioEvent,
-  EisenhowerViewComponent,
-} from '../../components/eisenhower-view/eisenhower-view.component';
+  VistaEisenhowerComponent,
+} from '../../components/vista-eisenhower/vista-eisenhower.component';
 import { TableroDialogComponent } from '../../dialogs/tablero-dialog/tablero-dialog.component';
 import { TareaDialogComponent } from '../../dialogs/tarea-dialog/tarea-dialog.component';
 
 @Component({
-  selector: 'app-tareas-page',
+  selector: 'app-tableros-tableros-tareas-page',
   standalone: true,
   imports: [
     CommonModule,
@@ -52,17 +53,17 @@ import { TareaDialogComponent } from '../../dialogs/tarea-dialog/tarea-dialog.co
     TooltipModule,
     AvatarModule,
     PageHeaderComponent,
-    KanbanBoardComponent,
-    GanttViewComponent,
-    EisenhowerViewComponent,
+    TableroKanbanComponent,
+    VistaGanttComponent,
+    VistaEisenhowerComponent,
     TableroDialogComponent,
     TareaDialogComponent,
   ],
   providers: [MessageService],
-  templateUrl: './tareas-page.component.html',
-  styleUrl: './tareas-page.component.scss',
+  templateUrl: './tableros-tareas-page.component.html',
+  styleUrl: './tableros-tareas-page.component.scss',
 })
-export class TareasPageComponent implements OnInit, OnDestroy {
+export class TablerosTareasPageComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private tablerosService = inject(TablerosService);
   private tareasService = inject(TareasService);
@@ -296,11 +297,11 @@ export class TareasPageComponent implements OnInit, OnDestroy {
     if (!idResp) return [];
 
     const base = this.todasTareasTableros.filter((t) => {
-      const enTarea = (t.idsResponsables || []).includes(idResp);
+      const enTarea = obtenerTodosParticipantesElemento(t).includes(idResp);
       const enSubtarea = (t.subtareas || []).some(
         (st) =>
           !st.eliminado &&
-          ((st.idsResponsables || []).includes(idResp) || st.idResponsable === idResp)
+          obtenerTodosParticipantesElemento(st).includes(idResp)
       );
       return enTarea || enSubtarea;
     });
@@ -330,13 +331,12 @@ export class TareasPageComponent implements OnInit, OnDestroy {
 
     if (idResp) {
       for (const tarea of this.todasTareasTableros) {
-        if ((tarea.idsResponsables || []).includes(idResp)) {
+        if (obtenerTodosParticipantesElemento(tarea).includes(idResp)) {
           base.push(tareaAElemento(tarea));
         }
         for (const st of tarea.subtareas || []) {
           if (st.eliminado) continue;
-          const asignadaAMi =
-            (st.idsResponsables || []).includes(idResp) || st.idResponsable === idResp;
+          const asignadaAMi = obtenerTodosParticipantesElemento(st).includes(idResp);
           if (asignadaAMi) {
             base.push(subtareaAElemento(st, tarea));
           }

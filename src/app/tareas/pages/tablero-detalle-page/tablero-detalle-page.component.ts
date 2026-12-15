@@ -21,6 +21,7 @@ import {
 } from '../../models/tarea.model';
 import {
   ElementoTablero,
+  obtenerTodosParticipantesElemento,
   subtareaAElemento,
   tareaAElemento,
 } from '../../models/elemento-tablero.model';
@@ -32,12 +33,12 @@ import { StatusTaskService } from '../../services/status-task.service';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
 import { SucursalesService } from '../../../sucursales/services/sucursales.service';
 
-import { KanbanBoardComponent } from '../../components/kanban-board/kanban-board.component';
-import { GanttViewComponent } from '../../components/gantt-view/gantt-view.component';
+import { TableroKanbanComponent } from '../../components/tablero-kanban/tablero-kanban.component';
+import { VistaGanttComponent } from '../../components/vista-gantt/vista-gantt.component';
 import {
   EisenhowerCambioEvent,
-  EisenhowerViewComponent,
-} from '../../components/eisenhower-view/eisenhower-view.component';
+  VistaEisenhowerComponent,
+} from '../../components/vista-eisenhower/vista-eisenhower.component';
 import { TableroDialogComponent } from '../../dialogs/tablero-dialog/tablero-dialog.component';
 import { TareaDialogComponent } from '../../dialogs/tarea-dialog/tarea-dialog.component';
 import { ArchivadasDialogComponent } from '../../dialogs/archivadas-dialog/archivadas-dialog.component';
@@ -53,9 +54,9 @@ import { ArchivadasDialogComponent } from '../../dialogs/archivadas-dialog/archi
     TooltipModule,
     AvatarModule,
     PageHeaderComponent,
-    KanbanBoardComponent,
-    GanttViewComponent,
-    EisenhowerViewComponent,
+    TableroKanbanComponent,
+    VistaGanttComponent,
+    VistaEisenhowerComponent,
     TableroDialogComponent,
     TareaDialogComponent,
     ArchivadasDialogComponent,
@@ -289,7 +290,7 @@ export class TableroDetallePageComponent implements OnInit, OnDestroy {
     return this.tareasActivas.filter((t) => {
       if (
         this.filtroResponsableId &&
-        !(t.idsResponsables || []).includes(this.filtroResponsableId)
+        !obtenerTodosParticipantesElemento(t).includes(this.filtroResponsableId)
       ) {
         return false;
       }
@@ -326,7 +327,7 @@ export class TableroDetallePageComponent implements OnInit, OnDestroy {
       }
       if (
         this.filtroResponsableId &&
-        !(el.idsResponsables || []).includes(this.filtroResponsableId)
+        !obtenerTodosParticipantesElemento(el).includes(this.filtroResponsableId)
       ) {
         return false;
       }

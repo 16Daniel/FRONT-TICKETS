@@ -1,0 +1,171 @@
+<div class="row g-2 align-items-stretch" *ngIf="tarea">
+  <!-- 1. Avance General -->
+  <div class="col-6 col-md-3 d-flex flex-column">
+    <div class="tarea-kpi-card flex-grow-1 d-flex flex-column justify-content-between">
+      <h5 class="kpi-title text-center">Avance General</h5>
+
+      <div class="d-flex align-items-center justify-content-center my-1">
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" width="56" height="56" viewBox="0 0 56 56">
+            <circle class="gauge-bg" cx="28" cy="28" r="22"></circle>
+            <circle
+              class="gauge-fill"
+              cx="28"
+              cy="28"
+              r="22"
+              [style.stroke]="gaugeColor"
+              [attr.stroke-dasharray]="circumference"
+              [attr.stroke-dashoffset]="strokeDashoffset">
+            </circle>
+          </svg>
+          <span class="gauge-label" [style.color]="gaugeColor">{{ porcentaje }}%</span>
+        </div>
+      </div>
+
+      <div class="text-center lh-sm kpi-foot-meta">
+        <ng-container *ngIf="!esSubtarea">
+          <span class="text-muted">Sub:</span>
+          <span class="fw-bold text-dark me-2">{{ resumenSubtareas.completadas }}/{{ resumenSubtareas.total }}</span>
+        </ng-container>
+        <span class="text-muted">Act:</span>
+        <span class="fw-bold text-dark">{{ resumenActividades.completadas }}/{{ resumenActividades.total }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Prioridad Eisenhower (Mini Matriz 2x2) -->
+  <div class="col-6 col-md-3 d-flex flex-column">
+    <div class="tarea-kpi-card flex-grow-1 d-flex flex-column justify-content-between">
+      <h5 class="kpi-title text-center">Prioridad</h5>
+
+      <div class="d-flex align-items-center justify-content-center my-1">
+        <div class="mini-eisenhower-grid" [pTooltip]="eisenhowerInfo.titulo" tooltipPosition="top">
+          <span class="mini-quad q1" [class.active]="eisenhowerInfo.id === '1'">C1</span>
+          <span class="mini-quad q2" [class.active]="eisenhowerInfo.id === '2'">C2</span>
+          <span class="mini-quad q3" [class.active]="eisenhowerInfo.id === '3'">C3</span>
+          <span class="mini-quad q4" [class.active]="eisenhowerInfo.id === '4'">C4</span>
+        </div>
+      </div>
+
+      <div class="text-center lh-sm kpi-foot-meta text-truncate" [style.color]="eisenhowerInfo.color">
+        <span class="fw-bold">{{ eisenhowerInfo.titulo }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Equipo Asignado (Responsable Principal + Involucrados) -->
+  <div class="col-6 col-md-3 d-flex flex-column">
+    <div class="tarea-kpi-card flex-grow-1 d-flex flex-column justify-content-between">
+      <h5 class="kpi-title">Equipo Asignado</h5>
+
+      <div class="d-flex flex-column justify-content-center gap-2 flex-grow-1">
+        <div
+          *ngIf="responsablePrincipal as resp; else sinRespTpl"
+          class="d-flex align-items-center gap-2"
+          [pTooltip]="resp.nombre + (resp.posicion ? ' • ' + resp.posicion : '')"
+          tooltipPosition="top">
+          <div class="leader-avatar-wrap">
+            <ngx-avatars
+              [name]="resp.nombre"
+              [bgColor]="resp.color || '#475569'"
+              [size]="30"
+              [round]="true">
+            </ngx-avatars>
+          </div>
+          <div class="lh-1 text-truncate">
+            <span class="kpi-sub-label d-block">RESPONSABLE</span>
+            <span class="d-block fw-bold text-truncate" style="font-size: 0.79rem; color: #1e293b;">
+              {{ resp.nombre }}
+            </span>
+          </div>
+        </div>
+
+        <ng-template #sinRespTpl>
+          <div class="lh-1">
+            <span class="kpi-sub-label d-block">RESPONSABLE</span>
+            <span class="d-block text-muted" style="font-size: 0.78rem;">Sin asignar</span>
+          </div>
+        </ng-template>
+
+        <div *ngIf="involucrados.length > 0 || etiquetados.length > 0">
+          <span class="kpi-sub-label d-block mb-1">
+            <ng-container *ngIf="involucrados.length > 0 && etiquetados.length > 0">INVOLUCRADOS | ETIQUETADOS</ng-container>
+            <ng-container *ngIf="involucrados.length > 0 && etiquetados.length === 0">INVOLUCRADOS ({{ involucrados.length }})</ng-container>
+            <ng-container *ngIf="involucrados.length === 0 && etiquetados.length > 0">ETIQUETADOS ({{ etiquetados.length }})</ng-container>
+          </span>
+          <div class="d-flex align-items-center flex-wrap gap-1">
+            <ngx-avatars
+              *ngFor="let inv of involucrados | slice:0:4"
+              [name]="inv.nombre"
+              [bgColor]="inv.color || '#64748b'"
+              [size]="23"
+              [round]="true"
+              [pTooltip]="inv.nombre + ' (Involucrado)'"
+              tooltipPosition="top">
+            </ngx-avatars>
+            <span *ngIf="involucrados.length > 4" class="extra-count-pill">
+              +{{ involucrados.length - 4 }}
+            </span>
+
+            <span
+              *ngIf="involucrados.length > 0 && etiquetados.length > 0"
+              class="kpi-avatar-divider"
+              aria-hidden="true">
+            </span>
+
+            <span
+              *ngFor="let etq of etiquetados | slice:0:4"
+              class="etiquetado-avatar-ring"
+              [pTooltip]="'@' + etq.nombre + ' (Etiquetado)'"
+              tooltipPosition="top">
+              <ngx-avatars
+                [name]="etq.nombre"
+                [bgColor]="etq.color || '#8a00da'"
+                [size]="21"
+                [round]="true">
+              </ngx-avatars>
+            </span>
+            <span *ngIf="etiquetados.length > 4" class="extra-count-pill">
+              +{{ etiquetados.length - 4 }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Estatus y Fechas -->
+  <div class="col-6 col-md-3 d-flex flex-column">
+    <div class="tarea-kpi-card flex-grow-1 d-flex flex-column justify-content-between">
+      <h5 class="kpi-title">Estado y Tiempo</h5>
+
+      <div class="d-flex flex-column justify-content-center gap-2 flex-grow-1">
+        <!-- Estatus -->
+        <div class="d-flex align-items-center gap-2">
+          <div class="kpi-icon-circle" [ngClass]="estatusInfo.bgClass">
+            <i class="bx" [ngClass]="estatusInfo.icon"></i>
+          </div>
+          <div class="lh-1 text-truncate">
+            <span class="kpi-sub-label d-block">ESTATUS</span>
+            <span class="d-block fw-bold text-truncate" style="font-size: 0.78rem;" [style.color]="estatusInfo.color">
+              {{ estatusInfo.nombre }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Fecha límite -->
+        <div class="d-flex align-items-center gap-2" [pTooltip]="deadlineInfo.detalle" tooltipPosition="top">
+          <div class="kpi-icon-circle" [ngClass]="deadlineInfo.bgClass">
+            <i class="bx bx-time-five"></i>
+          </div>
+          <div class="lh-1 text-truncate">
+            <span class="kpi-sub-label d-block">FECHA LÍMITE</span>
+            <span class="d-block fw-bold text-truncate" style="font-size: 0.78rem;" [style.color]="deadlineInfo.color">
+              {{ deadlineInfo.texto }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

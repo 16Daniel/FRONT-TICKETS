@@ -8,13 +8,13 @@ import { ActividadTarea, contarActividades, generateSubtareaGUID } from '../../m
 import { Responsable } from '../../../usuarios/models/responsable.model';
 
 @Component({
-  selector: 'app-actividades-list',
+  selector: 'app-lista-actividades',
   standalone: true,
   imports: [CommonModule, FormsModule, AvatarModule, DropdownModule, TooltipModule],
-  templateUrl: './actividades-list.component.html',
-  styleUrl: './actividades-list.component.scss',
+  templateUrl: './lista-actividades.component.html',
+  styleUrl: './lista-actividades.component.scss',
 })
-export class ActividadesListComponent {
+export class ListaActividadesComponent {
   @Input() actividades: ActividadTarea[] = [];
   @Input() responsables: Responsable[] = [];
   @Input() compacto: boolean = false;

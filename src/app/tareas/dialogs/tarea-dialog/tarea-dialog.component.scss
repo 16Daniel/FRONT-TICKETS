@@ -97,39 +97,6 @@ $status-info-bg: #eff6ff;
   overflow-y: auto;
 }
 
-.summary-strip {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.55rem;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 0.7rem 0.9rem;
-
-  &.strip-4 {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .summary-item {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-
-    .s-label {
-      font-size: 0.65rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: #94a3b8;
-    }
-
-    .s-value {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: $rw-dark;
-    }
-  }
-}
-
 .rw-form-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -446,10 +413,6 @@ $status-info-bg: #eff6ff;
   .main-scroll-col {
     max-height: none;
     overflow-y: visible;
-  }
-  .summary-strip,
-  .summary-strip.strip-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .eisenhower-selector {
     grid-template-columns: repeat(2, minmax(0, 1fr));

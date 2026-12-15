@@ -5,7 +5,10 @@ import { AvatarModule } from 'ngx-avatars';
 import { TooltipModule } from 'primeng/tooltip';
 
 import { contarActividades, contarSubtareas } from '../../models/tarea.model';
-import { ElementoTablero } from '../../models/elemento-tablero.model';
+import {
+  ElementoTablero,
+  obtenerTodosParticipantesElemento,
+} from '../../models/elemento-tablero.model';
 import { Responsable } from '../../../usuarios/models/responsable.model';
 
 @Component({
@@ -31,8 +34,9 @@ export class TarjetaTareaComponent {
   }
 
   get responsablesAsignados(): Responsable[] {
-    if (!this.elemento?.idsResponsables?.length) return [];
-    return this.elemento.idsResponsables
+    const ids = obtenerTodosParticipantesElemento(this.elemento || {});
+    if (!ids.length) return [];
+    return ids
       .map((id) => this.responsablesMap.get(id))
       .filter((r): r is Responsable => !!r);
   }

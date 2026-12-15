@@ -16,7 +16,7 @@ $status-admin-bg: #f3e8ff;
 $status-info: #0f62fe;
 $status-info-bg: #eff6ff;
 
-.tareas-page-wrapper {
+.tableros-tareas-page-wrapper {
   background-color: $rw-canvas;
   min-height: calc(100vh - 64px);
   padding: 1.5rem 1.5rem 4rem;
@@ -427,7 +427,7 @@ $status-info-bg: #eff6ff;
 }
 
 @media (max-width: 768px) {
-  .tareas-page-wrapper {
+  .tableros-tareas-page-wrapper {
     padding: 1rem 0.85rem 3rem;
   }
 
