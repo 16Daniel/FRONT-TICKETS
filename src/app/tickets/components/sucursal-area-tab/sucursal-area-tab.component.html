@@ -2,7 +2,8 @@
 <div class="dashboard-unified-kpi-row mb-4 mt-3">
   <div class="kpi-operational-col">
   <app-iconos-notificaciones-tickets
-    [tickets]="tickets">
+    [tickets]="tickets"
+    [mostrarTotales]="true">
   </app-iconos-notificaciones-tickets>
   </div>
   <div class="kpi-sla-col">
@@ -40,7 +41,7 @@
 
 <div *ngIf="tickets.length > 0" class="p-1 mt-3">
   <div class="m-0 pb-4" style="background-color: transparent">
-    <app-acordeon-tickets-por-prioridad [tickets]="tickets" [esEspectadorActivo]="esEspectadorActivo"
+    <app-acordeon-tickets-por-prioridad [tickets]="tickets"
       (clickEvent)="abrirModalDetalleTicket($event)"></app-acordeon-tickets-por-prioridad>
   </div>
 </div>

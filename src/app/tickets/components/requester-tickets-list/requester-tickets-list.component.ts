@@ -33,6 +33,7 @@ import { SucursalesService } from '../../../sucursales/services/sucursales.servi
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 
 import { TicketSlaGaugeComponent } from '../ticket-sla-gauge/ticket-sla-gauge.component';
+import { TicketMitigacionGaugeComponent } from '../ticket-mitigacion-gauge/ticket-mitigacion-gauge.component';
 import { MiniMatrizUrgenciaComponent } from '../mini-matriz-urgencia/mini-matriz-urgencia.component';
 import { Categoria } from '../../models/categoria.model';
 import { CategoriasService } from '../../services/categorias.service';
@@ -52,6 +53,7 @@ import { htmlATextoPlano } from '../../../shared/helpers/html-text.helper';
     DropdownModule,
     FormsModule,
     TicketSlaGaugeComponent,
+    TicketMitigacionGaugeComponent,
     MiniMatrizUrgenciaComponent
   ],
   providers: [MessageService, ConfirmationService],
@@ -156,6 +158,26 @@ export class RequesterTicketsListComponent implements OnInit, OnChanges {
   obtenerEstatusInfo(idStatus?: string): any {
     if (!idStatus) return undefined;
     return this.estatusTickets.find(s => String(s.id) === String(idStatus));
+  }
+
+  esMitigacion(ticket?: Ticket | null): boolean {
+    return String(ticket?.idEstatusTicket ?? '') === '8';
+  }
+
+  get mostrarColumnaValidacionSolicitante(): boolean {
+    if (String(this.usuario?.idRol ?? '').trim() === '2') return true;
+    const uid = String(this.usuario?.id ?? '').trim();
+    if (!uid || !Array.isArray(this.tickets)) return false;
+    return this.tickets.some(
+      (t) => String(t?.idEstatusTicket ?? '').trim() === '7' && String(t?.idUsuario ?? '').trim() === uid
+    );
+  }
+
+  puedeValidarTicketSolicitante(ticket?: Ticket | null): boolean {
+    if (String(ticket?.idEstatusTicket ?? '').trim() !== '7') return false;
+    if (String(this.usuario?.idRol ?? '').trim() === '2') return true;
+    const uid = String(this.usuario?.id ?? '').trim();
+    return uid !== '' && String(ticket?.idUsuario ?? '').trim() === uid;
   }
 
   obtenerAreas() {

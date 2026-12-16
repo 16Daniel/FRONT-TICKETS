@@ -14,7 +14,7 @@
       <th>CATEGORÍA</th>
       <th *ngIf="mostrarDescripcion">DESCRIPCIÓN</th>
       <th *ngIf="mostrarEstrellas">CALIFICACIÓN</th>
-      <th *ngIf="usuario?.idRol == '2'"></th>
+      <th *ngIf="mostrarColumnaValidacionSolicitante"></th>
     </tr>
   </ng-template>
 
@@ -31,8 +31,15 @@
                   <!-- Mini Matriz 3x3 de Urgencia -->
                   <app-mini-matriz-urgencia [ticket]="ticket" [categorias]="categorias"></app-mini-matriz-urgencia>
                   
-                  <!-- Gráfica Circular Dual SLA (Urgencia exterior + Resolución interior) -->
-                  <app-ticket-sla-gauge [ticket]="ticket" [size]="44" [categorias]="categorias"></app-ticket-sla-gauge>
+                  <!-- Medidor de Mitigación (Estatus 8) o Gráfica Circular Dual SLA -->
+                  <app-ticket-mitigacion-gauge
+                    *ngIf="esMitigacion(ticket); else slaGaugeEstandar"
+                    [ticket]="ticket"
+                    [size]="44">
+                  </app-ticket-mitigacion-gauge>
+                  <ng-template #slaGaugeEstandar>
+                    <app-ticket-sla-gauge [ticket]="ticket" [size]="44" [categorias]="categorias"></app-ticket-sla-gauge>
+                  </ng-template>
               </div>
           </div>
       </td>
@@ -89,10 +96,10 @@
         <app-rating-stars [rating]="ticket.calificacionSucursal" [editable]="false"></app-rating-stars>
       </td>
 
-      <td *ngIf="usuario?.idRol == '2'">
+      <td *ngIf="mostrarColumnaValidacionSolicitante">
         <div class="d-flex justify-content-center align-items-center gap-2">
-            <button class="btn-action-table btn-action-warning"
-                *ngIf="ticket.idEstatusTicket == '7'" pTooltip="PENDIENTE VALIDACIÓN" tooltipPosition="top">
+            <button type="button" class="btn-action-table btn-action-warning"
+                *ngIf="puedeValidarTicketSolicitante(ticket)" pTooltip="PENDIENTE VALIDACIÓN" tooltipPosition="top">
                 <i class="bx bxs-badge-check"></i>
             </button>
         </div>

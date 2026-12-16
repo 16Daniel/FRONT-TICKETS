@@ -46,7 +46,6 @@ export class SucursalAreaTabComponent implements OnInit, OnDestroy {
   @Input() loading: boolean = false;
   @Input() tickets: Ticket[] = [];
   @Input() todosLosTickets: Ticket[] = [];
-  @Input() esEspectadorActivo: boolean = false;
 
   mostrarModalGenerateTicket: boolean = false;
   ticketRapido: boolean = false;
@@ -97,9 +96,6 @@ export class SucursalAreaTabComponent implements OnInit, OnDestroy {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['idArea'] && !changes['idArea'].firstChange) {
       this.cargarDatosSlaMes();
-    }
-    if (changes['esEspectadorActivo']) {
-      this.cdr.detectChanges();
     }
   }
 

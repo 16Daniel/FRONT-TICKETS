@@ -1,0 +1,66 @@
+.ticket-mitigacion-gauge-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:hover {
+    transform: scale(1.08);
+  }
+}
+
+.mitigacion-gauge-svg {
+  display: block;
+  overflow: visible;
+}
+
+.gauge-track {
+  opacity: 0.7;
+  transition: stroke 0.3s ease;
+}
+
+.gauge-progress {
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.4s ease;
+}
+
+.mitigacion-center-bg {
+  transition: fill 0.3s ease, stroke 0.3s ease;
+}
+
+.mitigacion-center-icon {
+  position: absolute;
+  line-height: 1;
+  pointer-events: none;
+  transition: color 0.3s ease;
+}
+
+:host ::ng-deep .mitigacion-gauge-custom-tooltip .p-tooltip-text,
+::ng-deep .mitigacion-gauge-custom-tooltip .p-tooltip-text {
+  white-space: pre-line !important;
+  font-size: 0.8rem !important;
+  line-height: 1.45 !important;
+  padding: 0.6rem 0.85rem !important;
+  border-radius: 8px !important;
+  background: #1E1E24 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+  font-weight: 500 !important;
+}
+
+@keyframes pulseMitigacion {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.pulsar-alerta {
+  animation: pulseMitigacion 1s infinite ease-in-out;
+}
