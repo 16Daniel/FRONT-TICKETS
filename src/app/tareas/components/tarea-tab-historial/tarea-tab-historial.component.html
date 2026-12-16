@@ -1,0 +1,38 @@
+<div class="rw-historial-card">
+  <div class="rw-historial-header">
+    <div class="rw-historial-title">
+      <i class="bx bx-history"></i>
+      <span>HISTORIAL DE MOVIMIENTOS</span>
+      <span class="historial-count-pill" *ngIf="historial.length > 0">{{ historial.length }}</span>
+    </div>
+  </div>
+
+  <!-- Estado vacío -->
+  <div *ngIf="!cargando && historial.length === 0" class="historial-empty">
+    <i class="bx bx-history"></i>
+    <p>Sin movimientos registrados en el historial todavía.</p>
+  </div>
+
+  <!-- Lista cronológica inversa -->
+  <div *ngIf="historial.length > 0" class="historial-timeline">
+    <div *ngFor="let h of historial" class="timeline-item">
+      <div class="timeline-avatar">
+        <ngx-avatars
+          [name]="h.autor.nombre"
+          [size]="34"
+          [round]="true"
+          [bgColor]="h.autor.color || '#94a3b8'">
+        </ngx-avatars>
+      </div>
+      <div class="timeline-content">
+        <div class="timeline-meta">
+          <span class="autor-nombre">{{ h.autor.nombre }}</span>
+          <span class="fecha-texto">
+            {{ h.fechaCreacion ? (datesHelper.getDate(h.fechaCreacion) | date: 'dd/MM/yyyy hh:mm a') : 'Justo ahora' }}
+          </span>
+        </div>
+        <div class="timeline-body" [innerHTML]="h.contenido"></div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,44 @@
+<div class="tarea-acciones-bar" *ngIf="tarea">
+  <!-- Selector único de Estatus -->
+  <p-dropdown
+    [options]="estatusOpciones"
+    [ngModel]="tarea.idEstatus"
+    (onChange)="onEstatusSelectChange($event.value)"
+    optionLabel="nombre"
+    optionValue="id"
+    [disabled]="procesando"
+    placeholder="Estatus"
+    appendTo="body"
+    styleClass="tarea-estatus-select">
+    <ng-template pTemplate="selectedItem" let-selected>
+      <div class="estatus-option-row" *ngIf="selected">
+        <span
+          class="estatus-dot"
+          [style.background-color]="obtenerColorEstatus(selected.id)">
+        </span>
+        <span class="estatus-label">{{ selected.nombre }}</span>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="item" let-item>
+      <div class="estatus-option-row">
+        <span
+          class="estatus-dot"
+          [style.background-color]="obtenerColorEstatus(item.id)">
+        </span>
+        <span class="estatus-label">{{ item.nombre }}</span>
+      </div>
+    </ng-template>
+  </p-dropdown>
+
+  <!-- ARCHIVAR (Solo Tarea Principal) -->
+  <button
+    *ngIf="!esSubtarea"
+    type="button"
+    class="btn-tarea-icon btn-surface-neutral"
+    [disabled]="procesando"
+    pTooltip="Archivar tarea"
+    tooltipPosition="top"
+    (click)="onArchivar()">
+    <i class="bx bx-archive-in"></i>
+  </button>
+</div>

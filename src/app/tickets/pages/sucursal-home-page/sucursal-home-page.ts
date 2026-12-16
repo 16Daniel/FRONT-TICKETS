@@ -25,11 +25,5 @@ import { PageHeaderComponent } from '../../../shared/components/page-header/page
   styleUrl: './sucursal-home-page.scss'
 })
 export default class SucursalHomePageComponent {
-  esEspectadorActivo: boolean = false;
-
   constructor() { }
-
-  activarEspectador(activar: boolean) {
-    this.esEspectadorActivo = activar;
-  }
 }

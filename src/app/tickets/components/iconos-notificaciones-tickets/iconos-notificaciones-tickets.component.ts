@@ -21,6 +21,7 @@ export class IconosNotificacionesTicketsComponent implements OnInit, OnDestroy {
   @Input() compras: Compra[] = [];
   @Input() usuario?: Usuario | any;
   @Input() idArea?: string;
+  @Input() mostrarTotales: boolean = false;
 
   loggedUser: Usuario | any;
   private usuarioSucursalSub?: Subscription;
@@ -95,6 +96,17 @@ export class IconosNotificacionesTicketsComponent implements OnInit, OnDestroy {
     }
 
     return true;
+  }
+
+  /**
+   * TICKETS TOTALES (ACTIVOS)
+   */
+  get ticketsNotificacionTotales(): number {
+    if (this.tickets.length === 0) return 0;
+
+    return this.tickets.filter(
+      (tk) => String(tk.idEstatusTicket) !== '3' && this.cumpleFiltroUsuario(tk)
+    ).length;
   }
 
   /**

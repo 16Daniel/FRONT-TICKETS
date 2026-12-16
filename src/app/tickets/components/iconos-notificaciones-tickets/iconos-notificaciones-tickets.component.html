@@ -1,5 +1,29 @@
 <div class="dashboard-kpi-container">
 
+  <!-- 0. Tickets Totales (Solo Analista y Sucursal) -->
+  <div
+    *ngIf="mostrarTotales"
+    class="kpi-dashboard-card card-totales"
+    [class.has-alerts]="ticketsNotificacionTotales > 0"
+    pTooltip="Total de tickets activos actualmente"
+    tooltipPosition="top">
+    <div class="card-header-row">
+      <div class="card-top-icon">
+        <i class="bx bx-layer"></i>
+      </div>
+      <span class="live-status-dot" *ngIf="ticketsNotificacionTotales > 0"></span>
+    </div>
+    <div class="card-content-body">
+      <span class="card-category-label">Tickets Totales</span>
+      <span class="card-metric-value">{{ ticketsNotificacionTotales }}</span>
+      <div class="card-footer-meta">
+        <span class="card-helper-note">{{ ticketsNotificacionTotales > 0 ? 'Activos en total' : '✓ Sin pendientes' }}</span>
+        <i class="bx bx-right-arrow-alt arrow-icon"></i>
+      </div>
+    </div>
+    <div class="hover-accent-line"></div>
+  </div>
+
   <!-- 1. Nuevos Tickets -->
   <div 
     class="kpi-dashboard-card card-nuevos" 

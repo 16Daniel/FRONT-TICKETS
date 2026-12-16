@@ -1,0 +1,56 @@
+<div
+  class="ticket-mitigacion-gauge-wrapper"
+  [style.width.px]="size"
+  [style.height.px]="size"
+  [pTooltip]="tooltipTexto"
+  tooltipPosition="top"
+  [tooltipStyleClass]="'mitigacion-gauge-custom-tooltip'">
+  <svg [attr.width]="size" [attr.height]="size" viewBox="0 0 76 76" class="mitigacion-gauge-svg">
+    <g [class.pulsar-alerta]="vencida">
+      <!-- Pista circular de Mitigación -->
+      <circle
+        cx="38"
+        cy="38"
+        [attr.r]="radio"
+        class="gauge-track"
+        [attr.stroke]="trackColor"
+        stroke-width="6.5"
+        fill="none"
+      />
+
+      <!-- Arco de progreso desde inicio de mitigación hasta fecha propuesta -->
+      <circle
+        cx="38"
+        cy="38"
+        [attr.r]="radio"
+        class="gauge-progress"
+        [attr.stroke]="colorArco"
+        stroke-width="6.5"
+        fill="none"
+        stroke-linecap="round"
+        [attr.stroke-dasharray]="perimetro"
+        [attr.stroke-dashoffset]="offset"
+        transform="rotate(-90 38 38)"
+      />
+    </g>
+
+    <!-- Emblema central distintivo de Mitigación -->
+    <circle
+      cx="38"
+      cy="38"
+      r="20.5"
+      class="mitigacion-center-bg"
+      [attr.fill]="badgeFill"
+      [attr.stroke]="badgeStroke"
+      stroke-width="1.5"
+    />
+  </svg>
+
+  <i
+    class="bx bx-shield-quarter mitigacion-center-icon"
+    [class.pulsar-alerta]="vencida"
+    [style.color]="iconColor"
+    [style.font-size.px]="size * 0.36"
+    aria-hidden="true">
+  </i>
+</div>

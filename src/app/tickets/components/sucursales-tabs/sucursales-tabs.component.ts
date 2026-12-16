@@ -1,8 +1,6 @@
-import { ChangeDetectorRef, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { TabViewModule } from 'primeng/tabview';
-import { MultiSelectModule } from 'primeng/multiselect';
 import { Subscription } from 'rxjs';
 
 import { Usuario } from '../../../usuarios/models/usuario.model';
@@ -22,8 +20,6 @@ import { AreasService } from '../../../areas/services/areas.service';
   imports: [
     CommonModule,
     TabViewModule,
-    FormsModule,
-    MultiSelectModule,
     IconosNotificacionesTicketsComponent,
     SucursalAreaTabComponent,
     TicketsEmptyStateComponent
@@ -33,8 +29,6 @@ import { AreasService } from '../../../areas/services/areas.service';
 })
 
 export class SucursalesTabsComponent implements OnDestroy, OnInit {
-  @Output() espectadorEmitter = new EventEmitter<boolean>();
-
   sucursales: Sucursal[] = [];
   sucursal: Sucursal;
   usuario: Usuario;
@@ -49,8 +43,6 @@ export class SucursalesTabsComponent implements OnDestroy, OnInit {
   activeIndex: number = 0;
   tabsActivos: Record<string, boolean> = {};
 
-  esEspectadorActivo: boolean = false;
-  sucursalesSeleccionadas: Sucursal[] = [];
   private unsubscribe!: () => void;
 
   constructor(
@@ -147,52 +139,7 @@ export class SucursalesTabsComponent implements OnDestroy, OnInit {
       });
   }
 
-  async obtenerTodosLosTickets(): Promise<void> {
-    this.loading = true;
-    this.subscripcionTicket = this.ticketsService
-      .get()
-      .subscribe({
-        next: (data) => {
-          this.tickets = this.ordenarTickets(data);
-          this.todosLosTickets = [...this.tickets];
-
-          if (this.ticket != undefined) {
-            let temp = this.tickets.filter((x) => x.id == this.ticket!.id);
-            if (temp.length > 0) {
-              this.ticket = temp[0];
-            }
-          }
-
-          this.loading = false;
-          this.cdr.detectChanges();
-        },
-        error: (error) => {
-          this.loading = false;
-          console.error('Error al escuchar los tickets:', error);
-        },
-      });
-  }
-
   filtrarTicketsPorArea = (idArea: string) => {
-    let result = this.tickets.filter(x => x.idArea == idArea);
-    let idSucursales = this.sucursalesSeleccionadas.map(x => x.id);
-
-    if (!idSucursales || idSucursales.length === 0) return result;
-
-    return result.filter(ticket => idSucursales.includes(ticket.idSucursal));
+    return this.tickets.filter(x => x.idArea == idArea);
   };
-
-  onToggleEspectador() {
-    if (this.esEspectadorActivo) {
-      this.obtenerTodosLosTickets();
-    }
-    else {
-      this.obtenerTicketsPorSucursal(this.sucursal?.id);
-    }
-
-    this.espectadorEmitter.emit(this.esEspectadorActivo);
-
-  }
-
-
 }

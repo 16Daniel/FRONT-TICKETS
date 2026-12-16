@@ -29,6 +29,7 @@ import { EstatusTicketService } from '../../services/estatus-ticket.service';
 import { DatesHelperService } from '../../../shared/helpers/dates-helper.service';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { TicketSlaGaugeComponent } from '../ticket-sla-gauge/ticket-sla-gauge.component';
+import { TicketMitigacionGaugeComponent } from '../ticket-mitigacion-gauge/ticket-mitigacion-gauge.component';
 import { MiniMatrizUrgenciaComponent } from '../mini-matriz-urgencia/mini-matriz-urgencia.component';
 
 @Component({
@@ -47,6 +48,7 @@ import { MiniMatrizUrgenciaComponent } from '../mini-matriz-urgencia/mini-matriz
     CalendarModule,
     DialogModule,
     TicketSlaGaugeComponent,
+    TicketMitigacionGaugeComponent,
     MiniMatrizUrgenciaComponent
   ],
   templateUrl: './admin-tickets-list.component.html',
@@ -173,6 +175,10 @@ export class AdminTicketsListComponent implements OnInit, OnDestroy, OnChanges {
   obtenerEstatusInfo(idStatus?: string): any {
     if (!idStatus) return undefined;
     return this.estatusTicket.find(s => String(s.id) === String(idStatus));
+  }
+
+  esMitigacion(ticket?: Ticket | null): boolean {
+    return String(ticket?.idEstatusTicket ?? '') === '8';
   }
 
   obtenerCategorias() {

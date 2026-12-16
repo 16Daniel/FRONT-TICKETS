@@ -113,12 +113,26 @@ export class TicketAccionesBarComponent implements OnInit, OnDestroy {
     );
   }
 
+  get esCreadorTicket(): boolean {
+    const idUsuarioActual = String(this.usuario?.id ?? '').trim();
+    const idUsuarioTicket = String(this.ticket?.idUsuario ?? '').trim();
+    return idUsuarioActual !== '' && idUsuarioActual === idUsuarioTicket;
+  }
+
+  get puedeValidarComoSolicitante(): boolean {
+    const esRolSucursal = String(this.usuario?.idRol ?? '').trim() === '2';
+    return (
+      String(this.ticket?.idEstatusTicket ?? '').trim() === '7' &&
+      (esRolSucursal || this.esCreadorTicket)
+    );
+  }
+
   get showBtnFinalizar(): boolean {
-    return this.usuario?.idRol === '2' && this.ticket?.idEstatusTicket === '7';
+    return this.puedeValidarComoSolicitante;
   }
 
   get showBtnRechazar(): boolean {
-    return this.usuario?.idRol === '2' && this.ticket?.idEstatusTicket === '7';
+    return this.puedeValidarComoSolicitante;
   }
 
   get showBtnValidacionAdmin(): boolean {
@@ -302,9 +316,11 @@ export class TicketAccionesBarComponent implements OnInit, OnDestroy {
       .update(ticket)
       .then(async () => {
         await this.enviarAvisoResolucionWhatsappSiCorresponde(ticket);
+        const etiquetaActor =
+          String(this.usuario?.idRol ?? '').trim() === '2' ? 'la sucursal' : 'el solicitante';
         await this.helper.registrarBitacoraSistema(
           ticket.id!,
-          `Ticket <b>FINALIZADO</b> por la sucursal</b>`
+          `Ticket <b>FINALIZADO</b> por ${etiquetaActor}`
         );
         this.showMessage('success', 'Éxito', 'Ticket finalizado correctamente');
       })
@@ -442,9 +458,11 @@ export class TicketAccionesBarComponent implements OnInit, OnDestroy {
     this.ticketsService
       .update(ticket)
       .then(async () => {
+        const etiquetaActor =
+          String(this.usuario?.idRol ?? '').trim() === '2' ? 'la sucursal' : 'el solicitante';
         await this.helper.registrarBitacoraSistema(
           ticket.id!,
-          `Soporte <b>RECHAZADO</b> por la sucursal. El ticket regresa a <b>POR RESOLVER</b>.<br><b>Motivo:</b> ${motivo}`
+          `Soporte <b>RECHAZADO</b> por ${etiquetaActor}. El ticket regresa a <b>POR RESOLVER</b>.<br><b>Motivo:</b> ${motivo}`
         );
 
         let responsable: any = null;

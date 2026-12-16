@@ -6,18 +6,24 @@ import { TooltipModule } from 'primeng/tooltip';
 import { Subtarea, contarActividades, contarSubtareas } from '../../models/tarea.model';
 import { Responsable } from '../../../usuarios/models/responsable.model';
 
+export interface EventoSubtareaRapida {
+  tipo: 'agregada' | 'completada' | 'reabierta' | 'eliminada';
+  subtarea: Subtarea;
+}
+
 @Component({
-  selector: 'app-subtareas-tree',
+  selector: 'app-lista-subtareas',
   standalone: true,
   imports: [CommonModule, FormsModule, AvatarModule, TooltipModule],
-  templateUrl: './subtareas-tree.component.html',
-  styleUrl: './subtareas-tree.component.scss',
+  templateUrl: './lista-subtareas.component.html',
+  styleUrl: './lista-subtareas.component.scss',
 })
-export class SubtareasTreeComponent {
+export class ListaSubtareasComponent {
   @Input() subtareas: Subtarea[] = [];
   @Input() responsables: Responsable[] = [];
 
   @Output() subtareasChange = new EventEmitter<void>();
+  @Output() accionSubtarea = new EventEmitter<EventoSubtareaRapida>();
   @Output() abrirSubtarea = new EventEmitter<Subtarea>();
   @Output() crearSubtareaDetalle = new EventEmitter<void>();
 
@@ -47,15 +53,15 @@ export class SubtareasTreeComponent {
     const titulo = this.nuevoTitulo.trim();
     if (!titulo) return;
 
-    this.subtareas.push(
-      new Subtarea({
-        titulo,
-        orden: this.subtareas.length,
-        fechaCreacion: new Date(),
-      })
-    );
+    const nueva = new Subtarea({
+      titulo,
+      orden: this.subtareas.length,
+      fechaCreacion: new Date(),
+    });
+    this.subtareas.push(nueva);
     this.nuevoTitulo = '';
     this.subtareasChange.emit();
+    this.accionSubtarea.emit({ tipo: 'agregada', subtarea: nueva });
   }
 
   toggleCompletada(st: Subtarea, event: MouseEvent): void {
@@ -65,6 +71,10 @@ export class SubtareasTreeComponent {
     st.porcentaje = st.terminado ? 100 : 0;
     st.fechaFin = st.terminado ? new Date() : null;
     this.subtareasChange.emit();
+    this.accionSubtarea.emit({
+      tipo: st.terminado ? 'completada' : 'reabierta',
+      subtarea: st,
+    });
   }
 
   eliminarSubtarea(st: Subtarea, event: MouseEvent): void {
@@ -73,6 +83,7 @@ export class SubtareasTreeComponent {
     if (idx !== -1) {
       this.subtareas.splice(idx, 1);
       this.subtareasChange.emit();
+      this.accionSubtarea.emit({ tipo: 'eliminada', subtarea: st });
     }
   }
 
@@ -81,14 +92,13 @@ export class SubtareasTreeComponent {
   }
 
   obtenerResponsables(st: Subtarea): Responsable[] {
-    const ids =
-      st.idsResponsables && st.idsResponsables.length > 0
-        ? st.idsResponsables
-        : st.idResponsable
-          ? [st.idResponsable]
-          : [];
-    if (!ids.length) return [];
-    return ids
+    const ids = new Set<string>();
+    if (st.idResponsable) ids.add(st.idResponsable);
+    (st.idInvolucrados || []).forEach((id) => {
+      if (id) ids.add(id);
+    });
+    if (!ids.size) return [];
+    return Array.from(ids)
       .map((id) => this.responsables.find((r) => r.id === id))
       .filter((r): r is Responsable => !!r);
   }

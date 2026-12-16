@@ -21,9 +21,9 @@ export class Subtarea {
   urgente: string = '';
   importante: string = '';
   idEisenhower: string = '';
-  idResponsable?: string | null = null;
-  idsResponsables: string[] = [];
-  idResponsablePrincipal: string | null = null;
+  idResponsable: string | null = null;
+  idInvolucrados: string[] = [];
+  usuariosEtiquetados: string[] = [];
   eliminado: boolean = false;
   actividades: ActividadTarea[] = [];
 
@@ -36,8 +36,11 @@ export class Subtarea {
       if (!this.id) {
         this.id = generateSubtareaGUID();
       }
-      if (!Array.isArray(this.idsResponsables)) {
-        this.idsResponsables = this.idResponsable ? [this.idResponsable] : [];
+      if (!Array.isArray(this.idInvolucrados)) {
+        this.idInvolucrados = [];
+      }
+      if (!Array.isArray(this.usuariosEtiquetados)) {
+        this.usuariosEtiquetados = [];
       }
       if (Array.isArray(init.actividades)) {
         this.actividades = init.actividades.map((a) => ({
