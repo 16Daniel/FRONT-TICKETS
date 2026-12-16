@@ -35,18 +35,20 @@
 
       <p-button 
         class="btn-tool-wrap"
+        [class.is-tool-active]="!!usergroup"
         (onClick)="opg.toggle($event)" 
         icon="pi pi-users" 
         label="AGRUPAR" 
-        styleClass="p-button-danger action-btn-custom btn-icon-mobile">
+        styleClass="action-btn-custom btn-tool-carbon btn-icon-mobile">
       </p-button>
 
       <p-button 
         class="btn-tool-wrap"
+        [class.is-tool-active]="!!filtroActivo"
         (onClick)="opf.toggle($event)" 
         icon="pi pi-filter" 
         label="FILTROS" 
-        styleClass="p-button-danger action-btn-custom btn-icon-mobile">
+        styleClass="action-btn-custom btn-tool-surface btn-icon-mobile">
       </p-button>
 
       <div class="switches-toggle-group">

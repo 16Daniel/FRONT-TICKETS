@@ -51,7 +51,7 @@ export class AdminTabsComponent implements OnInit, OnDestroy {
       if (puedeVerTodasLasAreas) {
         const tabGlobal: Area = {
           id: '0',
-          nombre: 'Global',
+          nombre: '🌐 Global',
           activarTickets: true,
           eliminado: false,
         } as Area;

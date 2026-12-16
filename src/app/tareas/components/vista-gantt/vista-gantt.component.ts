@@ -28,13 +28,13 @@ interface GanttRow {
 }
 
 @Component({
-  selector: 'app-gantt-view',
+  selector: 'app-vista-gantt',
   standalone: true,
   imports: [CommonModule, TooltipModule],
-  templateUrl: './gantt-view.component.html',
-  styleUrl: './gantt-view.component.scss',
+  templateUrl: './vista-gantt.component.html',
+  styleUrl: './vista-gantt.component.scss',
 })
-export class GanttViewComponent implements AfterViewInit {
+export class VistaGanttComponent implements AfterViewInit {
   @Input() set tareas(val: Tarea[]) {
     this._tareas.set(val || []);
   }

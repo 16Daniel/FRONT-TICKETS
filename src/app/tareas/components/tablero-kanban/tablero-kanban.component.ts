@@ -17,13 +17,13 @@ export interface ColumnaKanbanConfig {
 }
 
 @Component({
-  selector: 'app-kanban-board',
+  selector: 'app-tablero-kanban',
   standalone: true,
   imports: [CommonModule, DragDropModule, TooltipModule, TarjetaTareaComponent],
-  templateUrl: './kanban-board.component.html',
-  styleUrl: './kanban-board.component.scss',
+  templateUrl: './tablero-kanban.component.html',
+  styleUrl: './tablero-kanban.component.scss',
 })
-export class KanbanBoardComponent {
+export class TableroKanbanComponent {
   @Input() toDo: ElementoTablero[] = [];
   @Input() working: ElementoTablero[] = [];
   @Input() check: ElementoTablero[] = [];

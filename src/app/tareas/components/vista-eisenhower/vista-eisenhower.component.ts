@@ -25,13 +25,13 @@ interface CuadranteConfig {
 }
 
 @Component({
-  selector: 'app-eisenhower-view',
+  selector: 'app-vista-eisenhower',
   standalone: true,
   imports: [CommonModule, DragDropModule, TarjetaTareaComponent],
-  templateUrl: './eisenhower-view.component.html',
-  styleUrl: './eisenhower-view.component.scss',
+  templateUrl: './vista-eisenhower.component.html',
+  styleUrl: './vista-eisenhower.component.scss',
 })
-export class EisenhowerViewComponent implements OnChanges {
+export class VistaEisenhowerComponent implements OnChanges {
   @Input() elementos: ElementoTablero[] = [];
   @Input() responsablesMap = new Map<string, Responsable>();
   @Input() tablerosMap = new Map<string, Tablero>();

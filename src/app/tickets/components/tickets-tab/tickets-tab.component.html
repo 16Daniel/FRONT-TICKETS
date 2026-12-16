@@ -6,7 +6,8 @@
       <app-iconos-notificaciones-tickets 
         [tickets]="tickets" 
         [usuario]="usuario"
-        [compras]="compras">
+        [compras]="compras"
+        [mostrarTotales]="true">
       </app-iconos-notificaciones-tickets>
     </div>
     <div class="kpi-sla-col">
@@ -22,7 +23,8 @@
     <app-iconos-notificaciones-tickets 
       [tickets]="tickets" 
       [usuario]="usuario"
-      [compras]="compras">
+      [compras]="compras"
+      [mostrarTotales]="true">
     </app-iconos-notificaciones-tickets>
   </div>
 
@@ -77,7 +79,7 @@
         </label>
       </div>
 
-      <span class="active-view-badge bg-warning text-dark border-warning" *ngIf="usuario.esGuardia">
+      <span class="active-view-badge" *ngIf="usuario.esGuardia">
         <i class="bx bx-shield-quarter"></i>
         <span>GUARDIA ACTIVA</span>
       </span>

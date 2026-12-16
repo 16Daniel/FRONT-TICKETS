@@ -28,9 +28,16 @@
                         <!-- Mini Matriz 3x3 de Urgencia -->
                         <app-mini-matriz-urgencia [ticket]="tk" [categorias]="categorias"></app-mini-matriz-urgencia>
 
-                        <!-- Gráfica Circular Dual SLA (Urgencia exterior + Resolución interior) -->
-                        <app-ticket-sla-gauge [ticket]="tk" [size]="44"
-                            [categorias]="categorias"></app-ticket-sla-gauge>
+                        <!-- Medidor de Mitigación (Estatus 8) o Gráfica Circular Dual SLA -->
+                        <app-ticket-mitigacion-gauge
+                            *ngIf="esMitigacion(tk); else slaGaugeEstandar"
+                            [ticket]="tk"
+                            [size]="44">
+                        </app-ticket-mitigacion-gauge>
+                        <ng-template #slaGaugeEstandar>
+                            <app-ticket-sla-gauge [ticket]="tk" [size]="44"
+                                [categorias]="categorias"></app-ticket-sla-gauge>
+                        </ng-template>
                     </div>
                 </div>
             </td>

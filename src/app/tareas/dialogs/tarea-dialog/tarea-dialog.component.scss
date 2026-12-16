@@ -97,39 +97,6 @@ $status-info-bg: #eff6ff;
   overflow-y: auto;
 }
 
-.summary-strip {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.55rem;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  padding: 0.7rem 0.9rem;
-
-  &.strip-4 {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .summary-item {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-
-    .s-label {
-      font-size: 0.65rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: #94a3b8;
-    }
-
-    .s-value {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: $rw-dark;
-    }
-  }
-}
-
 .rw-form-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -139,23 +106,39 @@ $status-info-bg: #eff6ff;
 }
 
 :host ::ng-deep .rw-tarea-tabs {
+  .p-tabview-nav-container {
+    overflow: hidden;
+    border-radius: 14px;
+  }
+
+  .p-tabview-nav-content {
+    overflow-x: auto;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
   .p-tabview-nav {
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 14px;
-    padding: 0.3rem;
+    padding: 0.28rem;
     margin-bottom: 0.85rem;
-    gap: 0.25rem;
+    gap: 0.2rem;
+    flex-wrap: nowrap;
   }
 
   .p-tabview-nav li .p-tabview-nav-link {
     border: none !important;
     border-radius: 10px !important;
-    padding: 0.5rem 0.9rem !important;
-    font-size: 0.82rem;
+    padding: 0.45rem 0.72rem !important;
+    font-size: 0.78rem;
     font-weight: 700;
     color: #64748b;
     background: transparent;
+    white-space: nowrap;
+    gap: 0.35rem;
   }
 
   .p-tabview-nav li.p-highlight .p-tabview-nav-link {
@@ -216,6 +199,49 @@ $status-info-bg: #eff6ff;
   }
 }
 
+.btn-inline-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid $rw-primary;
+  background: linear-gradient(135deg, $rw-primary 0%, #b91022 100%);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(211, 21, 42, 0.22);
+  transition: all 0.16s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(211, 21, 42, 0.3);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+}
+
+.btn-inline-cancel {
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: $rw-dark;
+    border-color: #94a3b8;
+  }
+}
+
 .rw-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -255,6 +281,21 @@ $status-info-bg: #eff6ff;
     color: $rw-dark;
     padding-top: 0;
     padding-bottom: 0;
+  }
+
+  &.p-disabled {
+    background: #f1f5f9 !important;
+    border-color: #e2e8f0 !important;
+    opacity: 0.9 !important;
+    cursor: not-allowed !important;
+
+    .p-dropdown-label {
+      color: #64748b;
+    }
+
+    .p-dropdown-trigger {
+      display: none;
+    }
   }
 }
 
@@ -446,10 +487,6 @@ $status-info-bg: #eff6ff;
   .main-scroll-col {
     max-height: none;
     overflow-y: visible;
-  }
-  .summary-strip,
-  .summary-strip.strip-4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .eisenhower-selector {
     grid-template-columns: repeat(2, minmax(0, 1fr));
