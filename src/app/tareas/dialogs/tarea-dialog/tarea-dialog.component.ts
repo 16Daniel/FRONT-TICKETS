@@ -20,13 +20,22 @@ import { Tablero } from '../../models/tablero.model';
 import { EstatusTarea } from '../../interfaces/estatus-tarea.interface';
 import { Responsable } from '../../../usuarios/models/responsable.model';
 import { TareasService } from '../../services/tareas.service';
+import { TareaHistorialService } from '../../services/tarea-historial.service';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
 import { EnviarCorreoRequest, MailService } from '../../../shared/services/mail.service';
 import { Bitacora } from '../../../shared/interfaces/bitacora.model';
 import { BitacoraComponent } from '../../../shared/components/bitacora/bitacora.component';
-import { ListaSubtareasComponent } from '../../components/lista-subtareas/lista-subtareas.component';
-import { ListaActividadesComponent } from '../../components/lista-actividades/lista-actividades.component';
+import {
+  EventoSubtareaRapida,
+  ListaSubtareasComponent,
+} from '../../components/lista-subtareas/lista-subtareas.component';
+import {
+  EventoActividad,
+  ListaActividadesComponent,
+} from '../../components/lista-actividades/lista-actividades.component';
 import { ResumenKpisTareaComponent } from '../../components/resumen-kpis-tarea/resumen-kpis-tarea.component';
+import { TareaAccionesBarComponent } from '../../components/tarea-acciones-bar/tarea-acciones-bar.component';
+import { TareaTabHistorialComponent } from '../../components/tarea-tab-historial/tarea-tab-historial.component';
 
 @Component({
   selector: 'app-tarea-dialog',
@@ -44,6 +53,8 @@ import { ResumenKpisTareaComponent } from '../../components/resumen-kpis-tarea/r
     ListaSubtareasComponent,
     ListaActividadesComponent,
     ResumenKpisTareaComponent,
+    TareaAccionesBarComponent,
+    TareaTabHistorialComponent,
   ],
   templateUrl: './tarea-dialog.component.html',
   styleUrl: './tarea-dialog.component.scss',
@@ -73,6 +84,7 @@ export class TareaDialogComponent implements OnInit {
   @Output() subtareaEliminada = new EventEmitter<string>();
 
   private tareasService = inject(TareasService);
+  private tareaHistorial = inject(TareaHistorialService);
   private mailService = inject(MailService);
   public responsablesService = inject(ResponsablesService);
 
@@ -80,12 +92,26 @@ export class TareaDialogComponent implements OnInit {
   readonly tipoBitacora: Bitacora['tipo'] = 'COMENTARIO';
 
   tarea: Tarea = new Tarea();
+  activeTabIndex: number = 0;
   guardando: boolean = false;
+  guardandoDescripcion: boolean = false;
   mostrarTodosResponsables: boolean = false;
-  private idsParticipantesOriginales: string[] = [];
 
   fechaInicioStr: string = '';
   deathlineStr: string = '';
+
+  // Snapshots por campo para detectar cambios reales en actualizaciones atómicas
+  private ultimoTituloGuardado: string = '';
+  private ultimaCategoriaGuardada: string = '';
+  private ultimaDescripcionGuardada: string = '';
+  private ultimoTableroGuardado: string = '';
+  private ultimoEstatusGuardado: string = '1';
+  private ultimoPorcentajeGuardado: number = 0;
+  private ultimoResponsableGuardado: string | null = null;
+  private ultimosInvolucradosGuardados: string[] = [];
+  private ultimaFechaInicioGuardada: string = '';
+  private ultimaDeathlineGuardada: string = '';
+  private idsParticipantesOriginales: string[] = [];
 
   // Modal anidado para abrir/crear una Subtarea tipo Jira
   mostrarModalSubtarea: boolean = false;
@@ -132,6 +158,10 @@ export class TareaDialogComponent implements OnInit {
 
   get esEdicion(): boolean {
     return this.esSubtarea ? Boolean(this.subtareaEditar?.id) : Boolean(this.tareaEditar?.id);
+  }
+
+  get descripcionModificada(): boolean {
+    return (this.tarea.descripcion ?? '') !== this.ultimaDescripcionGuardada;
   }
 
   get estatusActivos(): EstatusTarea[] {
@@ -261,28 +291,260 @@ export class TareaDialogComponent implements OnInit {
 
     this.fechaInicioStr = this.formatearFechaInput(this.tarea.fechaInicio);
     this.deathlineStr = this.formatearFechaInput(this.tarea.deathline);
+    this.sincronizarSnapshots();
+  }
+
+  private sincronizarSnapshots(): void {
+    this.ultimoTituloGuardado = (this.tarea.titulo || '').trim();
+    this.ultimaCategoriaGuardada = (this.tarea.categoria || '').trim();
+    this.ultimaDescripcionGuardada = this.tarea.descripcion ?? '';
+    this.ultimoTableroGuardado = String(this.tarea.idTablero || '');
+    this.ultimoEstatusGuardado = String(this.tarea.idEstatus || '1');
+    this.ultimoPorcentajeGuardado = Number(this.tarea.porcentaje || 0);
+    this.ultimoResponsableGuardado = this.tarea.idResponsable ?? null;
+    this.ultimosInvolucradosGuardados = [...(this.tarea.idInvolucrados || [])];
+    this.ultimaFechaInicioGuardada = this.fechaInicioStr;
+    this.ultimaDeathlineGuardada = this.deathlineStr;
   }
 
   onHide(): void {
     this.closeEvent.emit();
   }
 
-  seleccionarPrioridad(op: (typeof this.eisenhowerOpciones)[number]): void {
-    if (this.tarea.idEisenhower === op.id) {
+  // ==================== FUNCIONES ATÓMICAS EN VIVO (MODO EDICIÓN) ====================
+
+  private emitirSubtareaEnVivo(): void {
+    if (!this.esSubtarea) return;
+    const subResultado = this.construirSubtareaDesdeFormulario();
+    this.subtareaGuardada.emit(subResultado);
+  }
+
+  private async registrarHistorial(contenido: string): Promise<void> {
+    if (!this.esEdicion || !this.tarea.id) return;
+    await this.tareaHistorial.registrarMovimiento(this.tarea.id, contenido, this.responsableActual);
+  }
+
+  async guardarTituloSiCambio(): Promise<void> {
+    if (!this.esEdicion || !this.tarea.id) return;
+
+    const nuevo = (this.tarea.titulo || '').trim();
+    if (nuevo.length < 3) {
+      this.tarea.titulo = this.ultimoTituloGuardado;
+      return;
+    }
+    if (nuevo === this.ultimoTituloGuardado) return;
+
+    const anterior = this.ultimoTituloGuardado;
+    this.tarea.titulo = nuevo;
+    this.ultimoTituloGuardado = nuevo;
+
+    if (this.esSubtarea) {
+      this.emitirSubtareaEnVivo();
+    } else {
+      await this.tareasService.actualizarTitulo(this.tarea.id, nuevo);
+    }
+
+    await this.registrarHistorial(
+      `Título actualizado de <b>${this.escapeHtml(anterior)}</b> a <b>${this.escapeHtml(nuevo)}</b>`
+    );
+  }
+
+  async guardarCategoriaSiCambio(): Promise<void> {
+    if (!this.esEdicion || !this.tarea.id) return;
+
+    const nueva = (this.tarea.categoria || '').trim();
+    if (nueva === this.ultimaCategoriaGuardada) return;
+
+    this.tarea.categoria = nueva;
+    this.ultimaCategoriaGuardada = nueva;
+
+    if (this.esSubtarea) {
+      this.emitirSubtareaEnVivo();
+    } else {
+      await this.tareasService.actualizarCategoria(this.tarea.id, nueva);
+    }
+
+    await this.registrarHistorial(
+      nueva
+        ? `Categoría actualizada a: <b>${this.escapeHtml(nueva)}</b>`
+        : `Se limpió la categoría`
+    );
+  }
+
+  async guardarDescripcion(): Promise<void> {
+    if (!this.esEdicion || !this.tarea.id || !this.descripcionModificada) return;
+
+    this.guardandoDescripcion = true;
+    const nuevaDesc = this.tarea.descripcion ?? '';
+    try {
+      if (this.esSubtarea) {
+        this.ultimaDescripcionGuardada = nuevaDesc;
+        this.emitirSubtareaEnVivo();
+      } else {
+        await this.tareasService.actualizarDescripcion(this.tarea.id, nuevaDesc);
+        this.ultimaDescripcionGuardada = nuevaDesc;
+      }
+      await this.registrarHistorial(`Descripción actualizada`);
+    } finally {
+      this.guardandoDescripcion = false;
+    }
+  }
+
+  descartarCambioDescripcion(): void {
+    this.tarea.descripcion = this.ultimaDescripcionGuardada;
+  }
+
+  onTableroChange(nuevoIdTablero: string): void {
+    if (this.esEdicion) return;
+    this.tarea.idTablero = nuevoIdTablero;
+  }
+
+  async onEstatusChange(nuevoIdEstatus: string): Promise<void> {
+    const idNuevo = String(nuevoIdEstatus || '1');
+    const idAnterior = this.ultimoEstatusGuardado;
+    this.tarea.idEstatus = idNuevo;
+
+    if (idNuevo === '4') {
+      if (!this.tarea.fechaFin) {
+        this.tarea.fechaFin = new Date();
+      }
+      this.tarea.porcentaje = 100;
+    } else if (idNuevo !== '5') {
+      this.tarea.fechaFin = null;
+    }
+
+    if (!this.esEdicion || !this.tarea.id || idNuevo === idAnterior) return;
+
+    const nombreAnterior = this.obtenerNombreEstatus(idAnterior);
+    const nombreNuevo = this.obtenerNombreEstatus(idNuevo);
+    this.ultimoEstatusGuardado = idNuevo;
+    this.ultimoPorcentajeGuardado = Number(this.tarea.porcentaje || 0);
+
+    if (this.esSubtarea) {
+      this.emitirSubtareaEnVivo();
+    } else {
+      await this.tareasService.actualizarEstatus(
+        this.tarea.id,
+        idNuevo,
+        this.tarea.fechaFin,
+        idNuevo === '4' ? 100 : undefined
+      );
+    }
+
+    await this.registrarHistorial(
+      `Estatus cambiado de <b>${this.escapeHtml(nombreAnterior)}</b> a <b>${this.escapeHtml(nombreNuevo)}</b>`
+    );
+  }
+
+  async seleccionarPrioridad(op: (typeof this.eisenhowerOpciones)[number]): Promise<void> {
+    const deseleccionando = this.tarea.idEisenhower === op.id;
+    if (deseleccionando) {
       this.tarea.idEisenhower = '';
       this.tarea.urgente = '';
       this.tarea.importante = '';
-      return;
+    } else {
+      this.tarea.idEisenhower = op.id;
+      this.tarea.urgente = op.urgente;
+      this.tarea.importante = op.importante;
     }
-    this.tarea.idEisenhower = op.id;
-    this.tarea.urgente = op.urgente;
-    this.tarea.importante = op.importante;
+
+    if (!this.esEdicion || !this.tarea.id) return;
+
+    if (this.esSubtarea) {
+      this.emitirSubtareaEnVivo();
+    } else {
+      await this.tareasService.actualizarPrioridadEisenhower(this.tarea.id, {
+        idEisenhower: this.tarea.idEisenhower,
+        urgente: this.tarea.urgente,
+        importante: this.tarea.importante,
+      });
+    }
+
+    await this.registrarHistorial(
+      deseleccionando
+        ? `Se removió la clasificación de la Matriz Eisenhower`
+        : `Prioridad Eisenhower actualizada a <b>${op.codigo} - ${op.titulo}</b>`
+    );
   }
 
-  onResponsablePrincipalChange(nuevoId: string | null): void {
-    this.tarea.idResponsable = nuevoId || null;
-    if (nuevoId && this.tarea.idInvolucrados?.includes(nuevoId)) {
-      this.tarea.idInvolucrados = this.tarea.idInvolucrados.filter((id) => id !== nuevoId);
+  async onResponsablePrincipalChange(nuevoId: string | null): Promise<void> {
+    const idLimpio = nuevoId || null;
+    const anteriorId = this.ultimoResponsableGuardado;
+
+    this.tarea.idResponsable = idLimpio;
+    if (idLimpio && this.tarea.idInvolucrados?.includes(idLimpio)) {
+      this.tarea.idInvolucrados = this.tarea.idInvolucrados.filter((id) => id !== idLimpio);
+    }
+
+    if (!this.esEdicion || !this.tarea.id || idLimpio === anteriorId) return;
+
+    const nombreAnterior = this.obtenerNombreResponsable(anteriorId);
+    const nombreNuevo = this.obtenerNombreResponsable(idLimpio);
+
+    this.ultimoResponsableGuardado = idLimpio;
+    this.ultimosInvolucradosGuardados = [...(this.tarea.idInvolucrados || [])];
+
+    if (this.esSubtarea) {
+      this.emitirSubtareaEnVivo();
+    } else {
+      await this.tareasService.actualizarResponsablePrincipal(
+        this.tarea.id,
+        this.tarea.idResponsable,
+        this.tarea.idInvolucrados
+      );
+      this.notificarNuevosParticipantes();
+    }
+
+    const msg = idLimpio
+      ? anteriorId
+        ? `Responsable cambiado de <b>${this.escapeHtml(nombreAnterior)}</b> a <b>${this.escapeHtml(nombreNuevo)}</b>`
+        : `Responsable asignado: <b>${this.escapeHtml(nombreNuevo)}</b>`
+      : `Se removió al responsable principal (<b>${this.escapeHtml(nombreAnterior)}</b>)`;
+
+    await this.registrarHistorial(msg);
+  }
+
+  async guardarInvolucradosSiCambio(): Promise<void> {
+    if (this.tarea.idResponsable && this.tarea.idInvolucrados?.includes(this.tarea.idResponsable)) {
+      this.tarea.idInvolucrados = this.tarea.idInvolucrados.filter(
+        (id) => id !== this.tarea.idResponsable
+      );
+    }
+
+    if (!this.esEdicion || !this.tarea.id) return;
+
+    const actuales = [...(this.tarea.idInvolucrados || [])];
+    const previos = this.ultimosInvolucradosGuardados;
+    const sinCambios =
+      actuales.length === previos.length && actuales.every((id) => previos.includes(id));
+
+    if (sinCambios) return;
+
+    const agregados = actuales
+      .filter((id) => !previos.includes(id))
+      .map((id) => this.obtenerNombreResponsable(id));
+    const removidos = previos
+      .filter((id) => !actuales.includes(id))
+      .map((id) => this.obtenerNombreResponsable(id));
+
+    this.ultimosInvolucradosGuardados = actuales;
+
+    if (this.esSubtarea) {
+      this.emitirSubtareaEnVivo();
+    } else {
+      await this.tareasService.actualizarInvolucrados(this.tarea.id, actuales);
+      this.notificarNuevosParticipantes();
+    }
+
+    const partes: string[] = [];
+    if (agregados.length > 0) {
+      partes.push(`agregó a <b>${this.escapeHtml(agregados.join(', '))}</b>`);
+    }
+    if (removidos.length > 0) {
+      partes.push(`quitó a <b>${this.escapeHtml(removidos.join(', '))}</b>`);
+    }
+    if (partes.length > 0) {
+      await this.registrarHistorial(`Involucrados actualizados: ${partes.join(' y ')}`);
     }
   }
 
@@ -297,20 +559,68 @@ export class TareaDialogComponent implements OnInit {
       } catch (err) {
         console.error('Error al guardar usuarios etiquetados:', err);
       }
+    } else if (this.esSubtarea && this.esEdicion) {
+      this.emitirSubtareaEnVivo();
     }
   }
 
-  onFechaInicioChange(val: string): void {
+  async onFechaInicioChange(val: string): Promise<void> {
     this.fechaInicioStr = val;
     this.tarea.fechaInicio = this.parsearFechaInput(val);
+
+    if (!this.esEdicion || !this.tarea.id || val === this.ultimaFechaInicioGuardada) return;
+    this.ultimaFechaInicioGuardada = val;
+
+    if (this.esSubtarea) {
+      this.emitirSubtareaEnVivo();
+    } else {
+      await this.tareasService.actualizarFechaInicio(this.tarea.id, this.tarea.fechaInicio);
+    }
+
+    await this.registrarHistorial(
+      this.tarea.fechaInicio
+        ? `Fecha de inicio actualizada a <b>${this.tarea.fechaInicio.toLocaleDateString('es-MX')}</b>`
+        : `Se limpió la fecha de inicio`
+    );
   }
 
-  onDeathlineChange(val: string): void {
+  async onDeathlineChange(val: string): Promise<void> {
     this.deathlineStr = val;
     this.tarea.deathline = this.parsearFechaInput(val);
+
+    if (!this.esEdicion || !this.tarea.id || val === this.ultimaDeathlineGuardada) return;
+    this.ultimaDeathlineGuardada = val;
+
+    if (this.esSubtarea) {
+      this.emitirSubtareaEnVivo();
+    } else {
+      await this.tareasService.actualizarDeathline(this.tarea.id, this.tarea.deathline);
+    }
+
+    await this.registrarHistorial(
+      this.tarea.deathline
+        ? `Fecha límite (Deadline) actualizada a <b>${this.tarea.deathline.toLocaleDateString('es-MX')}</b>`
+        : `Se limpió la fecha límite (Deadline)`
+    );
   }
 
-  onSubtareasOActividadesChange(): void {
+  async guardarPorcentajeManual(): Promise<void> {
+    const nuevoPct = Number(this.tarea.porcentaje || 0);
+    if (!this.esEdicion || !this.tarea.id || nuevoPct === this.ultimoPorcentajeGuardado) return;
+
+    const anterior = this.ultimoPorcentajeGuardado;
+    this.ultimoPorcentajeGuardado = nuevoPct;
+
+    if (this.esSubtarea) {
+      this.emitirSubtareaEnVivo();
+    } else {
+      await this.tareasService.actualizarPorcentaje(this.tarea.id, nuevoPct);
+    }
+
+    await this.registrarHistorial(`Avance actualizado de <b>${anterior}%</b> a <b>${nuevoPct}%</b>`);
+  }
+
+  recalcularPorcentajeLocal(): void {
     const subs = this.esSubtarea
       ? { total: 0, completadas: 0 }
       : contarSubtareas(this.tarea.subtareas);
@@ -322,6 +632,92 @@ export class TareaDialogComponent implements OnInit {
       this.tarea.porcentaje = Math.round((completadas / total) * 100);
     } else if (!this.esSubtarea && subs.total > 0) {
       this.tarea.porcentaje = calcularProgresoSubtareas(this.tarea.subtareas);
+    }
+  }
+
+  async onAccionActividad(ev: EventoActividad): Promise<void> {
+    this.recalcularPorcentajeLocal();
+    if (!this.esEdicion || !this.tarea.id) return;
+
+    this.ultimoPorcentajeGuardado = Number(this.tarea.porcentaje || 0);
+
+    if (this.esSubtarea) {
+      this.emitirSubtareaEnVivo();
+    } else {
+      await this.tareasService.actualizarActividades(
+        this.tarea.id,
+        this.tarea.actividades,
+        this.tarea.porcentaje
+      );
+    }
+
+    const tituloAct = this.escapeHtml(ev.actividad.titulo);
+    let msg = '';
+    switch (ev.tipo) {
+      case 'agregada':
+        msg = `Actividad agregada: <b>${tituloAct}</b>`;
+        break;
+      case 'completada':
+        msg = `Actividad completada: <b>${tituloAct}</b>`;
+        break;
+      case 'reabierta':
+        msg = `Actividad marcada como pendiente: <b>${tituloAct}</b>`;
+        break;
+      case 'responsable':
+        msg = ev.nombreResponsable
+          ? `Actividad <b>${tituloAct}</b> asignada a <b>${this.escapeHtml(ev.nombreResponsable)}</b>`
+          : `Se quitó el responsable de la actividad <b>${tituloAct}</b>`;
+        break;
+      case 'eliminada':
+        msg = `Actividad eliminada: <b>${tituloAct}</b>`;
+        break;
+    }
+    if (msg) {
+      await this.registrarHistorial(msg);
+    }
+  }
+
+  async onAccionSubtareaRapida(ev: EventoSubtareaRapida): Promise<void> {
+    this.recalcularPorcentajeLocal();
+    if (this.esSubtarea || !this.esEdicion || !this.tarea.id) return;
+
+    this.ultimoPorcentajeGuardado = Number(this.tarea.porcentaje || 0);
+    await this.tareasService.actualizarSubtareas(
+      this.tarea.id,
+      this.tarea.subtareas,
+      this.tarea.porcentaje
+    );
+
+    const tituloSub = this.escapeHtml(ev.subtarea.titulo);
+    let msgPadre = '';
+    let msgSub = '';
+    switch (ev.tipo) {
+      case 'agregada':
+        msgPadre = `Subtarea agregada: <b>${tituloSub}</b>`;
+        msgSub = `Subtarea creada: <b>${tituloSub}</b>`;
+        break;
+      case 'completada':
+        msgPadre = `Subtarea completada: <b>${tituloSub}</b>`;
+        msgSub = `Subtarea marcada como <b>DONE</b>`;
+        break;
+      case 'reabierta':
+        msgPadre = `Subtarea reabierta: <b>${tituloSub}</b>`;
+        msgSub = `Subtarea reabierta a <b>TO DO</b>`;
+        break;
+      case 'eliminada':
+        msgPadre = `Subtarea eliminada: <b>${tituloSub}</b>`;
+        break;
+    }
+
+    if (msgPadre) {
+      await this.registrarHistorial(msgPadre);
+    }
+    if (msgSub && ev.subtarea.id) {
+      await this.tareaHistorial.registrarMovimiento(
+        ev.subtarea.id,
+        msgSub,
+        this.responsableActual
+      );
     }
   }
 
@@ -339,23 +735,33 @@ export class TareaDialogComponent implements OnInit {
 
   async onSubtareaModalGuardada(subActualizada: Subtarea): Promise<void> {
     const idx = this.tarea.subtareas.findIndex((s) => s.id === subActualizada.id);
-    if (idx !== -1) {
+    const esNuevaSubtarea = idx === -1;
+
+    if (!esNuevaSubtarea) {
       this.tarea.subtareas[idx] = subActualizada;
     } else {
       this.tarea.subtareas.push(subActualizada);
     }
 
-    this.onSubtareasOActividadesChange();
+    this.recalcularPorcentajeLocal();
+    this.ultimoPorcentajeGuardado = Number(this.tarea.porcentaje || 0);
 
     if (!this.esSubtarea && this.esEdicion && this.tarea.id) {
       try {
-        await this.tareasService.update(
-          {
-            subtareas: this.tarea.subtareas,
-            porcentaje: this.tarea.porcentaje,
-          },
-          this.tarea.id
+        await this.tareasService.actualizarSubtareas(
+          this.tarea.id,
+          this.tarea.subtareas,
+          this.tarea.porcentaje
         );
+        if (esNuevaSubtarea) {
+          const tituloEsc = this.escapeHtml(subActualizada.titulo);
+          await this.registrarHistorial(`Subtarea creada: <b>${tituloEsc}</b>`);
+          await this.tareaHistorial.registrarMovimiento(
+            subActualizada.id,
+            `Subtarea creada: <b>${tituloEsc}</b>`,
+            this.responsableActual
+          );
+        }
       } catch (err) {
         console.error('Error al sincronizar subtarea:', err);
       }
@@ -363,18 +769,23 @@ export class TareaDialogComponent implements OnInit {
   }
 
   async onSubtareaModalEliminada(idSubtarea: string): Promise<void> {
+    const eliminada = this.tarea.subtareas.find((s) => s.id === idSubtarea);
     this.tarea.subtareas = this.tarea.subtareas.filter((s) => s.id !== idSubtarea);
-    this.onSubtareasOActividadesChange();
+    this.recalcularPorcentajeLocal();
+    this.ultimoPorcentajeGuardado = Number(this.tarea.porcentaje || 0);
 
     if (!this.esSubtarea && this.esEdicion && this.tarea.id) {
       try {
-        await this.tareasService.update(
-          {
-            subtareas: this.tarea.subtareas,
-            porcentaje: this.tarea.porcentaje,
-          },
-          this.tarea.id
+        await this.tareasService.actualizarSubtareas(
+          this.tarea.id,
+          this.tarea.subtareas,
+          this.tarea.porcentaje
         );
+        if (eliminada) {
+          await this.registrarHistorial(
+            `Subtarea eliminada: <b>${this.escapeHtml(eliminada.titulo)}</b>`
+          );
+        }
       } catch (err) {
         console.error('Error al eliminar subtarea:', err);
       }
@@ -391,57 +802,41 @@ export class TareaDialogComponent implements OnInit {
     return 'fill-success';
   }
 
+  // ==================== CREACIÓN INICIAL (SOLO !esEdicion) ====================
+
   async enviar(form: NgForm): Promise<void> {
+    if (this.esEdicion) return;
+
     if (form.invalid || this.guardando) {
       Object.values(form.controls).forEach((c) => c.markAsTouched());
+      this.activeTabIndex = 0;
       return;
     }
 
     if (this.tarea.idEstatus === '4' && !this.tarea.fechaFin) {
       this.tarea.fechaFin = new Date();
+      this.tarea.porcentaje = 100;
     } else if (this.tarea.idEstatus !== '4' && this.tarea.idEstatus !== '5') {
       this.tarea.fechaFin = null;
     }
 
-    // Limpiar idResponsable de idInvolucrados si se duplicó
     if (this.tarea.idResponsable) {
       this.tarea.idInvolucrados = (this.tarea.idInvolucrados || []).filter(
         (id) => id !== this.tarea.idResponsable
       );
     }
 
-    // MODO SUBTAREA
+    // CREACIÓN DE SUBTAREA
     if (this.esSubtarea) {
-      const subResultado = new Subtarea({
-        id: this.tarea.id,
-        titulo: this.tarea.titulo.trim(),
-        descripcion: this.tarea.descripcion || '',
-        categoria: this.tarea.categoria || '',
-        fechaCreacion: this.tarea.fechaCreacion ?? new Date(),
-        fechaInicio: this.tarea.fechaInicio ?? null,
-        fechaFin: this.tarea.fechaFin ?? null,
-        deathline: this.tarea.deathline ?? null,
-        idEstatus: this.tarea.idEstatus || '1',
-        orden: this.tarea.orden ?? this.ordenSiguiente,
-        porcentaje: this.tarea.idEstatus === '4' ? 100 : (this.tarea.porcentaje ?? 0),
-        terminado: this.tarea.idEstatus === '4',
-        urgente: this.tarea.urgente || '',
-        importante: this.tarea.importante || '',
-        idEisenhower: this.tarea.idEisenhower || '',
-        idResponsable: this.tarea.idResponsable ?? null,
-        idInvolucrados: [...(this.tarea.idInvolucrados || [])],
-        usuariosEtiquetados: [...(this.tarea.usuariosEtiquetados || [])],
-        eliminado: false,
-        actividades: (this.tarea.actividades || []).map((a) => ({ ...a })),
-      });
-
+      const subResultado = this.construirSubtareaDesdeFormulario();
       this.subtareaGuardada.emit(subResultado);
       this.onHide();
       return;
     }
 
-    // MODO TAREA PRINCIPAL
+    // CREACIÓN DE TAREA PRINCIPAL
     if (!this.tarea.idTablero) {
+      this.activeTabIndex = 0;
       Swal.fire({
         icon: 'warning',
         title: 'Tablero requerido',
@@ -453,23 +848,23 @@ export class TareaDialogComponent implements OnInit {
 
     this.guardando = true;
     try {
-      if (this.esEdicion && this.tarea.id) {
-        await this.tareasService.update(this.tarea, this.tarea.id);
-        this.notificarNuevosParticipantes();
-        this.guardado.emit({ accion: 'actualizada' });
-      } else {
-        await this.tareasService.create(this.tarea);
-        this.notificarNuevosParticipantes();
-        this.guardado.emit({ accion: 'creada' });
-      }
-
+      const nuevoId = await this.tareasService.create(this.tarea);
+      this.tarea.id = nuevoId;
+      const nombreTablero = this.tableroActual?.nombre || 'Tablero';
+      await this.tareaHistorial.registrarMovimiento(
+        nuevoId,
+        `Tarea creada en el tablero <b>${this.escapeHtml(nombreTablero)}</b>`,
+        this.responsableActual
+      );
+      this.notificarNuevosParticipantes();
+      this.guardado.emit({ accion: 'creada' });
       this.onHide();
     } catch (error) {
-      console.error('Error al guardar tarea:', error);
+      console.error('Error al crear tarea:', error);
       Swal.fire({
         icon: 'error',
         title: 'Error',
-        text: 'No se pudo guardar la tarea. Intenta nuevamente.',
+        text: 'No se pudo crear la tarea. Intenta nuevamente.',
         customClass: { container: 'swal-topmost' },
       });
     } finally {
@@ -486,6 +881,7 @@ export class TareaDialogComponent implements OnInit {
       showCancelButton: true,
       confirmButtonText: 'Sí, archivar',
       cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#1e1e24',
       customClass: { container: 'swal-topmost' },
     });
 
@@ -494,6 +890,7 @@ export class TareaDialogComponent implements OnInit {
     this.guardando = true;
     try {
       await this.tareasService.archivar(this.tarea.id);
+      await this.registrarHistorial(`Tarea <b>ARCHIVADA</b>`);
       this.guardado.emit({ accion: 'archivada' });
       this.onHide();
     } finally {
@@ -527,11 +924,48 @@ export class TareaDialogComponent implements OnInit {
     this.guardando = true;
     try {
       await this.tareasService.delete(this.tarea.id);
+      await this.registrarHistorial(`Tarea <b>ELIMINADA</b>`);
       this.guardado.emit({ accion: 'eliminada' });
       this.onHide();
     } finally {
       this.guardando = false;
     }
+  }
+
+  private construirSubtareaDesdeFormulario(): Subtarea {
+    return new Subtarea({
+      id: this.tarea.id,
+      titulo: (this.tarea.titulo || '').trim(),
+      descripcion: this.tarea.descripcion || '',
+      categoria: this.tarea.categoria || '',
+      fechaCreacion: this.tarea.fechaCreacion ?? new Date(),
+      fechaInicio: this.tarea.fechaInicio ?? null,
+      fechaFin: this.tarea.fechaFin ?? null,
+      deathline: this.tarea.deathline ?? null,
+      idEstatus: this.tarea.idEstatus || '1',
+      orden: this.tarea.orden ?? this.ordenSiguiente,
+      porcentaje: this.tarea.idEstatus === '4' ? 100 : (this.tarea.porcentaje ?? 0),
+      terminado: this.tarea.idEstatus === '4',
+      urgente: this.tarea.urgente || '',
+      importante: this.tarea.importante || '',
+      idEisenhower: this.tarea.idEisenhower || '',
+      idResponsable: this.tarea.idResponsable ?? null,
+      idInvolucrados: [...(this.tarea.idInvolucrados || [])],
+      usuariosEtiquetados: [...(this.tarea.usuariosEtiquetados || [])],
+      eliminado: false,
+      actividades: (this.tarea.actividades || []).map((a) => ({ ...a })),
+    });
+  }
+
+  private obtenerNombreEstatus(idEstatus: string): string {
+    return (
+      this.estatusActivos.find((e) => String(e.id) === String(idEstatus))?.nombre || idEstatus
+    );
+  }
+
+  private obtenerNombreResponsable(id?: string | null): string {
+    if (!id) return 'Sin asignar';
+    return this.responsablesTodos.find((r) => String(r.id) === String(id))?.nombre || id;
   }
 
   private obtenerParticipantesActuales(): string[] {
@@ -545,9 +979,7 @@ export class TareaDialogComponent implements OnInit {
 
   private notificarNuevosParticipantes(): void {
     const actuales = this.obtenerParticipantesActuales();
-    const nuevosIds = actuales.filter(
-      (id) => !this.idsParticipantesOriginales.includes(id)
-    );
+    const nuevosIds = actuales.filter((id) => !this.idsParticipantesOriginales.includes(id));
 
     nuevosIds.forEach((idResp) => {
       const resp = this.responsablesTodos.find((r) => r.id === idResp);
@@ -599,5 +1031,14 @@ export class TareaDialogComponent implements OnInit {
     if (!valor) return null;
     const [y, m, d] = valor.split('-').map(Number);
     return new Date(y, m - 1, d);
+  }
+
+  private escapeHtml(texto: string): string {
+    return String(texto ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 }

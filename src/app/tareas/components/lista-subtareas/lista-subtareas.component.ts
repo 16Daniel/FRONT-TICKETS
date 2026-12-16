@@ -6,6 +6,11 @@ import { TooltipModule } from 'primeng/tooltip';
 import { Subtarea, contarActividades, contarSubtareas } from '../../models/tarea.model';
 import { Responsable } from '../../../usuarios/models/responsable.model';
 
+export interface EventoSubtareaRapida {
+  tipo: 'agregada' | 'completada' | 'reabierta' | 'eliminada';
+  subtarea: Subtarea;
+}
+
 @Component({
   selector: 'app-lista-subtareas',
   standalone: true,
@@ -18,6 +23,7 @@ export class ListaSubtareasComponent {
   @Input() responsables: Responsable[] = [];
 
   @Output() subtareasChange = new EventEmitter<void>();
+  @Output() accionSubtarea = new EventEmitter<EventoSubtareaRapida>();
   @Output() abrirSubtarea = new EventEmitter<Subtarea>();
   @Output() crearSubtareaDetalle = new EventEmitter<void>();
 
@@ -47,15 +53,15 @@ export class ListaSubtareasComponent {
     const titulo = this.nuevoTitulo.trim();
     if (!titulo) return;
 
-    this.subtareas.push(
-      new Subtarea({
-        titulo,
-        orden: this.subtareas.length,
-        fechaCreacion: new Date(),
-      })
-    );
+    const nueva = new Subtarea({
+      titulo,
+      orden: this.subtareas.length,
+      fechaCreacion: new Date(),
+    });
+    this.subtareas.push(nueva);
     this.nuevoTitulo = '';
     this.subtareasChange.emit();
+    this.accionSubtarea.emit({ tipo: 'agregada', subtarea: nueva });
   }
 
   toggleCompletada(st: Subtarea, event: MouseEvent): void {
@@ -65,6 +71,10 @@ export class ListaSubtareasComponent {
     st.porcentaje = st.terminado ? 100 : 0;
     st.fechaFin = st.terminado ? new Date() : null;
     this.subtareasChange.emit();
+    this.accionSubtarea.emit({
+      tipo: st.terminado ? 'completada' : 'reabierta',
+      subtarea: st,
+    });
   }
 
   eliminarSubtarea(st: Subtarea, event: MouseEvent): void {
@@ -73,6 +83,7 @@ export class ListaSubtareasComponent {
     if (idx !== -1) {
       this.subtareas.splice(idx, 1);
       this.subtareasChange.emit();
+      this.accionSubtarea.emit({ tipo: 'eliminada', subtarea: st });
     }
   }
 

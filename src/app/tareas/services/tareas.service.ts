@@ -39,6 +39,110 @@ export class TareasService {
     return updateDoc(documentRef, rest);
   }
 
+  // ==================== FUNCIONES ATÓMICAS POR CAMPO ====================
+
+  async actualizarTitulo(idTarea: string, titulo: string): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, { titulo: titulo.trim() });
+  }
+
+  async actualizarCategoria(idTarea: string, categoria: string): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, { categoria: categoria.trim() });
+  }
+
+  async actualizarDescripcion(idTarea: string, descripcion: string): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, { descripcion });
+  }
+
+  async actualizarTablero(idTarea: string, idTablero: string): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, { idTablero });
+  }
+
+  async actualizarEstatus(
+    idTarea: string,
+    idEstatus: string,
+    fechaFin: Date | null,
+    porcentaje?: number
+  ): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    const payload: Record<string, any> = { idEstatus, fechaFin };
+    if (porcentaje !== undefined) {
+      payload['porcentaje'] = porcentaje;
+    }
+    return updateDoc(documentRef, payload);
+  }
+
+  async actualizarPrioridadEisenhower(
+    idTarea: string,
+    prioridad: { idEisenhower: string; urgente: string; importante: string }
+  ): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, {
+      idEisenhower: prioridad.idEisenhower,
+      urgente: prioridad.urgente,
+      importante: prioridad.importante,
+    });
+  }
+
+  async actualizarFechaInicio(idTarea: string, fechaInicio: Date | null): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, { fechaInicio });
+  }
+
+  async actualizarDeathline(idTarea: string, deathline: Date | null): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, { deathline });
+  }
+
+  async actualizarPorcentaje(idTarea: string, porcentaje: number): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, { porcentaje });
+  }
+
+  async actualizarResponsablePrincipal(
+    idTarea: string,
+    idResponsable: string | null,
+    idInvolucrados: string[]
+  ): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, {
+      idResponsable: idResponsable ?? null,
+      idInvolucrados: idInvolucrados || [],
+    });
+  }
+
+  async actualizarInvolucrados(idTarea: string, idInvolucrados: string[]): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, { idInvolucrados: idInvolucrados || [] });
+  }
+
+  async actualizarActividades(
+    idTarea: string,
+    actividades: ActividadTarea[],
+    porcentaje: number
+  ): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, {
+      actividades: this.serializarParaFirestore(actividades),
+      porcentaje,
+    });
+  }
+
+  async actualizarSubtareas(
+    idTarea: string,
+    subtareas: Subtarea[],
+    porcentaje: number
+  ): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, {
+      subtareas: this.serializarParaFirestore(subtareas),
+      porcentaje,
+    });
+  }
+
   async agregarUsuariosEtiquetados(idTarea: string, nuevosIds: string[]): Promise<void> {
     if (!idTarea || !nuevosIds?.length) return;
     const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);

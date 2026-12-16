@@ -1,7 +1,7 @@
 <p-dialog
   [(visible)]="visible"
   [modal]="true"
-  [style]="{ width: esEdicion ? '86rem' : '58rem', maxWidth: '95vw' }"
+  [style]="{ width: esEdicion ? '86rem' : '62rem', maxWidth: '95vw' }"
   [breakpoints]="{ '1199px': '95vw', '575px': '100vw' }"
   [maximizable]="true"
   [draggable]="false"
@@ -62,349 +62,389 @@
             [estatusTareas]="estatusActivos">
           </app-resumen-kpis-tarea>
 
-          <!-- En Tarea principal: Tab Detalles + Tab Subtareas (para no ocupar espacio en la vista principal) -->
-          <ng-container *ngIf="!esSubtarea; else subtareaDirectaTpl">
-            <p-tabView styleClass="rw-tarea-tabs">
-              <p-tabPanel header="Detalles" leftIcon="bx bx-list-ul">
-                <ng-container *ngTemplateOutlet="contenidoPrincipalTpl"></ng-container>
-              </p-tabPanel>
+          <!-- Sistema unificado de Tabs (homologado con detalle-ticket-dialog) -->
+          <p-tabView [(activeIndex)]="activeTabIndex" styleClass="rw-tarea-tabs">
 
-              <p-tabPanel
-                [header]="'Subtareas (' + resumenSubtareas.completadas + '/' + resumenSubtareas.total + ')'"
-                leftIcon="bx bx-git-branch">
+            <!-- TAB 1: Detalles Generales + Equipo Asignado -->
+            <p-tabPanel header="Detalles" leftIcon="bx bx-list-ul">
+              <div class="d-flex flex-column gap-3">
+                <!-- Tarjeta: Información General + Barra de Acciones en Edición -->
+                <div class="rw-form-card">
+                  <div class="rw-card-header flex-wrap">
+                    <div class="rw-card-title">
+                      <i class="bx bx-list-ul"></i>
+                      <span>INFORMACIÓN GENERAL</span>
+                    </div>
+
+                    <app-tarea-acciones-bar
+                      *ngIf="esEdicion"
+                      [tarea]="tarea"
+                      [estatusOpciones]="estatusActivos"
+                      [esSubtarea]="esSubtarea"
+                      [procesando]="guardando"
+                      (cambiarEstatusClick)="onEstatusChange($event)"
+                      (archivarClick)="archivarTarea()">
+                    </app-tarea-acciones-bar>
+                  </div>
+
+                  <div class="rw-form-grid">
+                    <div class="rw-field-item rw-field-full">
+                      <label class="rw-field-label" for="tituloInput">
+                        {{ esSubtarea ? 'TÍTULO DE LA SUBTAREA' : 'TÍTULO DE LA TAREA' }}
+                      </label>
+                      <input
+                        id="tituloInput"
+                        type="text"
+                        class="form-control h-42"
+                        name="titulo"
+                        [(ngModel)]="tarea.titulo"
+                        #tituloCtrl="ngModel"
+                        [placeholder]="esSubtarea ? '¿Qué entregable cubre esta subtarea?' : '¿Qué necesitas lograr?'"
+                        required
+                        minlength="3"
+                        maxlength="120"
+                        (blur)="guardarTituloSiCambio()"
+                        (keydown.enter)="$event.preventDefault(); guardarTituloSiCambio()"
+                        [ngClass]="{ 'p-invalid': tituloCtrl.invalid && tituloCtrl.touched }" />
+                      <small *ngIf="tituloCtrl.errors?.['required'] && tituloCtrl.touched" class="p-error">
+                        Campo requerido.
+                      </small>
+                      <small *ngIf="tituloCtrl.errors?.['minlength'] && tituloCtrl.touched" class="p-error">
+                        Mínimo 3 caracteres.
+                      </small>
+                    </div>
+
+                    <!-- Tablero solo en tarea principal (bloqueado en edición) -->
+                    <div class="rw-field-item" *ngIf="!esSubtarea">
+                      <label class="rw-field-label d-inline-flex align-items-center gap-1">
+                        <span>TABLERO</span>
+                        <i *ngIf="esEdicion" class="bx bx-lock-alt text-muted" style="font-size: 0.82rem;"></i>
+                      </label>
+                      <p-dropdown
+                        [options]="tableros"
+                        [ngModel]="tarea.idTablero"
+                        (onChange)="onTableroChange($event.value)"
+                        [disabled]="esEdicion"
+                        name="idTablero"
+                        optionLabel="nombre"
+                        optionValue="id"
+                        [filter]="!esEdicion"
+                        placeholder="Seleccionar tablero..."
+                        appendTo="body"
+                        styleClass="rw-dropdown-h42 w-100"
+                        [style]="{ width: '100%' }"
+                        required>
+                      </p-dropdown>
+                    </div>
+
+                    <div class="rw-field-item" *ngIf="!esEdicion">
+                      <label class="rw-field-label">ESTATUS</label>
+                      <p-dropdown
+                        [options]="estatusActivos"
+                        [ngModel]="tarea.idEstatus"
+                        (onChange)="onEstatusChange($event.value)"
+                        name="idEstatus"
+                        optionLabel="nombre"
+                        optionValue="id"
+                        placeholder="Seleccionar estatus..."
+                        appendTo="body"
+                        styleClass="rw-dropdown-h42 w-100"
+                        [style]="{ width: '100%' }"
+                        required>
+                      </p-dropdown>
+                    </div>
+
+                    <div
+                      class="rw-field-item"
+                      [class.rw-field-full]="(!esSubtarea && !esEdicion) || (esSubtarea && esEdicion)">
+                      <label class="rw-field-label" for="categoriaInput">CATEGORÍA</label>
+                      <input
+                        id="categoriaInput"
+                        type="text"
+                        class="form-control h-42"
+                        name="categoria"
+                        [(ngModel)]="tarea.categoria"
+                        (blur)="guardarCategoriaSiCambio()"
+                        (keydown.enter)="$event.preventDefault(); guardarCategoriaSiCambio()"
+                        placeholder="Ej. Operación, Compras, TI..."
+                        maxlength="60" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tarjeta: Responsable e Involucrados -->
                 <div class="rw-form-card">
                   <div class="rw-card-header">
                     <div class="rw-card-title">
-                      <i class="bx bx-git-branch"></i>
-                      <span>SUBTAREAS</span>
-                      <span class="section-count-pill">{{ resumenSubtareas.completadas }}/{{ resumenSubtareas.total }}</span>
+                      <i class="bx bx-group"></i>
+                      <span>EQUIPO ASIGNADO</span>
                     </div>
+                    <button
+                      *ngIf="tableroActual?.idsResponsables?.length"
+                      type="button"
+                      class="btn-link-toggle"
+                      (click)="mostrarTodosResponsables = !mostrarTodosResponsables">
+                      {{ mostrarTodosResponsables ? 'Ver solo miembros del tablero' : 'Ver todos los responsables' }}
+                    </button>
                   </div>
 
-                  <app-lista-subtareas
-                    [subtareas]="tarea.subtareas"
-                    [responsables]="responsablesDisponibles"
-                    (subtareasChange)="onSubtareasOActividadesChange()"
-                    (abrirSubtarea)="abrirDetalleSubtarea($event)"
-                    (crearSubtareaDetalle)="abrirCrearSubtareaDetalle()">
-                  </app-lista-subtareas>
-                </div>
-              </p-tabPanel>
-            </p-tabView>
-          </ng-container>
+                  <div class="rw-form-grid">
+                    <div class="rw-field-item rw-field-full">
+                      <label class="rw-field-label">RESPONSABLE PRINCIPAL</label>
+                      <p-dropdown
+                        [options]="responsablesDisponibles"
+                        [ngModel]="tarea.idResponsable"
+                        (onChange)="onResponsablePrincipalChange($event.value)"
+                        name="idResponsable"
+                        optionLabel="nombre"
+                        optionValue="id"
+                        [filter]="true"
+                        [showClear]="true"
+                        placeholder="Seleccionar responsable principal..."
+                        appendTo="body"
+                        styleClass="rw-dropdown-h42 w-100"
+                        [style]="{ width: '100%' }">
+                        <ng-template pTemplate="item" let-item>
+                          <div class="d-flex align-items-center gap-2">
+                            <ngx-avatars
+                              [name]="item.nombre"
+                              [size]="24"
+                              [bgColor]="item.color || '#475569'"
+                              [round]="true">
+                            </ngx-avatars>
+                            <div class="d-flex flex-column">
+                              <span class="fw-semibold text-dark" style="font-size: 0.84rem;">{{ item.nombre }}</span>
+                              <small class="text-muted" style="font-size: 0.72rem;">
+                                {{ item.posicion || 'Responsable' }}
+                                <ng-container *ngIf="obtenerSucursalResponsable(item)">
+                                  • {{ obtenerSucursalResponsable(item) }}
+                                </ng-container>
+                              </small>
+                            </div>
+                          </div>
+                        </ng-template>
+                      </p-dropdown>
+                    </div>
 
-          <!-- En Subtarea: vista directa sin tabs -->
-          <ng-template #subtareaDirectaTpl>
-            <ng-container *ngTemplateOutlet="contenidoPrincipalTpl"></ng-container>
-          </ng-template>
-
-          <!-- Template de campos principales (Información + Planificación + Responsables + Actividades) -->
-          <ng-template #contenidoPrincipalTpl>
-            <div class="d-flex flex-column gap-3">
-          <!-- Tarjeta 1: Información General -->
-          <div class="rw-form-card">
-            <div class="rw-card-header">
-              <div class="rw-card-title">
-                <i class="bx bx-detail"></i>
-                <span>INFORMACIÓN GENERAL</span>
-              </div>
-            </div>
-
-            <div class="rw-form-grid">
-              <div class="rw-field-item rw-field-full">
-                <label class="rw-field-label" for="tituloInput">
-                  {{ esSubtarea ? 'TÍTULO DE LA SUBTAREA' : 'TÍTULO DE LA TAREA' }}
-                </label>
-                <input
-                  id="tituloInput"
-                  type="text"
-                  class="form-control h-42"
-                  name="titulo"
-                  [(ngModel)]="tarea.titulo"
-                  #tituloCtrl="ngModel"
-                  [placeholder]="esSubtarea ? '¿Qué entregable cubre esta subtarea?' : '¿Qué necesitas lograr?'"
-                  required
-                  minlength="3"
-                  maxlength="120"
-                  [ngClass]="{ 'p-invalid': tituloCtrl.invalid && tituloCtrl.touched }" />
-                <small *ngIf="tituloCtrl.errors?.['required'] && tituloCtrl.touched" class="p-error">
-                  Campo requerido.
-                </small>
-                <small *ngIf="tituloCtrl.errors?.['minlength'] && tituloCtrl.touched" class="p-error">
-                  Mínimo 3 caracteres.
-                </small>
-              </div>
-
-              <!-- Tablero solo en tarea principal -->
-              <div class="rw-field-item" *ngIf="!esSubtarea">
-                <label class="rw-field-label">TABLERO</label>
-                <p-dropdown
-                  [options]="tableros"
-                  [(ngModel)]="tarea.idTablero"
-                  name="idTablero"
-                  optionLabel="nombre"
-                  optionValue="id"
-                  [filter]="true"
-                  placeholder="Seleccionar tablero..."
-                  appendTo="body"
-                  styleClass="rw-dropdown-h42 w-100"
-                  [style]="{ width: '100%' }"
-                  required>
-                </p-dropdown>
-              </div>
-
-              <div class="rw-field-item">
-                <label class="rw-field-label">ESTATUS</label>
-                <p-dropdown
-                  [options]="estatusActivos"
-                  [(ngModel)]="tarea.idEstatus"
-                  name="idEstatus"
-                  optionLabel="nombre"
-                  optionValue="id"
-                  placeholder="Seleccionar estatus..."
-                  appendTo="body"
-                  styleClass="rw-dropdown-h42 w-100"
-                  [style]="{ width: '100%' }"
-                  required>
-                </p-dropdown>
-              </div>
-
-              <div class="rw-field-item" [class.rw-field-full]="!esSubtarea">
-                <label class="rw-field-label" for="categoriaInput">CATEGORÍA</label>
-                <input
-                  id="categoriaInput"
-                  type="text"
-                  class="form-control h-42"
-                  name="categoria"
-                  [(ngModel)]="tarea.categoria"
-                  placeholder="Ej. Operación, Compras, TI..."
-                  maxlength="60" />
-              </div>
-
-              <div class="rw-field-item rw-field-full">
-                <label class="rw-field-label" for="descripcionInput">DESCRIPCIÓN</label>
-                <textarea
-                  id="descripcionInput"
-                  class="form-control"
-                  rows="3"
-                  name="descripcion"
-                  [(ngModel)]="tarea.descripcion"
-                  placeholder="Describe el contexto, alcance o criterios de aceptación..."></textarea>
-              </div>
-            </div>
-          </div>
-
-          <!-- Tarjeta 2: Planificación y Prioridad -->
-          <div class="rw-form-card">
-            <div class="rw-card-header">
-              <div class="rw-card-title">
-                <i class="bx bx-calendar-event"></i>
-                <span>PLANIFICACIÓN Y PRIORIDAD</span>
-              </div>
-            </div>
-
-            <div class="rw-form-grid">
-              <div class="rw-field-item">
-                <label class="rw-field-label" for="fechaInicioInput">FECHA INICIO</label>
-                <input
-                  id="fechaInicioInput"
-                  type="date"
-                  class="form-control h-42"
-                  name="fechaInicioStr"
-                  [ngModel]="fechaInicioStr"
-                  (ngModelChange)="onFechaInicioChange($event)" />
-              </div>
-
-              <div class="rw-field-item">
-                <label class="rw-field-label" for="deathlineInput">FECHA LÍMITE (DEADLINE)</label>
-                <input
-                  id="deathlineInput"
-                  type="date"
-                  class="form-control h-42"
-                  name="deathlineStr"
-                  [ngModel]="deathlineStr"
-                  (ngModelChange)="onDeathlineChange($event)" />
-              </div>
-
-              <!-- Prioridad Eisenhower -->
-              <div class="rw-field-item rw-field-full">
-                <label class="rw-field-label">MATRIZ EISENHOWER</label>
-                <div class="eisenhower-selector">
-                  <button
-                    *ngFor="let op of eisenhowerOpciones"
-                    type="button"
-                    class="eis-option"
-                    [ngClass]="[op.css, tarea.idEisenhower === op.id ? 'is-selected' : '']"
-                    (click)="seleccionarPrioridad(op)">
-                    <span class="eis-code">{{ op.codigo }}</span>
-                    <span class="eis-title">{{ op.titulo }}</span>
-                    <span class="eis-sub">{{ op.sub }}</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Progreso -->
-              <div class="rw-field-item rw-field-full">
-                <div class="d-flex justify-content-between align-items-center">
-                  <label class="rw-field-label">AVANCE GENERAL</label>
-                  <span class="fw-bold" style="font-size: 0.84rem;">{{ tarea.porcentaje || 0 }}%</span>
-                </div>
-                <input
-                  type="range"
-                  class="form-range m-0"
-                  min="0"
-                  max="100"
-                  step="5"
-                  name="porcentaje"
-                  [(ngModel)]="tarea.porcentaje" />
-                <div class="progress-bar-bg">
-                  <div
-                    class="progress-bar-fill"
-                    [ngClass]="progresoClase(tarea.porcentaje || 0)"
-                    [style.width.%]="tarea.porcentaje || 0">
+                    <div class="rw-field-item rw-field-full">
+                      <label class="rw-field-label">INVOLUCRADOS</label>
+                      <p-multiSelect
+                        [options]="responsablesDisponibles"
+                        [(ngModel)]="tarea.idInvolucrados"
+                        (onPanelHide)="guardarInvolucradosSiCambio()"
+                        (onClear)="guardarInvolucradosSiCambio()"
+                        name="idInvolucrados"
+                        optionLabel="nombre"
+                        optionValue="id"
+                        [filter]="true"
+                        display="chip"
+                        placeholder="Agregar involucrados..."
+                        appendTo="body"
+                        styleClass="rw-multiselect w-100"
+                        [style]="{ width: '100%' }">
+                        <ng-template pTemplate="item" let-item>
+                          <div class="d-flex justify-content-between align-items-center w-100 gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                              <ngx-avatars
+                                [name]="item.nombre"
+                                [size]="26"
+                                [bgColor]="item.color || '#475569'"
+                                [round]="true">
+                              </ngx-avatars>
+                              <div class="d-flex flex-column">
+                                <span class="fw-semibold text-dark" style="font-size: 0.84rem;">{{ item.nombre }}</span>
+                                <small class="text-muted" style="font-size: 0.72rem;">
+                                  {{ item.posicion || 'Responsable' }}
+                                  <ng-container *ngIf="obtenerSucursalResponsable(item)">
+                                    • {{ obtenerSucursalResponsable(item) }}
+                                  </ng-container>
+                                </small>
+                              </div>
+                            </div>
+                          </div>
+                        </ng-template>
+                      </p-multiSelect>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
+            </p-tabPanel>
 
-          <!-- Tarjeta 3: Responsable e Involucrados -->
-          <div class="rw-form-card">
-            <div class="rw-card-header">
-              <div class="rw-card-title">
-                <i class="bx bx-group"></i>
-                <span>EQUIPO ASIGNADO</span>
+            <!-- TAB 2: Descripción -->
+            <p-tabPanel header="Descripción" leftIcon="bx bx-detail">
+              <div class="rw-form-card">
+                <div class="rw-card-header">
+                  <div class="rw-card-title">
+                    <i class="bx bx-detail"></i>
+                    <span>DESCRIPCIÓN Y ALCANCE</span>
+                  </div>
+
+                  <div class="d-flex align-items-center gap-2" *ngIf="esEdicion && descripcionModificada">
+                    <button
+                      type="button"
+                      class="btn-inline-cancel"
+                      [disabled]="guardandoDescripcion"
+                      (click)="descartarCambioDescripcion()">
+                      Descartar
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-inline-save"
+                      [disabled]="guardandoDescripcion"
+                      (click)="guardarDescripcion()">
+                      <i class="bx" [ngClass]="guardandoDescripcion ? 'bx-loader-alt bx-spin' : 'bx-save'"></i>
+                      <span>Guardar descripción</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="rw-field-item">
+                  <textarea
+                    id="descripcionInput"
+                    class="form-control"
+                    rows="7"
+                    name="descripcion"
+                    [(ngModel)]="tarea.descripcion"
+                    placeholder="Describe el contexto, alcance o criterios de aceptación..."></textarea>
+                </div>
               </div>
-              <button
-                *ngIf="tableroActual?.idsResponsables?.length"
-                type="button"
-                class="btn-link-toggle"
-                (click)="mostrarTodosResponsables = !mostrarTodosResponsables">
-                {{ mostrarTodosResponsables ? 'Ver solo miembros del tablero' : 'Ver todos los responsables' }}
-              </button>
-            </div>
+            </p-tabPanel>
 
-            <div class="rw-form-grid">
-              <div class="rw-field-item rw-field-full">
-                <label class="rw-field-label">RESPONSABLE PRINCIPAL</label>
-                <p-dropdown
-                  [options]="responsablesDisponibles"
-                  [ngModel]="tarea.idResponsable"
-                  (ngModelChange)="onResponsablePrincipalChange($event)"
-                  name="idResponsable"
-                  optionLabel="nombre"
-                  optionValue="id"
-                  [filter]="true"
-                  [showClear]="true"
-                  placeholder="Seleccionar responsable principal..."
-                  appendTo="body"
-                  styleClass="rw-dropdown-h42 w-100"
-                  [style]="{ width: '100%' }">
-                  <ng-template pTemplate="item" let-item>
-                    <div class="d-flex align-items-center gap-2">
-                      <ngx-avatars
-                        [name]="item.nombre"
-                        [size]="24"
-                        [bgColor]="item.color || '#475569'"
-                        [round]="true">
-                      </ngx-avatars>
-                      <div class="d-flex flex-column">
-                        <span class="fw-semibold text-dark" style="font-size: 0.84rem;">{{ item.nombre }}</span>
-                        <small class="text-muted" style="font-size: 0.72rem;">
-                          {{ item.posicion || 'Responsable' }}
-                          <ng-container *ngIf="obtenerSucursalResponsable(item)">
-                            • {{ obtenerSucursalResponsable(item) }}
-                          </ng-container>
-                        </small>
+            <!-- TAB 3: Planificación y Prioridad -->
+            <p-tabPanel header="Planificación" leftIcon="bx bx-calendar-event">
+              <div class="rw-form-card">
+                <div class="rw-card-header">
+                  <div class="rw-card-title">
+                    <i class="bx bx-calendar-event"></i>
+                    <span>PLANIFICACIÓN Y PRIORIDAD</span>
+                  </div>
+                </div>
+
+                <div class="rw-form-grid">
+                  <div class="rw-field-item">
+                    <label class="rw-field-label" for="fechaInicioInput">FECHA INICIO</label>
+                    <input
+                      id="fechaInicioInput"
+                      type="date"
+                      class="form-control h-42"
+                      name="fechaInicioStr"
+                      [ngModel]="fechaInicioStr"
+                      (ngModelChange)="onFechaInicioChange($event)" />
+                  </div>
+
+                  <div class="rw-field-item">
+                    <label class="rw-field-label" for="deathlineInput">FECHA LÍMITE (DEADLINE)</label>
+                    <input
+                      id="deathlineInput"
+                      type="date"
+                      class="form-control h-42"
+                      name="deathlineStr"
+                      [ngModel]="deathlineStr"
+                      (ngModelChange)="onDeathlineChange($event)" />
+                  </div>
+
+                  <!-- Prioridad Eisenhower -->
+                  <div class="rw-field-item rw-field-full">
+                    <label class="rw-field-label">MATRIZ EISENHOWER</label>
+                    <div class="eisenhower-selector">
+                      <button
+                        *ngFor="let op of eisenhowerOpciones"
+                        type="button"
+                        class="eis-option"
+                        [ngClass]="[op.css, tarea.idEisenhower === op.id ? 'is-selected' : '']"
+                        (click)="seleccionarPrioridad(op)">
+                        <span class="eis-code">{{ op.codigo }}</span>
+                        <span class="eis-title">{{ op.titulo }}</span>
+                        <span class="eis-sub">{{ op.sub }}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Progreso -->
+                  <div class="rw-field-item rw-field-full">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <label class="rw-field-label">AVANCE GENERAL</label>
+                      <span class="fw-bold" style="font-size: 0.84rem;">{{ tarea.porcentaje || 0 }}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      class="form-range m-0"
+                      min="0"
+                      max="100"
+                      step="5"
+                      name="porcentaje"
+                      [(ngModel)]="tarea.porcentaje"
+                      (change)="guardarPorcentajeManual()" />
+                    <div class="progress-bar-bg">
+                      <div
+                        class="progress-bar-fill"
+                        [ngClass]="progresoClase(tarea.porcentaje || 0)"
+                        [style.width.%]="tarea.porcentaje || 0">
                       </div>
                     </div>
-                  </ng-template>
-                </p-dropdown>
+                  </div>
+                </div>
               </div>
+            </p-tabPanel>
 
-              <div class="rw-field-item rw-field-full">
-                <label class="rw-field-label">INVOLUCRADOS</label>
-                <p-multiSelect
-                  [options]="responsablesDisponibles"
-                  [(ngModel)]="tarea.idInvolucrados"
-                  name="idInvolucrados"
-                  optionLabel="nombre"
-                  optionValue="id"
-                  [filter]="true"
-                  display="chip"
-                  placeholder="Agregar involucrados..."
-                  appendTo="body"
-                  styleClass="rw-multiselect w-100"
-                  [style]="{ width: '100%' }">
-                  <ng-template pTemplate="item" let-item>
-                    <div class="d-flex justify-content-between align-items-center w-100 gap-2">
-                      <div class="d-flex align-items-center gap-2">
-                        <ngx-avatars
-                          [name]="item.nombre"
-                          [size]="26"
-                          [bgColor]="item.color || '#475569'"
-                          [round]="true">
-                        </ngx-avatars>
-                        <div class="d-flex flex-column">
-                          <span class="fw-semibold text-dark" style="font-size: 0.84rem;">{{ item.nombre }}</span>
-                          <small class="text-muted" style="font-size: 0.72rem;">
-                            {{ item.posicion || 'Responsable' }}
-                            <ng-container *ngIf="obtenerSucursalResponsable(item)">
-                              • {{ obtenerSucursalResponsable(item) }}
-                            </ng-container>
-                          </small>
-                        </div>
-                      </div>
-                    </div>
-                  </ng-template>
-                </p-multiSelect>
+            <!-- TAB 4: Actividades (Checklist) -->
+            <p-tabPanel
+              [header]="'Actividades (' + resumenActividades.completadas + '/' + resumenActividades.total + ')'"
+              leftIcon="bx bx-check-square">
+              <div class="rw-form-card">
+                <div class="rw-card-header">
+                  <div class="rw-card-title">
+                    <i class="bx bx-check-square"></i>
+                    <span>ACTIVIDADES</span>
+                    <span class="section-count-pill">{{ resumenActividades.completadas }}/{{ resumenActividades.total }}</span>
+                  </div>
+                </div>
+
+                <app-lista-actividades
+                  [actividades]="tarea.actividades"
+                  [responsables]="responsablesDisponibles"
+                  (accionActividad)="onAccionActividad($event)">
+                </app-lista-actividades>
               </div>
-            </div>
-          </div>
+            </p-tabPanel>
 
-          <!-- Tarjeta 4: Actividades (Checklist) -->
-          <div class="rw-form-card">
-            <div class="rw-card-header">
-              <div class="rw-card-title">
-                <i class="bx bx-check-square"></i>
-                <span>ACTIVIDADES</span>
-                <span class="section-count-pill">{{ resumenActividades.completadas }}/{{ resumenActividades.total }}</span>
+            <!-- TAB 5: Subtareas (Solo en Tarea Principal) -->
+            <p-tabPanel
+              *ngIf="!esSubtarea"
+              [header]="'Subtareas (' + resumenSubtareas.completadas + '/' + resumenSubtareas.total + ')'"
+              leftIcon="bx bx-git-branch">
+              <div class="rw-form-card">
+                <div class="rw-card-header">
+                  <div class="rw-card-title">
+                    <i class="bx bx-git-branch"></i>
+                    <span>SUBTAREAS</span>
+                    <span class="section-count-pill">{{ resumenSubtareas.completadas }}/{{ resumenSubtareas.total }}</span>
+                  </div>
+                </div>
+
+                <app-lista-subtareas
+                  [subtareas]="tarea.subtareas"
+                  [responsables]="responsablesDisponibles"
+                  (accionSubtarea)="onAccionSubtareaRapida($event)"
+                  (abrirSubtarea)="abrirDetalleSubtarea($event)"
+                  (crearSubtareaDetalle)="abrirCrearSubtareaDetalle()">
+                </app-lista-subtareas>
               </div>
-            </div>
+            </p-tabPanel>
 
-            <app-lista-actividades
-              [actividades]="tarea.actividades"
-              [responsables]="responsablesDisponibles"
-              (actividadesChange)="onSubtareasOActividadesChange()">
-            </app-lista-actividades>
-          </div>
-            </div>
-          </ng-template>
+            <!-- TAB 6: Historial (Visible en Edición de Tarea y Subtarea) -->
+            <p-tabPanel
+              *ngIf="esEdicion && tarea.id"
+              header="Historial"
+              leftIcon="bx bx-history">
+              <app-tarea-tab-historial [referenciaId]="tarea.id"></app-tarea-tab-historial>
+            </p-tabPanel>
+
+          </p-tabView>
         </div>
 
-        <!-- Pie de acciones -->
-        <div class="dialog-footer-bar mt-3">
-          <div class="d-flex align-items-center gap-2" *ngIf="esEdicion">
-            <button
-              type="button"
-              class="btn-rw-danger-outline"
-              [disabled]="guardando"
-              (click)="eliminarItem()">
-              <i class="bx bx-trash"></i>
-              <span>Eliminar</span>
-            </button>
-
-            <button
-              *ngIf="!esSubtarea"
-              type="button"
-              class="btn-rw-secondary"
-              [disabled]="guardando"
-              (click)="archivarTarea()">
-              <i class="bx bx-archive-in"></i>
-              <span>Archivar</span>
-            </button>
-          </div>
-
+        <!-- Pie de acciones: ÚNICAMENTE al crear una nueva tarea o subtarea -->
+        <div class="dialog-footer-bar mt-3" *ngIf="!esEdicion">
           <div class="d-flex align-items-center gap-2 ms-auto">
             <button
               type="button"
@@ -418,12 +458,12 @@
               type="submit"
               class="btn-rw-cta"
               [disabled]="guardando">
-              <i class="bx" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : (esEdicion ? 'bx-save' : 'bx-check-circle')"></i>
+              <i class="bx" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : 'bx-check-circle'"></i>
               <span>
                 {{
                   esSubtarea
-                    ? (esEdicion ? 'GUARDAR SUBTAREA' : 'AGREGAR SUBTAREA')
-                    : (esEdicion ? (guardando ? 'GUARDANDO...' : 'GUARDAR CAMBIOS') : (guardando ? 'CREANDO...' : 'CREAR TAREA'))
+                    ? 'AGREGAR SUBTAREA'
+                    : (guardando ? 'CREANDO...' : 'CREAR TAREA')
                 }}
               </span>
             </button>
