@@ -244,12 +244,12 @@ export class TableroDetallePageComponent implements OnInit, OnDestroy {
   // ==================== NAVEGACIÓN ====================
 
   volverATableros(): void {
-    this.router.navigate(['/main/tareas']);
+    this.router.navigate(['/main/tableros-tareas']);
   }
 
   onCambiarTableroDesdeSelector(idTablero: string): void {
     if (!idTablero || idTablero === this.idTableroActual) return;
-    this.router.navigate(['/main/tareas', idTablero]);
+    this.router.navigate(['/main/tableros-tareas', idTablero]);
   }
 
   // ==================== GETTERS Y FILTROS ====================

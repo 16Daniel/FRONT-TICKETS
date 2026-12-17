@@ -271,7 +271,7 @@ export class TablerosTareasPageComponent implements OnInit, OnDestroy {
 
   abrirTablero(tablero: Tablero): void {
     if (!tablero.id) return;
-    this.router.navigate(['/main/tareas', tablero.id]);
+    this.router.navigate(['/main/tableros-tareas', tablero.id]);
   }
 
   cambiarModoPrincipal(modo: 'TABLEROS' | 'MIS_TAREAS'): void {
