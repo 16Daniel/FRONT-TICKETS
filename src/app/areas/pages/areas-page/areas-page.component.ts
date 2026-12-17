@@ -107,24 +107,34 @@ export default class AreasPageComponent implements OnDestroy {
     this.areaSeleccionada = area;
   }
 
-  confirmaEliminacion(id: string) {
+  confirmaEliminacion(area: Area) {
+    const nombreArea = area?.nombre ? `"${area.nombre}"` : 'esta área';
     this.confirmationService.confirm({
-      header: 'Confirmación',
-      message: '¿Está seguro que desea eliminar?',
-      acceptIcon: 'pi pi-check mr-2',
-      rejectIcon: 'pi pi-times mr-2',
-      acceptButtonStyleClass: 'btn bg-p-b p-3',
-      rejectButtonStyleClass: 'btn btn-light me-3 p-3',
+      header: '¿Eliminar área?',
+      message: `¿Está seguro que desea eliminar ${nombreArea}?`,
+      acceptLabel: 'Sí, eliminar',
+      rejectLabel: 'Cancelar',
+      acceptIcon: 'pi pi-trash',
+      rejectIcon: 'pi pi-times',
+      acceptButtonStyleClass: 'btn-confirm-accept',
+      rejectButtonStyleClass: 'btn-confirm-reject',
       accept: () => {
-        this.eliminarArea(id);
+        if (area?.id != null) {
+          this.eliminarArea(String(area.id));
+        }
       },
       reject: () => { },
     });
   }
 
-  async eliminarArea(idSucursal: string) {
-    await this.areasService.delete(idSucursal);
-    this.showMessage('success', 'Success', 'Eliminada correctamente');
+  async eliminarArea(idArea: string) {
+    try {
+      await this.areasService.delete(idArea);
+      this.showMessage('success', 'Eliminado', 'Área eliminada correctamente.');
+    } catch (error) {
+      console.error('Error al eliminar área:', error);
+      this.showMessage('error', 'Error', 'No se pudo eliminar el área.');
+    }
   }
 
   cerrarModalArea() {

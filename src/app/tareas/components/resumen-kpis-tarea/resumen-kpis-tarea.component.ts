@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AvatarModule } from 'ngx-avatars';
 import { TooltipModule } from 'primeng/tooltip';
 
@@ -19,8 +19,23 @@ export class ResumenKpisTareaComponent {
   @Input() esSubtarea: boolean = false;
   @Input() responsables: Responsable[] = [];
   @Input() estatusTareas: EstatusTarea[] = [];
+  @Input() puedeEditarEquipo: boolean = true;
+  @Input() puedeEditarPrioridad: boolean = true;
+
+  @Output() editarEquipoClick = new EventEmitter<void>();
+  @Output() editarPrioridadClick = new EventEmitter<void>();
 
   readonly circumference = 2 * Math.PI * 22;
+
+  onClickEquipoAsignado(): void {
+    if (!this.puedeEditarEquipo) return;
+    this.editarEquipoClick.emit();
+  }
+
+  onClickPrioridad(): void {
+    if (!this.puedeEditarPrioridad) return;
+    this.editarPrioridadClick.emit();
+  }
 
   get porcentaje(): number {
     return Math.min(100, Math.max(0, Number(this.tarea?.porcentaje ?? 0)));
