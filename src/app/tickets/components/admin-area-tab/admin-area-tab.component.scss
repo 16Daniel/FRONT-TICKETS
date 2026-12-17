@@ -66,21 +66,21 @@ $rw-canvas: #f4f6fa;
   }
 }
 
-/* Toggle Switches Pills */
+/* Toggle Switches Pills (Tinte Azul Suave #EFF6FF + Azul Info #0F62FE al activar) */
 .switches-toggle-group {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background-color: #ffffff;
+  background-color: #eff6ff;
   padding: 5px 8px;
   border-radius: 14px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  border: 1px solid #bfdbfe;
+  box-shadow: 0 2px 8px rgba(15, 98, 254, 0.1);
 
   .switches-title {
     font-size: 0.775rem;
     font-weight: 700;
-    color: #64748b;
+    color: #1e3a8a;
     text-transform: uppercase;
     letter-spacing: 0.03em;
     padding: 0 0.4rem;
@@ -89,7 +89,7 @@ $rw-canvas: #f4f6fa;
     gap: 0.3rem;
 
     i {
-      color: $rw-primary;
+      color: #0f62fe;
     }
   }
 }
@@ -112,28 +112,35 @@ $rw-canvas: #f4f6fa;
     gap: 0.4rem;
     padding: 0.4rem 0.9rem;
     border-radius: 8px;
-    border: 1px solid transparent;
+    border: 1px solid #bfdbfe;
+    background-color: #ffffff;
     font-size: 0.85rem;
-    font-weight: 600;
-    color: #64748b;
+    font-weight: 700;
+    color: #1e3a8a;
     transition: all 0.2s ease;
     user-select: none;
 
     i {
       font-size: 1rem;
+      color: #0f62fe;
     }
   }
 
   &.is-active .toggle-pill-btn {
-    background-color: #fff1f2;
-    border-color: #fecdd3;
-    color: $rw-primary;
-    box-shadow: 0 2px 6px rgba(211, 21, 42, 0.12);
+    background-color: #0f62fe;
+    border-color: #0f62fe;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(15, 98, 254, 0.28);
+
+    i {
+      color: #ffffff;
+    }
   }
 
   &:hover:not(.is-active) .toggle-pill-btn {
-    color: #1e293b;
-    background-color: rgba(255, 255, 255, 0.5);
+    color: #0f62fe;
+    background-color: #dbeafe;
+    border-color: #60a5fa;
   }
 }
 
@@ -150,7 +157,7 @@ $rw-canvas: #f4f6fa;
   width: 100%;
 
   .kpi-operational-col {
-    flex: 1 1 58%;
+    flex: 1 1 0;
     min-width: 0;
 
     ::ng-deep .dashboard-kpi-container {
@@ -171,13 +178,17 @@ $rw-canvas: #f4f6fa;
   }
 
   .kpi-sla-col {
-    flex: 1 1 42%;
-    min-width: 320px;
+    flex: 0 0 auto;
     display: flex;
 
     app-tarjeta-rendimiento-sla {
-      width: 100%;
+      width: 215px;
       display: flex;
+      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+
+      &.is-expanded {
+        width: 410px;
+      }
     }
   }
 }
@@ -189,6 +200,11 @@ $rw-canvas: #f4f6fa;
     .kpi-operational-col,
     .kpi-sla-col {
       flex: 1 1 100%;
+      width: 100%;
+    }
+
+    .kpi-sla-col app-tarjeta-rendimiento-sla,
+    .kpi-sla-col app-tarjeta-rendimiento-sla.is-expanded {
       width: 100%;
     }
   }
@@ -276,41 +292,39 @@ $rw-canvas: #f4f6fa;
     }
   }
 
-  /* Cápsula Superficie Homologada (FILTROS) con estado activo Tinte Rojo Suave (#FFF1F2) */
+  /* Tinte Rojo Suave (#FFF1F2) + Rojo Rebel (#D3152A) para FILTROS */
   ::ng-deep .p-button.btn-tool-surface {
-    background-color: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
-    color: $rw-dark !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+    background-color: #fff1f2 !important;
+    border: 1px solid #fda4af !important;
+    color: $rw-primary !important;
+    box-shadow: 0 2px 8px rgba(211, 21, 42, 0.1) !important;
 
-    .p-button-icon {
-      color: #64748b !important;
-    }
-
+    .p-button-icon,
     .p-button-label {
-      color: $rw-dark !important;
+      color: $rw-primary !important;
     }
 
     &:hover {
-      background-color: #f8fafc !important;
-      border-color: #94a3b8 !important;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08) !important;
+      background-color: #ffe4e6 !important;
+      border-color: $rw-primary !important;
+      box-shadow: 0 4px 12px rgba(211, 21, 42, 0.18) !important;
 
-      .p-button-icon {
-        color: $rw-dark !important;
+      .p-button-icon,
+      .p-button-label {
+        color: #b91022 !important;
       }
     }
   }
 
   .btn-tool-wrap.is-tool-active ::ng-deep .p-button.btn-tool-surface {
-    background-color: #fff1f2 !important;
-    border-color: #fecdd3 !important;
-    color: $rw-primary !important;
-    box-shadow: 0 2px 8px rgba(211, 21, 42, 0.14) !important;
+    background-color: $rw-primary !important;
+    border-color: $rw-primary !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(211, 21, 42, 0.28) !important;
 
     .p-button-icon,
     .p-button-label {
-      color: $rw-primary !important;
+      color: #ffffff !important;
     }
   }
 

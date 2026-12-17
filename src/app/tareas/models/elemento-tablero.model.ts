@@ -7,7 +7,6 @@ export interface ElementoTablero {
   idEstatus: string;
   orden: number;
   titulo: string;
-  categoria: string;
   porcentaje: number;
   idEisenhower: string;
   urgente: string;
@@ -40,7 +39,6 @@ export function tareaAElemento(tarea: Tarea): ElementoTablero {
     idEstatus: String(tarea.idEstatus || '1'),
     orden: tarea.orden ?? 0,
     titulo: tarea.titulo || '',
-    categoria: tarea.categoria || '',
     porcentaje: tarea.porcentaje ?? 0,
     idEisenhower: tarea.idEisenhower || '',
     urgente: tarea.urgente || '',
@@ -61,7 +59,6 @@ export function subtareaAElemento(subtarea: Subtarea, tareaPadre: Tarea): Elemen
     idEstatus: subtarea.terminado ? '4' : String(subtarea.idEstatus || '1'),
     orden: subtarea.orden ?? 0,
     titulo: subtarea.titulo || '',
-    categoria: subtarea.categoria || '',
     porcentaje: subtarea.terminado ? 100 : (subtarea.porcentaje ?? 0),
     idEisenhower: subtarea.idEisenhower || '',
     urgente: subtarea.urgente || '',

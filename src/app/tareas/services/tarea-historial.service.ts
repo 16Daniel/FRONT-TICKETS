@@ -3,6 +3,15 @@ import { Timestamp } from '@angular/fire/firestore';
 import { Bitacora } from '../../shared/interfaces/bitacora.model';
 import { BitacoraService } from '../../shared/services/bitacora.service';
 import { Responsable } from '../../usuarios/models/responsable.model';
+import { EstatusTarea } from '../interfaces/estatus-tarea.interface';
+
+const ESTATUS_FALLBACK: Record<string, string> = {
+  '1': 'TO DO',
+  '2': 'WORKING',
+  '3': 'CHECK',
+  '4': 'DONE',
+  '5': 'ARCHIVADA',
+};
 
 @Injectable({
   providedIn: 'root',
@@ -33,6 +42,69 @@ export class TareaHistorialService {
     } catch (error) {
       console.error('Error al registrar movimiento en historial de tarea:', error);
     }
+  }
+
+  async registrarCambioEstatus(
+    referenciaId: string | undefined,
+    idEstatusAnterior: string,
+    idEstatusNuevo: string,
+    estatusCatalogo: EstatusTarea[] = [],
+    responsableOverride?: Responsable | null
+  ): Promise<void> {
+    if (!referenciaId || String(idEstatusAnterior) === String(idEstatusNuevo)) return;
+
+    const nombreAnterior = this.escapeHtml(
+      this.obtenerNombreEstatus(idEstatusAnterior, estatusCatalogo)
+    );
+    const nombreNuevo = this.escapeHtml(
+      this.obtenerNombreEstatus(idEstatusNuevo, estatusCatalogo)
+    );
+
+    await this.registrarMovimiento(
+      referenciaId,
+      `Estatus cambiado de <b>${nombreAnterior}</b> a <b>${nombreNuevo}</b>`,
+      responsableOverride
+    );
+  }
+
+  async registrarCambioEstatusSubtareaEnPadre(
+    idTareaPadre: string | undefined,
+    tituloSubtarea: string,
+    idEstatusAnterior: string,
+    idEstatusNuevo: string,
+    estatusCatalogo: EstatusTarea[] = [],
+    responsableOverride?: Responsable | null
+  ): Promise<void> {
+    if (!idTareaPadre || String(idEstatusAnterior) === String(idEstatusNuevo)) return;
+
+    const tituloEsc = this.escapeHtml(tituloSubtarea || 'Subtarea');
+    const nombreAnterior = this.escapeHtml(
+      this.obtenerNombreEstatus(idEstatusAnterior, estatusCatalogo)
+    );
+    const nombreNuevo = this.escapeHtml(
+      this.obtenerNombreEstatus(idEstatusNuevo, estatusCatalogo)
+    );
+
+    await this.registrarMovimiento(
+      idTareaPadre,
+      `Subtarea <b>${tituloEsc}</b> movida de <b>${nombreAnterior}</b> a <b>${nombreNuevo}</b>`,
+      responsableOverride
+    );
+  }
+
+  private obtenerNombreEstatus(idEstatus: string, catalogo: EstatusTarea[]): string {
+    const idStr = String(idEstatus || '1');
+    const encontrado = (catalogo || []).find((e) => String(e.id) === idStr)?.nombre;
+    return encontrado || ESTATUS_FALLBACK[idStr] || idStr;
+  }
+
+  private escapeHtml(texto: string): string {
+    return String(texto ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   private resolverAutor(responsableOverride?: Responsable | null): Bitacora['autor'] {

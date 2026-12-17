@@ -9,7 +9,7 @@ export const GRUPO_PERMISOS_OPERACIONES: GrupoMenuPermiso = {
     {
       idMenu: 'operaciones_tareas',
       titulo: 'Tareas',
-      ruta: '/main/tareas',
+      ruta: '/main/tableros-tareas',
       icono: 'bx bx-check-square',
       permisoVista: 'tareas.ver',
     },

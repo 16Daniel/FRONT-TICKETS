@@ -21,7 +21,7 @@ export class IconosNotificacionesTicketsComponent implements OnInit, OnDestroy {
   @Input() compras: Compra[] = [];
   @Input() usuario?: Usuario | any;
   @Input() idArea?: string;
-  @Input() mostrarTotales: boolean = false;
+  @Input() mostrarTotales: boolean = true;
 
   loggedUser: Usuario | any;
   private usuarioSucursalSub?: Subscription;
@@ -150,6 +150,17 @@ export class IconosNotificacionesTicketsComponent implements OnInit, OnDestroy {
 
     return this.tickets.filter(
       (tk) => String(tk.idEstatusTicket) === '2' && this.cumpleFiltroUsuario(tk)
+    ).length;
+  }
+
+  /**
+   * TICKETS EN MITIGACIÓN
+   */
+  get ticketsNotificacionMitigacion(): number {
+    if (this.tickets.length === 0) return 0;
+
+    return this.tickets.filter(
+      (tk) => String(tk.idEstatusTicket) === '8' && this.cumpleFiltroUsuario(tk)
     ).length;
   }
 

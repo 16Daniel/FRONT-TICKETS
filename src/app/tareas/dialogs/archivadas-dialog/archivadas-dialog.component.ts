@@ -37,10 +37,8 @@ export class ArchivadasDialogComponent implements OnInit, OnDestroy {
   get archivadasFiltradas(): Tarea[] {
     const q = this.textoBusqueda.trim().toLowerCase();
     if (!q) return this.archivadas;
-    return this.archivadas.filter(
-      (t) =>
-        t.titulo?.toLowerCase().includes(q) ||
-        t.categoria?.toLowerCase().includes(q)
+    return this.archivadas.filter((t) =>
+      t.titulo?.toLowerCase().includes(q)
     );
   }
 

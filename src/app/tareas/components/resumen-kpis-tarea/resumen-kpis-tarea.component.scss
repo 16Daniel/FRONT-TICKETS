@@ -12,6 +12,27 @@
   }
 }
 
+.kpi-card-clickable {
+  cursor: pointer;
+
+  &:hover {
+    border-color: #fecdd3;
+    background-color: #fffafb;
+    transform: translateY(-1px);
+
+    .kpi-edit-icon {
+      color: #d3152a;
+    }
+  }
+}
+
+.kpi-edit-icon {
+  font-size: 0.95rem;
+  color: #94a3b8;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
 .kpi-title {
   margin: 0 0 0.4rem 0;
   font-size: 0.68rem;

@@ -9,9 +9,10 @@
 
     <div class="gantt-controls">
       <div class="gantt-legend">
-        <span class="leg-item"><span class="dot dot-info"></span>Inicial (&lt;40%)</span>
-        <span class="leg-item"><span class="dot dot-warn"></span>Avance (40–79%)</span>
-        <span class="leg-item"><span class="dot dot-done"></span>Completado / ≥80%</span>
+        <span class="leg-item"><span class="dot dot-st-1"></span>TO DO</span>
+        <span class="leg-item"><span class="dot dot-st-2"></span>WORKING</span>
+        <span class="leg-item"><span class="dot dot-st-3"></span>CHECK</span>
+        <span class="leg-item"><span class="dot dot-st-4"></span>DONE</span>
       </div>
 
       <button type="button" class="btn-today" (click)="scrollToToday()">
@@ -80,7 +81,7 @@
                 [class.bar-subtask]="row.esSubtarea"
                 [style.left.px]="row.startOffset * CELL_WIDTH + 3"
                 [style.width.px]="row.durationDays * CELL_WIDTH - 6"
-                [style.background-color]="getBarColor(row.porcentaje, row.idEstatus)"
+                [style.background-color]="getBarColor(row.idEstatus)"
                 [pTooltip]="row.titulo + ' (' + row.porcentaje + '%)'"
                 tooltipPosition="top"
                 (click)="seleccionarTarea.emit(row.tareaRaiz)">

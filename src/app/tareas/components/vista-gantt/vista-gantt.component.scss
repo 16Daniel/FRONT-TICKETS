@@ -82,13 +82,16 @@ $status-info: #0f62fe;
     height: 8px;
     border-radius: 50%;
 
-    &.dot-info {
-      background: $status-info;
+    &.dot-st-1 {
+      background: $status-danger;
     }
-    &.dot-warn {
+    &.dot-st-2 {
       background: $status-warning;
     }
-    &.dot-done {
+    &.dot-st-3 {
+      background: $status-admin;
+    }
+    &.dot-st-4 {
       background: $status-success;
     }
   }

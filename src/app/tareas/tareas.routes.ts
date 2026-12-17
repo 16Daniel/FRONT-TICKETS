@@ -3,14 +3,14 @@ import { permissionGuard } from '../shared/guards/permission.guard';
 
 export const TAREAS_MAIN_ROUTES: Routes = [
   {
-    path: 'tareas',
+    path: 'tableros-tareas',
     title: 'Tareas',
     canActivate: [permissionGuard('tareas.ver')],
     loadComponent: () =>
       import('./pages/tableros-tareas-page/tableros-tareas-page.component').then(m => m.TablerosTareasPageComponent),
   },
   {
-    path: 'tareas/:idTablero',
+    path: 'tableros-tareas/:idTablero',
     title: 'Tablero de Tareas',
     canActivate: [permissionGuard('tareas.ver')],
     loadComponent: () =>

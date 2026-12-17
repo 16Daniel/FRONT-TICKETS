@@ -206,11 +206,19 @@ export class VistaGanttComponent implements AfterViewInit {
     return day === 0 || day === 6;
   }
 
-  getBarColor(porcentaje: number = 0, idEstatus: string = '1'): string {
-    if (idEstatus === '4' || porcentaje >= 80) return '#10B981';
-    if (porcentaje >= 40) return '#F59E0B';
-    if (idEstatus === '3') return '#8A00DA';
-    return '#0F62FE';
+  getBarColor(idEstatus: string = '1'): string {
+    switch (String(idEstatus)) {
+      case '1':
+        return '#EF4444';
+      case '2':
+        return '#F59E0B';
+      case '3':
+        return '#8A00DA';
+      case '4':
+        return '#10B981';
+      default:
+        return '#EF4444';
+    }
   }
 
   private toDate(val: any): Date {

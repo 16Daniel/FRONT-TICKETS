@@ -46,11 +46,6 @@ export class TareasService {
     return updateDoc(documentRef, { titulo: titulo.trim() });
   }
 
-  async actualizarCategoria(idTarea: string, categoria: string): Promise<void> {
-    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
-    return updateDoc(documentRef, { categoria: categoria.trim() });
-  }
-
   async actualizarDescripcion(idTarea: string, descripcion: string): Promise<void> {
     const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
     return updateDoc(documentRef, { descripcion });

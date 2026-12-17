@@ -23,7 +23,7 @@
       <input
         type="text"
         [(ngModel)]="textoBusqueda"
-        placeholder="Buscar tarea archivada por título o categoría..." />
+        placeholder="Buscar tarea archivada por título..." />
     </div>
 
     <div *ngIf="cargando" class="empty-box">
@@ -41,7 +41,6 @@
         <div class="archived-info">
           <div class="archived-title">{{ t.titulo }}</div>
           <div class="archived-meta">
-            <span *ngIf="t.categoria"><i class="bx bx-bookmark"></i> {{ t.categoria }}</span>
             <span *ngIf="t.fechaFin"><i class="bx bx-calendar-check"></i> Archivada {{ t.fechaFin | date:'dd/MM/yyyy' }}</span>
             <span *ngIf="resumenSubtareas(t).total > 0">
               <i class="bx bx-git-branch"></i>

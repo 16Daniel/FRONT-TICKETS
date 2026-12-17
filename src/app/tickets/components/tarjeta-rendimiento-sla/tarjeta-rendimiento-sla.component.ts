@@ -1,5 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, HostBinding, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TooltipModule } from 'primeng/tooltip';
 
 export interface TotalesSlaDashboard {
   totalTickets: number;
@@ -15,7 +16,7 @@ export type TotalesSlaAnalista = TotalesSlaDashboard;
 @Component({
   selector: 'app-tarjeta-rendimiento-sla',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TooltipModule],
   templateUrl: './tarjeta-rendimiento-sla.component.html',
   styleUrl: './tarjeta-rendimiento-sla.component.scss'
 })
@@ -35,6 +36,22 @@ export class TarjetaRendimientoSlaComponent {
   @Input() loading: boolean = false;
   @Input() mesNombre: string = '';
   @Input() titulo: string = 'Tu rendimiento del mes';
+  @Input() expandido: boolean = false;
+
+  @HostBinding('class.is-expanded')
+  get isExpandedHost(): boolean {
+    return this.expandido;
+  }
+
+  @HostBinding('class.is-compact')
+  get isCompactHost(): boolean {
+    return !this.expandido;
+  }
+
+  toggleExpandido(event?: Event): void {
+    event?.stopPropagation();
+    this.expandido = !this.expandido;
+  }
 
   getSpeedometerOffset(value: number): number {
     const clamped = Math.max(0, Math.min(100, value || 0));
@@ -61,5 +78,12 @@ export class TarjetaRendimientoSlaComponent {
     if (cal >= 9.0) return 'score-success';
     if (cal >= 7.5) return 'score-warning';
     return 'score-danger';
+  }
+
+  getSlaStatusClass(value: number): string {
+    if (!this.totales || this.totales.totalTerminados === 0) return 'sla-neutral';
+    if (value >= 90) return 'sla-success';
+    if (value >= 75) return 'sla-warning';
+    return 'sla-danger';
   }
 }
