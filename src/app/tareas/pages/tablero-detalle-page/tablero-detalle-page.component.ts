@@ -29,6 +29,7 @@ import { EstatusTarea } from '../../interfaces/estatus-tarea.interface';
 import { Responsable } from '../../../usuarios/models/responsable.model';
 import { TablerosService } from '../../services/tableros.service';
 import { TareasService } from '../../services/tareas.service';
+import { TareaHistorialService } from '../../services/tarea-historial.service';
 import { StatusTaskService } from '../../services/status-task.service';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
 import { SucursalesService } from '../../../sucursales/services/sucursales.service';
@@ -70,6 +71,7 @@ export class TableroDetallePageComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private tablerosService = inject(TablerosService);
   private tareasService = inject(TareasService);
+  private tareaHistorial = inject(TareaHistorialService);
   private statusTaskService = inject(StatusTaskService);
   private responsablesService = inject(ResponsablesService);
   private sucursalesService = inject(SucursalesService);
@@ -242,12 +244,12 @@ export class TableroDetallePageComponent implements OnInit, OnDestroy {
   // ==================== NAVEGACIÓN ====================
 
   volverATableros(): void {
-    this.router.navigate(['/main/tareas']);
+    this.router.navigate(['/main/tableros-tareas']);
   }
 
   onCambiarTableroDesdeSelector(idTablero: string): void {
     if (!idTablero || idTablero === this.idTableroActual) return;
-    this.router.navigate(['/main/tareas', idTablero]);
+    this.router.navigate(['/main/tableros-tareas', idTablero]);
   }
 
   // ==================== GETTERS Y FILTROS ====================
@@ -336,7 +338,6 @@ export class TableroDetallePageComponent implements OnInit, OnDestroy {
       }
       if (q) {
         const matchTitulo = el.titulo?.toLowerCase().includes(q);
-        const matchCat = el.categoria?.toLowerCase().includes(q);
         const matchPadre =
           el.tipo === 'SUBTAREA' &&
           el.tareaPadre?.titulo?.toLowerCase().includes(q);
@@ -348,7 +349,7 @@ export class TableroDetallePageComponent implements OnInit, OnDestroy {
             : (el.tareaPadre?.actividades || []).some((a) =>
                 a.titulo?.toLowerCase().includes(q)
               );
-        if (!matchTitulo && !matchCat && !matchPadre && !matchAct) return false;
+        if (!matchTitulo && !matchPadre && !matchAct) return false;
       }
       return true;
     });
@@ -385,17 +386,30 @@ export class TableroDetallePageComponent implements OnInit, OnDestroy {
       );
     }
 
+    const estatusAnterior = String(
+      movido.idEstatus ||
+        (movido.tipo === 'TAREA' ? movido.tareaPadre.idEstatus : movido.subtarea?.idEstatus) ||
+        '1'
+    );
     const nuevoEstatus = this.mapearEstatusDesdeLista(event.container.id);
+    const cambioEstatus = estatusAnterior !== nuevoEstatus;
     movido.idEstatus = nuevoEstatus;
 
     if (movido.tipo === 'TAREA' && movido.tareaPadre.id) {
       movido.tareaPadre.idEstatus = nuevoEstatus;
       const fechaFin = nuevoEstatus === '4' ? new Date() : null;
 
-      await this.tareasService.update(
-        { idEstatus: nuevoEstatus, fechaFin },
-        movido.tareaPadre.id
-      );
+      await this.tareasService.actualizarEstatus(movido.tareaPadre.id, nuevoEstatus, fechaFin);
+
+      if (cambioEstatus) {
+        await this.tareaHistorial.registrarCambioEstatus(
+          movido.tareaPadre.id,
+          estatusAnterior,
+          nuevoEstatus,
+          this.estatusTareas,
+          this.responsableActual
+        );
+      }
 
       this.actualizarOrdenColumna(event.container.data);
       if (event.previousContainer !== event.container) {
@@ -417,13 +431,31 @@ export class TableroDetallePageComponent implements OnInit, OnDestroy {
 
       this.recalcularProgresoPadre(movido.tareaPadre);
 
-      await this.tareasService.update(
-        {
-          subtareas: movido.tareaPadre.subtareas,
-          porcentaje: movido.tareaPadre.porcentaje,
-        },
-        movido.tareaPadre.id
+      await this.tareasService.actualizarSubtareas(
+        movido.tareaPadre.id,
+        movido.tareaPadre.subtareas,
+        movido.tareaPadre.porcentaje
       );
+
+      if (cambioEstatus) {
+        await Promise.all([
+          this.tareaHistorial.registrarCambioEstatus(
+            movido.subtarea.id,
+            estatusAnterior,
+            nuevoEstatus,
+            this.estatusTareas,
+            this.responsableActual
+          ),
+          this.tareaHistorial.registrarCambioEstatusSubtareaEnPadre(
+            movido.tareaPadre.id,
+            movido.subtarea.titulo,
+            estatusAnterior,
+            nuevoEstatus,
+            this.estatusTareas,
+            this.responsableActual
+          ),
+        ]);
+      }
 
       this.mostrarToast('success', 'Subtarea actualizada', 'Estatus de subtarea actualizado');
     }

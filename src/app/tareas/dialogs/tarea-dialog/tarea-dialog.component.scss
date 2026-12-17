@@ -305,71 +305,6 @@ $status-info-bg: #eff6ff;
   border: 1px solid #cbd5e1 !important;
 }
 
-.eisenhower-selector {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.eis-option {
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  border-radius: 12px;
-  padding: 0.55rem 0.65rem;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  cursor: pointer;
-  transition: all 0.15s ease;
-
-  .eis-code {
-    font-size: 0.7rem;
-    font-weight: 800;
-    color: #64748b;
-  }
-
-  .eis-title {
-    font-size: 0.78rem;
-    font-weight: 800;
-    color: $rw-dark;
-  }
-
-  .eis-sub {
-    font-size: 0.68rem;
-    color: #64748b;
-  }
-
-  &:hover {
-    background: #ffffff;
-    border-color: #cbd5e1;
-  }
-
-  &.is-selected.eis-c1 {
-    background: #fff1f2;
-    border-color: $status-danger;
-    .eis-code, .eis-title { color: $status-danger; }
-  }
-
-  &.is-selected.eis-c2 {
-    background: #eff6ff;
-    border-color: $status-info;
-    .eis-code, .eis-title { color: $status-info; }
-  }
-
-  &.is-selected.eis-c3 {
-    background: #fffbeb;
-    border-color: $status-warning;
-    .eis-code, .eis-title { color: #b45309; }
-  }
-
-  &.is-selected.eis-c4 {
-    background: #f1f5f9;
-    border-color: #64748b;
-    .eis-code, .eis-title { color: #334155; }
-  }
-}
-
 .progress-bar-bg {
   height: 7px;
   border-radius: 999px;
@@ -488,12 +423,49 @@ $status-info-bg: #eff6ff;
     max-height: none;
     overflow-y: visible;
   }
-  .eisenhower-selector {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .bitacora-col {
-    margin-top: 1rem;
+    margin-top: 0.75rem;
+    min-height: 400px;
     max-height: none;
+
+    app-bitacora {
+      height: 460px !important;
+      min-height: 400px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  :host ::ng-deep .tarea-dialog {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-height: 100vh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+
+    .p-dialog-header {
+      padding: 0.85rem 1rem !important;
+      border-radius: 0 !important;
+      flex-shrink: 0;
+    }
+
+    .p-dialog-content {
+      padding: 0.75rem !important;
+      border-radius: 0 !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+
+  .modal-custom-header {
+    padding-right: 1.5rem;
+
+    h4 {
+      font-size: 1.05rem;
+    }
   }
 }
 

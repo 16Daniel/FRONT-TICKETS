@@ -1,8 +1,7 @@
 <div class="dashboard-kpi-container">
 
-  <!-- 0. Tickets Totales (Solo Analista y Sucursal) -->
+  <!-- 0. Totales -->
   <div
-    *ngIf="mostrarTotales"
     class="kpi-dashboard-card card-totales"
     [class.has-alerts]="ticketsNotificacionTotales > 0"
     pTooltip="Total de tickets activos actualmente"
@@ -14,7 +13,7 @@
       <span class="live-status-dot" *ngIf="ticketsNotificacionTotales > 0"></span>
     </div>
     <div class="card-content-body">
-      <span class="card-category-label">Tickets Totales</span>
+      <span class="card-category-label">Totales</span>
       <span class="card-metric-value">{{ ticketsNotificacionTotales }}</span>
       <div class="card-footer-meta">
         <span class="card-helper-note">{{ ticketsNotificacionTotales > 0 ? 'Activos en total' : '✓ Sin pendientes' }}</span>
@@ -24,7 +23,7 @@
     <div class="hover-accent-line"></div>
   </div>
 
-  <!-- 1. Nuevos Tickets -->
+  <!-- 1. Sin Atención -->
   <div 
     class="kpi-dashboard-card card-nuevos" 
     [class.has-alerts]="ticketsNotificacionNuevo > 0"
@@ -37,7 +36,7 @@
       <span class="live-status-dot" *ngIf="ticketsNotificacionNuevo > 0" title="Atención requerida"></span>
     </div>
     <div class="card-content-body">
-      <span class="card-category-label">En Fila</span>
+      <span class="card-category-label">Sin Atención</span>
       <span class="card-metric-value">{{ ticketsNotificacionNuevo }}</span>
       <div class="card-footer-meta">
         <span class="card-helper-note">{{ ticketsNotificacionNuevo > 0 ? '⚠️ Atender ya' : '✓ Sin pendientes' }}</span>
@@ -47,7 +46,7 @@
     <div class="hover-accent-line"></div>
   </div>
 
-  <!-- 2. En Proceso -->
+  <!-- 2. Trabajando -->
   <div 
     class="kpi-dashboard-card card-proceso" 
     [class.has-alerts]="ticketsNotificacionTrabajando > 0"
@@ -60,7 +59,7 @@
       <span class="live-status-dot" *ngIf="ticketsNotificacionTrabajando > 0"></span>
     </div>
     <div class="card-content-body">
-      <span class="card-category-label">En Proceso</span>
+      <span class="card-category-label">Trabajando</span>
       <span class="card-metric-value">{{ ticketsNotificacionTrabajando }}</span>
       <div class="card-footer-meta">
         <span class="card-helper-note">Atención activa</span>
@@ -70,7 +69,7 @@
     <div class="hover-accent-line"></div>
   </div>
 
-  <!-- 3. Por Validar -->
+  <!-- 3. Por Validar Sucursal -->
   <div 
     class="kpi-dashboard-card card-validar" 
     [class.has-alerts]="ticketsNotificacionPorValidar > 0"
@@ -83,7 +82,7 @@
       <span class="live-status-dot" *ngIf="ticketsNotificacionPorValidar > 0"></span>
     </div>
     <div class="card-content-body">
-      <span class="card-category-label">Por Validar</span>
+      <span class="card-category-label">Por Validar Sucursal</span>
       <span class="card-metric-value">{{ ticketsNotificacionPorValidar }}</span>
       <div class="card-footer-meta">
         <span class="card-helper-note">Por sucursal</span>
@@ -93,12 +92,35 @@
     <div class="hover-accent-line"></div>
   </div>
 
-  <!-- 4. Validación Admin -->
+  <!-- 4. Mitigación -->
+  <div 
+    class="kpi-dashboard-card card-mitigacion" 
+    [class.has-alerts]="ticketsNotificacionMitigacion > 0"
+    pTooltip="Tickets actualmente en mitigación" 
+    tooltipPosition="top">
+    <div class="card-header-row">
+      <div class="card-top-icon">
+        <i class="bx bx-shield-quarter"></i>
+      </div>
+      <span class="live-status-dot" *ngIf="ticketsNotificacionMitigacion > 0"></span>
+    </div>
+    <div class="card-content-body">
+      <span class="card-category-label">Mitigación</span>
+      <span class="card-metric-value">{{ ticketsNotificacionMitigacion }}</span>
+      <div class="card-footer-meta">
+        <span class="card-helper-note">{{ ticketsNotificacionMitigacion > 0 ? 'En seguimiento' : '✓ Sin pendientes' }}</span>
+        <i class="bx bx-right-arrow-alt arrow-icon"></i>
+      </div>
+    </div>
+    <div class="hover-accent-line"></div>
+  </div>
+
+  <!-- 5. Por Validar Gerencia -->
   <div 
     class="kpi-dashboard-card card-admin" 
     *ngIf="loggedUser?.idRol == '1' || loggedUser?.idRol == '5'"
     [class.has-alerts]="ticketsNotificacionTerminadoAdmin > 0"
-    pTooltip="Tickets terminados por validar por administrador" 
+    pTooltip="Tickets terminados por validar por gerencia" 
     tooltipPosition="top">
     <div class="card-header-row">
       <div class="card-top-icon">
@@ -107,10 +129,10 @@
       <span class="live-status-dot" *ngIf="ticketsNotificacionTerminadoAdmin > 0"></span>
     </div>
     <div class="card-content-body">
-      <span class="card-category-label">Validación Admin</span>
+      <span class="card-category-label">Por Validar Gerencia</span>
       <span class="card-metric-value">{{ ticketsNotificacionTerminadoAdmin }}</span>
       <div class="card-footer-meta">
-        <span class="card-helper-note">Por administrador</span>
+        <span class="card-helper-note">Por gerencia</span>
         <i class="bx bx-right-arrow-alt arrow-icon"></i>
       </div>
     </div>

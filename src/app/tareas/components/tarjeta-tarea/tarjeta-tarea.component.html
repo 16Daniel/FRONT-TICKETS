@@ -39,13 +39,8 @@
     </span>
   </div>
 
-  <!-- Título y Categoría -->
+  <!-- Título -->
   <h6 class="card-title">{{ elemento.titulo }}</h6>
-
-  <div *ngIf="elemento.categoria" class="card-category">
-    <i class="bx bx-bookmark"></i>
-    <span>{{ elemento.categoria }}</span>
-  </div>
 
   <!-- Subtareas, Actividades & Progreso -->
   <div class="card-progress-block" *ngIf="subtareasResumen.total > 0 || actividadesResumen.total > 0 || (elemento.porcentaje ?? 0) > 0">

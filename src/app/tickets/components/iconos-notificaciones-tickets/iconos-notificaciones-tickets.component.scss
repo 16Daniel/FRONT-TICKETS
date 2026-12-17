@@ -72,9 +72,7 @@
     font-weight: 700;
     color: #64748b;
     letter-spacing: -0.01em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.2;
   }
 
   .card-metric-value {
@@ -279,7 +277,35 @@
     }
   }
 
-  /* 5. Compras (Electric Blue Theme) */
+  /* 5. Mitigación (Teal Theme) */
+  &.card-mitigacion {
+    .card-top-icon {
+      background-color: #f0fdfa;
+      color: #0d9488;
+    }
+    .live-status-dot {
+      background-color: #0d9488;
+      &::after { background-color: rgba(13, 148, 136, 0.4); }
+    }
+    .hover-accent-line {
+      background: linear-gradient(90deg, #0d9488, #2dd4bf);
+    }
+
+    &.has-alerts {
+      border-color: rgba(13, 148, 136, 0.25);
+      background: linear-gradient(145deg, #ffffff 0%, #f0fdfa 100%);
+      .card-metric-value { color: #0f766e; }
+      .card-helper-note { color: #0d9488; font-weight: 600; }
+    }
+
+    &:hover {
+      border-color: rgba(13, 148, 136, 0.35);
+      .card-top-icon { box-shadow: 0 4px 14px rgba(13, 148, 136, 0.25); }
+      .arrow-icon { color: #0d9488; }
+    }
+  }
+
+  /* 6. Compras (Electric Blue Theme) */
   &.card-compras {
     .card-top-icon {
       background-color: #eff6ff;

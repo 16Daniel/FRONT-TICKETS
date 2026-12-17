@@ -18,7 +18,6 @@ export class Tarea {
   fechaInicio: Date | null = null;
   fechaFin: Date | null = null;
   deathline: Date | null = null;
-  categoria: string = '';
   idEstatus: string = '1';
   orden: number = 0;
   urgente: string = '';

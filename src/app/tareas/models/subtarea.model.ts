@@ -9,7 +9,6 @@ export class Subtarea {
   id: string = '';
   titulo: string = '';
   descripcion?: string = '';
-  categoria: string = '';
   fechaCreacion: Date = new Date();
   fechaInicio: Date | null = null;
   fechaFin: Date | null = null;

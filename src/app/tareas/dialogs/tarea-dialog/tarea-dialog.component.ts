@@ -3,10 +3,8 @@ import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular
 import { FormsModule, NgForm } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
-import { MultiSelectModule } from 'primeng/multiselect';
 import { TabViewModule } from 'primeng/tabview';
 import { TooltipModule } from 'primeng/tooltip';
-import { AvatarModule } from 'ngx-avatars';
 import Swal from 'sweetalert2';
 
 import {
@@ -45,10 +43,8 @@ import { TareaTabHistorialComponent } from '../../components/tarea-tab-historial
     FormsModule,
     DialogModule,
     DropdownModule,
-    MultiSelectModule,
     TabViewModule,
     TooltipModule,
-    AvatarModule,
     BitacoraComponent,
     ListaSubtareasComponent,
     ListaActividadesComponent,
@@ -102,9 +98,7 @@ export class TareaDialogComponent implements OnInit {
 
   // Snapshots por campo para detectar cambios reales en actualizaciones atómicas
   private ultimoTituloGuardado: string = '';
-  private ultimaCategoriaGuardada: string = '';
   private ultimaDescripcionGuardada: string = '';
-  private ultimoTableroGuardado: string = '';
   private ultimoEstatusGuardado: string = '1';
   private ultimoPorcentajeGuardado: number = 0;
   private ultimoResponsableGuardado: string | null = null;
@@ -213,7 +207,6 @@ export class TareaDialogComponent implements OnInit {
           idTablero: this.idTableroDefault,
           titulo: this.subtareaEditar.titulo,
           descripcion: this.subtareaEditar.descripcion || '',
-          categoria: this.subtareaEditar.categoria || '',
           fechaCreacion: this.subtareaEditar.fechaCreacion ?? new Date(),
           fechaInicio: this.subtareaEditar.fechaInicio ?? null,
           fechaFin: this.subtareaEditar.fechaFin ?? null,
@@ -296,9 +289,7 @@ export class TareaDialogComponent implements OnInit {
 
   private sincronizarSnapshots(): void {
     this.ultimoTituloGuardado = (this.tarea.titulo || '').trim();
-    this.ultimaCategoriaGuardada = (this.tarea.categoria || '').trim();
     this.ultimaDescripcionGuardada = this.tarea.descripcion ?? '';
-    this.ultimoTableroGuardado = String(this.tarea.idTablero || '');
     this.ultimoEstatusGuardado = String(this.tarea.idEstatus || '1');
     this.ultimoPorcentajeGuardado = Number(this.tarea.porcentaje || 0);
     this.ultimoResponsableGuardado = this.tarea.idResponsable ?? null;
@@ -349,28 +340,6 @@ export class TareaDialogComponent implements OnInit {
     );
   }
 
-  async guardarCategoriaSiCambio(): Promise<void> {
-    if (!this.esEdicion || !this.tarea.id) return;
-
-    const nueva = (this.tarea.categoria || '').trim();
-    if (nueva === this.ultimaCategoriaGuardada) return;
-
-    this.tarea.categoria = nueva;
-    this.ultimaCategoriaGuardada = nueva;
-
-    if (this.esSubtarea) {
-      this.emitirSubtareaEnVivo();
-    } else {
-      await this.tareasService.actualizarCategoria(this.tarea.id, nueva);
-    }
-
-    await this.registrarHistorial(
-      nueva
-        ? `Categoría actualizada a: <b>${this.escapeHtml(nueva)}</b>`
-        : `Se limpió la categoría`
-    );
-  }
-
   async guardarDescripcion(): Promise<void> {
     if (!this.esEdicion || !this.tarea.id || !this.descripcionModificada) return;
 
@@ -394,11 +363,6 @@ export class TareaDialogComponent implements OnInit {
     this.tarea.descripcion = this.ultimaDescripcionGuardada;
   }
 
-  onTableroChange(nuevoIdTablero: string): void {
-    if (this.esEdicion) return;
-    this.tarea.idTablero = nuevoIdTablero;
-  }
-
   async onEstatusChange(nuevoIdEstatus: string): Promise<void> {
     const idNuevo = String(nuevoIdEstatus || '1');
     const idAnterior = this.ultimoEstatusGuardado;
@@ -415,8 +379,6 @@ export class TareaDialogComponent implements OnInit {
 
     if (!this.esEdicion || !this.tarea.id || idNuevo === idAnterior) return;
 
-    const nombreAnterior = this.obtenerNombreEstatus(idAnterior);
-    const nombreNuevo = this.obtenerNombreEstatus(idNuevo);
     this.ultimoEstatusGuardado = idNuevo;
     this.ultimoPorcentajeGuardado = Number(this.tarea.porcentaje || 0);
 
@@ -431,14 +393,118 @@ export class TareaDialogComponent implements OnInit {
       );
     }
 
-    await this.registrarHistorial(
-      `Estatus cambiado de <b>${this.escapeHtml(nombreAnterior)}</b> a <b>${this.escapeHtml(nombreNuevo)}</b>`
+    await this.tareaHistorial.registrarCambioEstatus(
+      this.tarea.id,
+      idAnterior,
+      idNuevo,
+      this.estatusActivos,
+      this.responsableActual
     );
   }
 
-  async seleccionarPrioridad(op: (typeof this.eisenhowerOpciones)[number]): Promise<void> {
-    const deseleccionando = this.tarea.idEisenhower === op.id;
-    if (deseleccionando) {
+  async abrirModalPrioridad(): Promise<void> {
+    const coloresPorId: Record<string, { border: string; bg: string; badge: string }> = {
+      '1': { border: '#EF4444', bg: '#FEF2F2', badge: '#EF4444' },
+      '2': { border: '#0F62FE', bg: '#EFF6FF', badge: '#0F62FE' },
+      '3': { border: '#F59E0B', bg: '#FFFBEB', badge: '#D97706' },
+      '4': { border: '#64748B', bg: '#F8FAFC', badge: '#64748B' },
+    };
+
+    let seleccionada = String(this.tarea.idEisenhower || '');
+
+    const opcionesHtml = this.eisenhowerOpciones
+      .map((op) => {
+        const pal = coloresPorId[op.id];
+        const activa = seleccionada === op.id;
+        return `
+          <button
+            type="button"
+            class="swal-eis-option"
+            data-id="${op.id}"
+            style="display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; padding: 12px 14px; border-radius: 12px; border: 2px solid ${activa ? pal.border : '#e2e8f0'}; background: ${activa ? pal.bg : '#ffffff'}; text-align: left; cursor: pointer; transition: all 0.15s ease;">
+            <span style="display: inline-flex; align-items: center; justify-content: center; padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; color: #ffffff; background: ${pal.badge}; letter-spacing: 0.4px;">
+              ${op.codigo}
+            </span>
+            <span style="font-size: 0.86rem; font-weight: 700; color: #1e293b; margin-top: 2px;">
+              ${this.escapeHtml(op.titulo)}
+            </span>
+            <span style="font-size: 0.74rem; color: #64748b;">
+              ${this.escapeHtml(op.sub)}
+            </span>
+          </button>
+        `;
+      })
+      .join('');
+
+    const result = await Swal.fire({
+      title: 'Prioridad (Matriz Eisenhower)',
+      html: `
+        <div class="text-start" style="font-family: inherit;">
+          <p class="text-muted mb-3" style="font-size: 0.8rem;">
+            Selecciona el cuadrante de prioridad o haz clic de nuevo para quitar la clasificación.
+          </p>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+            ${opcionesHtml}
+          </div>
+          <div class="mt-3 text-end">
+            <button
+              type="button"
+              id="swal-eis-limpiar"
+              style="background: transparent; border: none; color: #64748b; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: underline; padding: 2px 4px;">
+              Sin clasificar
+            </button>
+          </div>
+        </div>
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'Guardar',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#D3152A',
+      cancelButtonColor: '#1E1E24',
+      width: '500px',
+      customClass: { container: 'swal-topmost' },
+      didOpen: () => {
+        const botones = Array.from(document.querySelectorAll<HTMLButtonElement>('.swal-eis-option'));
+        const btnLimpiar = document.getElementById('swal-eis-limpiar');
+
+        const actualizarEstilos = () => {
+          botones.forEach((btn) => {
+            const id = btn.dataset['id'] || '';
+            const pal = coloresPorId[id];
+            const activa = seleccionada === id;
+            btn.style.borderColor = activa ? pal.border : '#e2e8f0';
+            btn.style.background = activa ? pal.bg : '#ffffff';
+          });
+        };
+
+        botones.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset['id'] || '';
+            seleccionada = seleccionada === id ? '' : id;
+            actualizarEstilos();
+          });
+        });
+
+        btnLimpiar?.addEventListener('click', () => {
+          seleccionada = '';
+          actualizarEstilos();
+        });
+      },
+      preConfirm: () => seleccionada,
+    });
+
+    if (!result.isConfirmed) return;
+
+    const nuevoId = String(result.value ?? '');
+    if (nuevoId === String(this.tarea.idEisenhower || '')) return;
+
+    await this.aplicarPrioridadEisenhower(nuevoId);
+  }
+
+  private async aplicarPrioridadEisenhower(idSeleccionado: string): Promise<void> {
+    const op = this.eisenhowerOpciones.find((item) => item.id === idSeleccionado);
+
+    if (!op) {
       this.tarea.idEisenhower = '';
       this.tarea.urgente = '';
       this.tarea.importante = '';
@@ -461,10 +527,226 @@ export class TareaDialogComponent implements OnInit {
     }
 
     await this.registrarHistorial(
-      deseleccionando
+      !op
         ? `Se removió la clasificación de la Matriz Eisenhower`
         : `Prioridad Eisenhower actualizada a <b>${op.codigo} - ${op.titulo}</b>`
     );
+  }
+
+  async abrirModalEquipoAsignado(): Promise<void> {
+    const tieneFiltroTablero = Boolean(this.tableroActual?.idsResponsables?.length);
+    const idsMiembrosTablero = new Set<string>(
+      (this.tableroActual?.idsResponsables || []).map(String)
+    );
+    const idRespActual = String(this.tarea.idResponsable ?? '').trim();
+    const involucradosSet = new Set<string>(
+      (this.tarea.idInvolucrados || []).map(String)
+    );
+
+    const listaOrdenada = [...this.responsablesTodos]
+      .filter((r) => Boolean(r?.id))
+      .sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'));
+
+    if (listaOrdenada.length === 0) {
+      await Swal.fire({
+        icon: 'warning',
+        title: 'Sin responsables',
+        text: 'No hay responsables registrados para asignar.',
+        confirmButtonColor: '#D3152A',
+        customClass: { container: 'swal-topmost' },
+      });
+      return;
+    }
+
+    const opcionesRespHtml = listaOrdenada
+      .map((r) => {
+        const idStr = String(r.id);
+        const esMiembro = !tieneFiltroTablero || idsMiembrosTablero.has(idStr) || idStr === idRespActual || involucradosSet.has(idStr);
+        const sucursal = this.obtenerSucursalResponsable(r);
+        const meta = [r.posicion || 'Responsable', sucursal].filter(Boolean).join(' • ');
+        const seleccionado = idRespActual === idStr ? 'selected' : '';
+        return `<option value="${this.escapeHtml(idStr)}" data-miembro="${esMiembro}" ${seleccionado}>${this.escapeHtml(`${r.nombre} — ${meta}`)}</option>`;
+      })
+      .join('');
+
+    const opcionesInvHtml = listaOrdenada
+      .map((r) => {
+        const idStr = String(r.id);
+        const esMiembro = !tieneFiltroTablero || idsMiembrosTablero.has(idStr) || idStr === idRespActual || involucradosSet.has(idStr);
+        const esPrincipal = idRespActual !== '' && idRespActual === idStr;
+        const checked = !esPrincipal && involucradosSet.has(idStr);
+        const sucursal = this.obtenerSucursalResponsable(r);
+        const meta = [r.posicion || 'Responsable', sucursal].filter(Boolean).join(' • ');
+        const ocultoInicial = !this.mostrarTodosResponsables && !esMiembro;
+
+        return `
+          <label
+            class="swal-equipo-item"
+            data-id="${this.escapeHtml(idStr)}"
+            data-nombre="${this.escapeHtml((r.nombre || '').toLowerCase())}"
+            data-miembro="${esMiembro}"
+            style="display: ${ocultoInicial ? 'none' : 'flex'}; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid ${checked ? '#D3152A' : '#e2e8f0'}; background: ${checked ? '#FFF1F2' : '#ffffff'}; border-radius: 8px; cursor: ${esPrincipal ? 'not-allowed' : 'pointer'}; opacity: ${esPrincipal ? '0.55' : '1'}; margin-bottom: 6px; transition: all 0.15s ease;">
+            <input
+              type="checkbox"
+              class="swal-equipo-checkbox form-check-input m-0"
+              value="${this.escapeHtml(idStr)}"
+              ${checked ? 'checked' : ''}
+              ${esPrincipal ? 'disabled' : ''}
+              style="cursor: pointer;">
+            <div style="display: flex; flex-direction: column; min-width: 0; line-height: 1.25;">
+              <span style="font-size: 0.86rem; font-weight: 700; color: #1e293b;">${this.escapeHtml(r.nombre)}</span>
+              <span style="font-size: 0.72rem; color: #64748b;">${this.escapeHtml(meta)}</span>
+            </div>
+          </label>
+        `;
+      })
+      .join('');
+
+    const toggleMiembrosHtml = tieneFiltroTablero
+      ? `
+        <label class="d-inline-flex align-items-center gap-1 m-0" style="font-size: 0.76rem; font-weight: 600; color: #0F62FE; cursor: pointer;">
+          <input type="checkbox" id="swal-equipo-ver-todos" class="form-check-input m-0" ${this.mostrarTodosResponsables ? 'checked' : ''}>
+          <span>Ver todos</span>
+        </label>
+      `
+      : '';
+
+    const result = await Swal.fire({
+      title: 'Equipo Asignado',
+      html: `
+        <div class="text-start" style="font-family: inherit;">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="swal-equipo-responsable" class="form-label fw-bold m-0" style="font-size: 0.85rem;">
+              Responsable principal:
+            </label>
+            ${toggleMiembrosHtml}
+          </div>
+          <select id="swal-equipo-responsable" class="form-select mb-3" style="border-radius: 8px; font-size: 0.88rem;">
+            <option value="" ${!idRespActual ? 'selected' : ''}>Sin asignar</option>
+            ${opcionesRespHtml}
+          </select>
+
+          <label for="swal-equipo-search" class="form-label fw-bold mb-1" style="font-size: 0.85rem;">
+            Involucrados:
+          </label>
+          <input
+            type="text"
+            id="swal-equipo-search"
+            class="form-control mb-2"
+            placeholder="Buscar involucrado..."
+            style="border-radius: 8px; font-size: 0.86rem;">
+          <div id="swal-equipo-lista" style="max-height: 230px; overflow-y: auto; padding-right: 4px;">
+            ${opcionesInvHtml}
+          </div>
+        </div>
+      `,
+      width: '540px',
+      showCancelButton: true,
+      confirmButtonColor: '#D3152A',
+      cancelButtonColor: '#1E1E24',
+      confirmButtonText: 'Guardar Equipo',
+      cancelButtonText: 'Cancelar',
+      customClass: {
+        container: 'swal-topmost',
+      },
+      didOpen: () => {
+        const selectResp = document.getElementById('swal-equipo-responsable') as HTMLSelectElement | null;
+        const searchInput = document.getElementById('swal-equipo-search') as HTMLInputElement | null;
+        const verTodosCheck = document.getElementById('swal-equipo-ver-todos') as HTMLInputElement | null;
+        const items = Array.from(document.querySelectorAll('.swal-equipo-item')) as HTMLElement[];
+
+        const aplicarFiltrosVisibles = () => {
+          const term = (searchInput?.value || '').trim().toLowerCase();
+          const verTodos = verTodosCheck ? verTodosCheck.checked : true;
+          this.mostrarTodosResponsables = verTodos;
+
+          if (selectResp) {
+            Array.from(selectResp.options).forEach((opt) => {
+              if (!opt.value) return;
+              const esMiembro = opt.getAttribute('data-miembro') === 'true';
+              const visible = verTodos || esMiembro || opt.selected;
+              opt.hidden = !visible;
+            });
+          }
+
+          items.forEach((el) => {
+            const nombre = el.getAttribute('data-nombre') || '';
+            const esMiembro = el.getAttribute('data-miembro') === 'true';
+            const coincideTexto = nombre.includes(term);
+            const visible = coincideTexto && (verTodos || esMiembro);
+            el.style.display = visible ? 'flex' : 'none';
+          });
+        };
+
+        const sincronizarPrincipalConInvolucrados = () => {
+          const idPrincipal = selectResp?.value || '';
+          items.forEach((el) => {
+            const cb = el.querySelector('.swal-equipo-checkbox') as HTMLInputElement | null;
+            if (!cb) return;
+            const esPrincipal = idPrincipal !== '' && cb.value === idPrincipal;
+            if (esPrincipal) {
+              cb.checked = false;
+              cb.disabled = true;
+              el.style.opacity = '0.55';
+              el.style.cursor = 'not-allowed';
+              el.style.borderColor = '#e2e8f0';
+              el.style.background = '#ffffff';
+            } else {
+              cb.disabled = false;
+              el.style.opacity = '1';
+              el.style.cursor = 'pointer';
+              el.style.borderColor = cb.checked ? '#D3152A' : '#e2e8f0';
+              el.style.background = cb.checked ? '#FFF1F2' : '#ffffff';
+            }
+          });
+        };
+
+        items.forEach((el) => {
+          const cb = el.querySelector('.swal-equipo-checkbox') as HTMLInputElement | null;
+          cb?.addEventListener('change', () => {
+            el.style.borderColor = cb.checked ? '#D3152A' : '#e2e8f0';
+            el.style.background = cb.checked ? '#FFF1F2' : '#ffffff';
+          });
+        });
+
+        selectResp?.addEventListener('change', sincronizarPrincipalConInvolucrados);
+        searchInput?.addEventListener('input', aplicarFiltrosVisibles);
+        verTodosCheck?.addEventListener('change', aplicarFiltrosVisibles);
+
+        aplicarFiltrosVisibles();
+      },
+      preConfirm: () => {
+        const selectResp = document.getElementById('swal-equipo-responsable') as HTMLSelectElement | null;
+        const idResp = selectResp?.value?.trim() || null;
+        const checked = Array.from(
+          document.querySelectorAll('.swal-equipo-checkbox:checked')
+        ) as HTMLInputElement[];
+        const idsInv = checked
+          .map((cb) => cb.value)
+          .filter((id) => !idResp || id !== idResp);
+        return { idResponsable: idResp, idInvolucrados: idsInv };
+      },
+    });
+
+    if (!result.isConfirmed || !result.value) return;
+
+    const nuevoResponsable: string | null = result.value.idResponsable ?? null;
+    const nuevosInvolucrados: string[] = Array.isArray(result.value.idInvolucrados)
+      ? result.value.idInvolucrados
+      : [];
+
+    if (!this.esEdicion) {
+      this.tarea.idResponsable = nuevoResponsable;
+      this.tarea.idInvolucrados = nuevosInvolucrados;
+      return;
+    }
+
+    if (nuevoResponsable !== this.ultimoResponsableGuardado) {
+      await this.onResponsablePrincipalChange(nuevoResponsable);
+    }
+
+    this.tarea.idInvolucrados = nuevosInvolucrados;
+    await this.guardarInvolucradosSiCambio();
   }
 
   async onResponsablePrincipalChange(nuevoId: string | null): Promise<void> {
@@ -937,7 +1219,6 @@ export class TareaDialogComponent implements OnInit {
       id: this.tarea.id,
       titulo: (this.tarea.titulo || '').trim(),
       descripcion: this.tarea.descripcion || '',
-      categoria: this.tarea.categoria || '',
       fechaCreacion: this.tarea.fechaCreacion ?? new Date(),
       fechaInicio: this.tarea.fechaInicio ?? null,
       fechaFin: this.tarea.fechaFin ?? null,
@@ -955,12 +1236,6 @@ export class TareaDialogComponent implements OnInit {
       eliminado: false,
       actividades: (this.tarea.actividades || []).map((a) => ({ ...a })),
     });
-  }
-
-  private obtenerNombreEstatus(idEstatus: string): string {
-    return (
-      this.estatusActivos.find((e) => String(e.id) === String(idEstatus))?.nombre || idEstatus
-    );
   }
 
   private obtenerNombreResponsable(id?: string | null): string {
