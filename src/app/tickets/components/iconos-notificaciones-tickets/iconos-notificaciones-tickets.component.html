@@ -92,7 +92,30 @@
     <div class="hover-accent-line"></div>
   </div>
 
-  <!-- 4. Por Validar Gerencia -->
+  <!-- 4. Mitigación -->
+  <div 
+    class="kpi-dashboard-card card-mitigacion" 
+    [class.has-alerts]="ticketsNotificacionMitigacion > 0"
+    pTooltip="Tickets actualmente en mitigación" 
+    tooltipPosition="top">
+    <div class="card-header-row">
+      <div class="card-top-icon">
+        <i class="bx bx-shield-quarter"></i>
+      </div>
+      <span class="live-status-dot" *ngIf="ticketsNotificacionMitigacion > 0"></span>
+    </div>
+    <div class="card-content-body">
+      <span class="card-category-label">Mitigación</span>
+      <span class="card-metric-value">{{ ticketsNotificacionMitigacion }}</span>
+      <div class="card-footer-meta">
+        <span class="card-helper-note">{{ ticketsNotificacionMitigacion > 0 ? 'En seguimiento' : '✓ Sin pendientes' }}</span>
+        <i class="bx bx-right-arrow-alt arrow-icon"></i>
+      </div>
+    </div>
+    <div class="hover-accent-line"></div>
+  </div>
+
+  <!-- 5. Por Validar Gerencia -->
   <div 
     class="kpi-dashboard-card card-admin" 
     *ngIf="loggedUser?.idRol == '1' || loggedUser?.idRol == '5'"
@@ -110,29 +133,6 @@
       <span class="card-metric-value">{{ ticketsNotificacionTerminadoAdmin }}</span>
       <div class="card-footer-meta">
         <span class="card-helper-note">Por gerencia</span>
-        <i class="bx bx-right-arrow-alt arrow-icon"></i>
-      </div>
-    </div>
-    <div class="hover-accent-line"></div>
-  </div>
-
-  <!-- 5. Mitigación -->
-  <div 
-    class="kpi-dashboard-card card-mitigacion" 
-    [class.has-alerts]="ticketsNotificacionMitigacion > 0"
-    pTooltip="Tickets actualmente en mitigación" 
-    tooltipPosition="top">
-    <div class="card-header-row">
-      <div class="card-top-icon">
-        <i class="bx bx-shield-quarter"></i>
-      </div>
-      <span class="live-status-dot" *ngIf="ticketsNotificacionMitigacion > 0"></span>
-    </div>
-    <div class="card-content-body">
-      <span class="card-category-label">Mitigación</span>
-      <span class="card-metric-value">{{ ticketsNotificacionMitigacion }}</span>
-      <div class="card-footer-meta">
-        <span class="card-helper-note">{{ ticketsNotificacionMitigacion > 0 ? 'En seguimiento' : '✓ Sin pendientes' }}</span>
         <i class="bx bx-right-arrow-alt arrow-icon"></i>
       </div>
     </div>

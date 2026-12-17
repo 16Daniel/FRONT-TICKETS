@@ -79,7 +79,7 @@ $rw-canvas: #f4f6fa;
   width: 100%;
 
   .kpi-operational-col {
-    flex: 1 1 58%;
+    flex: 1 1 0;
     min-width: 0;
 
     ::ng-deep .dashboard-kpi-container {
@@ -99,13 +99,17 @@ $rw-canvas: #f4f6fa;
   }
 
   .kpi-sla-col {
-    flex: 1 1 42%;
-    min-width: 320px;
+    flex: 0 0 auto;
     display: flex;
 
     app-tarjeta-rendimiento-sla {
-      width: 100%;
+      width: 215px;
       display: flex;
+      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+
+      &.is-expanded {
+        width: 410px;
+      }
     }
   }
 }
@@ -117,6 +121,11 @@ $rw-canvas: #f4f6fa;
     .kpi-operational-col,
     .kpi-sla-col {
       flex: 1 1 100%;
+      width: 100%;
+    }
+
+    .kpi-sla-col app-tarjeta-rendimiento-sla,
+    .kpi-sla-col app-tarjeta-rendimiento-sla.is-expanded {
       width: 100%;
     }
   }
