@@ -72,26 +72,32 @@ export class TicketsService {
     return collectionData(q, { idField: 'id' });
   }
 
-  getByArea(idArea: string): Observable<any[]> {
+  getByArea(idArea: string, incluirPorValidarAdmin: boolean = true): Observable<any[]> {
     const ticketsCollection = collection(this.firestore, 'tickets');
     const filtrarPorArea = Boolean(idArea && String(idArea) !== '0');
 
     const filtrosQ1: any[] = [where('idEstatusTicket', 'not-in', ['3'])];
+    if (filtrarPorArea) {
+      filtrosQ1.push(where('idArea', '==', idArea));
+    }
+
+    const q1 = query(ticketsCollection, ...filtrosQ1);
+    const query1$ = collectionData(q1, { idField: 'id' });
+
+    if (!incluirPorValidarAdmin) {
+      return query1$;
+    }
+
     const filtrosQ2: any[] = [
       where('idEstatusTicket', '==', '3'),
       where('validacionAdmin', '==', false)
     ];
 
     if (filtrarPorArea) {
-      filtrosQ1.push(where('idArea', '==', idArea));
       filtrosQ2.push(where('idArea', '==', idArea));
     }
 
-    const q1 = query(ticketsCollection, ...filtrosQ1);
     const q2 = query(ticketsCollection, ...filtrosQ2);
-
-    // Convertir ambas consultas a Observables
-    const query1$ = collectionData(q1, { idField: 'id' });
     const query2$ = collectionData(q2, { idField: 'id' });
 
     // Combinar y eliminar duplicados

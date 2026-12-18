@@ -135,12 +135,21 @@ export class TicketAccionesBarComponent implements OnInit, OnDestroy {
     return this.puedeValidarComoSolicitante;
   }
 
+  private areaValidaAutomaticamenteAlFinalizar(idArea?: string | null): boolean {
+    if (!idArea) return false;
+    const areaTicket = this.areasService.areas.find(
+      (area) => String(area.id) === String(idArea)
+    );
+    return areaTicket?.validarAutomaticamenteAlFinalizar === true;
+  }
+
   get showBtnValidacionAdmin(): boolean {
     const rol = String(this.usuario?.idRol ?? '').trim();
     return (
       (rol === '1' || rol === '3' || rol === '5') &&
       this.ticket?.idEstatusTicket === '3' &&
-      !this.ticket?.validacionAdmin
+      !this.ticket?.validacionAdmin &&
+      !this.areaValidaAutomaticamenteAlFinalizar(this.ticket?.idArea)
     );
   }
 
@@ -312,6 +321,9 @@ export class TicketAccionesBarComponent implements OnInit, OnDestroy {
     ticket.idEstatusTicket = '3';
     ticket.calificacionSucursal = rating;
     ticket.fechaFin = Timestamp.now();
+    if (this.areaValidaAutomaticamenteAlFinalizar(ticket.idArea)) {
+      ticket.validacionAdmin = true;
+    }
 
     this.ticketsService
       .update(ticket)

@@ -73,6 +73,10 @@ export class CrearAreaDialogComponent {
       this.area.horarioGuardia = this.crearHorarioPorDia();
     }
 
+    this.area.validarAutomaticamenteAlFinalizar = Boolean(
+      this.area.validarAutomaticamenteAlFinalizar
+    );
+
     this.area.notificacionesTicket = {
       ticketCreado: false,
       ticketCerrado: false,
