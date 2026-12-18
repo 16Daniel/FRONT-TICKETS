@@ -153,4 +153,4 @@
 
 <app-chat-visita-dialog *ngIf="mostrarModalChat" [mostrarModal]="mostrarModalChat"
   (closeEvent)="mostrarModalChat = false" [idMnatenimiento]="mantenimientoSeleccionado?.id"
-  [idArea]="'4'"></app-chat-visita-dialog>
+  [idArea]="obtenerAreaChatMantenimiento()"></app-chat-visita-dialog>

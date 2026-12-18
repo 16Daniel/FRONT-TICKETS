@@ -4,10 +4,12 @@
   <div class="dashboard-unified-kpi-row mb-3">
     <div class="kpi-operational-col">
       <app-iconos-notificaciones-tickets 
-        [tickets]="tickets" 
+        [tickets]="ticketsParaKpi" 
         [usuario]="usergroup"
         [idArea]="idArea"
-        [compras]="compras">
+        [compras]="compras"
+        [filtroEstatusActivo]="filtroEstatusKpi"
+        (filtroEstatusChange)="aplicarFiltroEstatusKpi($event)">
       </app-iconos-notificaciones-tickets>
     </div>
     <div class="kpi-sla-col">
@@ -35,7 +37,7 @@
 
       <p-button 
         class="btn-tool-wrap"
-        [class.is-tool-active]="!!usergroup"
+        [class.is-tool-active]="!!usergroup || agruparPorPrioridad"
         (onClick)="opg.toggle($event)" 
         icon="pi pi-users" 
         label="AGRUPAR" 
@@ -50,26 +52,6 @@
         label="FILTROS" 
         styleClass="action-btn-custom btn-tool-surface btn-icon-mobile">
       </p-button>
-
-      <div class="switches-toggle-group">
-        <span class="switches-title">
-          <i class="bx bx-wrench"></i> Agrupar:
-        </span>
-
-        <label class="toggle-pill-item" [class.is-active]="agruparPorPrioridad">
-          <input
-            type="checkbox"
-            class="toggle-checkbox"
-            [ngModel]="agruparPorPrioridad"
-            [ngModelOptions]="{ standalone: true }"
-            (ngModelChange)="cambiarAgrupacionPorPrioridad($event)"
-            aria-label="Agrupar tickets por prioridad">
-          <span class="toggle-pill-btn">
-            <i class="bx bx-sort-alt-2"></i>
-            <span>Prioridad</span>
-          </span>
-        </label>
-      </div>
 
       <p-button
         class="btn-ticket-rapido-wrap"
@@ -103,8 +85,11 @@
       [esVistaGlobal]="esVistaGlobal"
       [areas]="areasParaAgrupar"
       [usuarios]="usuariosHelp"
-      (verTodos)="agruparPorSucursal()"
-      (seleccionarUsuario)="agrupar($event)">
+      [agruparPorPrioridad]="agruparPorPrioridad"
+      [usuarioActivo]="usergroup"
+      (verTodos)="agruparPorSucursal(); opg.hide()"
+      (agruparPorPrioridadClick)="seleccionarAgrupacionPorPrioridad(); opg.hide()"
+      (seleccionarUsuario)="agrupar($event); opg.hide()">
     </app-admin-area-grouping-panel>
   </p-overlayPanel>
 
@@ -146,17 +131,17 @@
   </p-overlayPanel>
 
   <!-- Accordions Content -->
-  <div *ngIf="usergroup == undefined && !agruparPorPrioridad" class="mt-2">
+  <div *ngIf="tickets.length > 0 && usergroup == undefined && !agruparPorPrioridad" class="mt-2">
     <app-acordeon-tickets-por-sucursal [tickets]="tickets" [sucursales]="sucursales"
-      [idArea]="idArea"></app-acordeon-tickets-por-sucursal>
+      [idArea]="idArea" [filtroEstatus]="filtroEstatusKpi"></app-acordeon-tickets-por-sucursal>
   </div>
 
-  <div *ngIf="usergroup != undefined" class="mt-2">
+  <div *ngIf="tickets.length > 0 && usergroup != undefined" class="mt-2">
     <app-acordeon-tickets-por-usuario [tickets]="tickets" [usuarioAgrupacion]="usergroup" [sucursales]="sucursales"
-      [idArea]="idArea" [agruparPorPrioridad]="agruparPorPrioridad"></app-acordeon-tickets-por-usuario>
+      [idArea]="idArea" [agruparPorPrioridad]="agruparPorPrioridad" [filtroEstatus]="filtroEstatusKpi"></app-acordeon-tickets-por-usuario>
   </div>
 
-  <div *ngIf="usergroup == undefined && agruparPorPrioridad" class="mt-2">
+  <div *ngIf="tickets.length > 0 && usergroup == undefined && agruparPorPrioridad" class="mt-2">
     <app-acordeon-tickets-por-prioridad
       [tickets]="tickets"
       [idArea]="idArea"
@@ -164,11 +149,22 @@
     </app-acordeon-tickets-por-prioridad>
   </div>
 
-  <div class="d-flex flex-column align-items-center gap-3 bg-white m-4 justify-content-center p-5 shadow-sm rounded-3"
-    *ngIf="tickets.length == 0">
-    <i class="bx bx-file-blank bx-md" style="color: rgb(107, 107, 107)"></i>
-    <p>SIN TICKETS PENDIENTES</p>
-  </div>
+  <app-tickets-empty-state
+    *ngIf="tickets.length === 0"
+    [loading]="loading"
+    [titulo]="filtroEstatusKpi
+      ? 'Sin tickets en este estatus'
+      : (filtroActivo ? 'Sin tickets con este filtro' : 'Sin tickets pendientes')"
+    [descripcion]="filtroEstatusKpi
+      ? 'No hay tickets que coincidan con la tarjeta seleccionada. Haz clic en Totales para ver todos.'
+      : (filtroActivo
+        ? 'No hay tickets que coincidan con el filtro rápido seleccionado.'
+        : (areaName && !esVistaGlobal
+          ? 'No hay tickets activos en ' + areaName + ' en este momento.'
+          : 'No hay tickets activos o pendientes en este momento.'))"
+    [mostrarBotonCrear]="!loading && !filtroEstatusKpi && !filtroActivo"
+    (crearTicketClick)="mostrarModalGenerateTicket = true; ticketRapido = false">
+  </app-tickets-empty-state>
 
   <!-- Modals & Dialogs -->
   <app-solicitar-compra-dialog *ngIf="mostrarModalSolicitarCompra" [mostrarModal]="mostrarModalSolicitarCompra"

@@ -6,6 +6,7 @@ import { TooltipModule } from 'primeng/tooltip';
 
 import { RequesterTicketsListComponent } from '../requester-tickets-list/requester-tickets-list.component';
 import { Ticket } from '../../models/ticket.model';
+import { FiltroEstatusKpi } from '../iconos-notificaciones-tickets/iconos-notificaciones-tickets.component';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 
@@ -26,6 +27,7 @@ export class PriorityTicketsAccordionAnalystComponent implements OnInit {
   @Input() tickets: Ticket[] = [];
   @Input() sucursales: Sucursal[] = [];
   @Input() esEspectadorActivo: boolean = false;
+  @Input() filtroEstatus: FiltroEstatusKpi = null;
   idArea = input.required<string>();
 
   @Output() clickEvent = new EventEmitter<Ticket>();
@@ -69,7 +71,11 @@ export class PriorityTicketsAccordionAnalystComponent implements OnInit {
   }
 
   ordenarSucursalesUser(catsucursales: Sucursal[]): Sucursal[] {
-    return catsucursales.sort((a, b) => {
+    let lista = [...catsucursales];
+    if (this.filtroEstatus) {
+      lista = lista.filter((s) => this.obtenerTicketsPorSucursal(s.id).length > 0);
+    }
+    return lista.sort((a, b) => {
       const ticketsA = this.obtenerTicketsPorSucursal(a.id).length;
       const ticketsB = this.obtenerTicketsPorSucursal(b.id).length;
       return ticketsB - ticketsA; // Ordena de mayor a menor

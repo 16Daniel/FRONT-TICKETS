@@ -4,11 +4,27 @@
     <span>{{ esVistaGlobal ? 'Selecciona un área o una vista general' : 'Selecciona una vista' }}</span>
   </div>
 
-  <button type="button" class="grouping-menu-item grouping-menu-all" (click)="verTodos.emit()">
+  <button
+    type="button"
+    class="grouping-menu-item grouping-menu-all"
+    [class.is-active]="!usuarioActivo && !agruparPorPrioridad"
+    (click)="verTodos.emit()">
     <span class="grouping-menu-all-icon" aria-hidden="true">
       <i class="bx bx-buildings"></i>
     </span>
     <span class="grouping-menu-item-label">{{ esVistaGlobal ? 'VER TODAS LAS ÁREAS' : 'VER TODO' }}</span>
+    <i class="bx bx-chevron-right grouping-menu-chevron" aria-hidden="true"></i>
+  </button>
+
+  <button
+    type="button"
+    class="grouping-menu-item"
+    [class.is-active]="agruparPorPrioridad && !usuarioActivo"
+    (click)="agruparPorPrioridadClick.emit()">
+    <span class="grouping-menu-all-icon" aria-hidden="true">
+      <i class="bx bx-sort-alt-2"></i>
+    </span>
+    <span class="grouping-menu-item-label">AGRUPAR POR PRIORIDAD</span>
     <i class="bx bx-chevron-right grouping-menu-chevron" aria-hidden="true"></i>
   </button>
 
@@ -44,6 +60,7 @@
         *ngFor="let usuario of usuariosDeAreaSeleccionada"
         type="button"
         class="grouping-menu-item"
+        [class.is-active]="usuarioActivo?.id === usuario.id"
         (click)="seleccionarUsuario.emit(usuario)">
         <span class="grouping-user-avatar" aria-hidden="true">{{ obtenerInicialesUsuario(usuario) }}</span>
         <span class="grouping-menu-item-label">{{ usuario.nombre + " " + usuario.apellidoP | uppercase }}</span>
@@ -63,6 +80,7 @@
       *ngFor="let usuario of usuarios"
       type="button"
       class="grouping-menu-item"
+      [class.is-active]="usuarioActivo?.id === usuario.id"
       (click)="seleccionarUsuario.emit(usuario)">
       <span class="grouping-user-avatar" aria-hidden="true">{{ obtenerInicialesUsuario(usuario) }}</span>
       <span class="grouping-menu-item-label">{{ usuario.nombre + " " + usuario.apellidoP | uppercase }}</span>

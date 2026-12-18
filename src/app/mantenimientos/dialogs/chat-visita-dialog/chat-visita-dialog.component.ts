@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { MessageService } from 'primeng/api';
@@ -10,30 +20,34 @@ import { MantenimientoFactoryService } from '../../services/maintenance-factory.
 import { DatesHelperService } from '../../../shared/helpers/dates-helper.service';
 import { MensajesPendientesService } from '../../../shared/services/mensajes-pendientes.service';
 import { MantenimientoSys } from '../../models/mantenimiento-sys.model';
+import {
+  TipoOrigenMensaje,
+  obtenerTipoOrigenPorArea,
+} from '../../../shared/interfaces/mensajes-pendientes.model';
+import { actualizarLecturaParticipante } from '../../../shared/interfaces/participante-chat.model';
 
 @Component({
   selector: 'app-chat-visita-dialog',
   standalone: true,
-  imports: [
-    FormsModule,
-    CommonModule,
-    DialogModule,
-  ],
+  imports: [FormsModule, CommonModule, DialogModule],
   templateUrl: './chat-visita-dialog.component.html',
-  styleUrl: './chat-visita-dialog.component.scss'
+  styleUrl: './chat-visita-dialog.component.scss',
 })
-
-export class ChatVisitaDialogComponent {
+export class ChatVisitaDialogComponent implements OnInit, OnDestroy {
   @Input() mostrarModal: boolean = false;
   @Input() idMnatenimiento?: string;
   @Input() idArea?: string;
   @Output() closeEvent = new EventEmitter<boolean>();
-  @ViewChild('chatContainer') private chatContainer: any;
+  @ViewChild('chatContainer') private chatContainer?: ElementRef<HTMLElement>;
 
   mantenimiento?: MantenimientoSys;
   userdata: Usuario;
   comentario: string = '';
+  enviando: boolean = false;
+
   private mantenimientoSub?: Subscription;
+  private tipoOrigen: TipoOrigenMensaje | null = null;
+  private ultimoTotalComentarios: number = -1;
 
   constructor(
     private mantenimientoFactory: MantenimientoFactoryService,
@@ -45,41 +59,63 @@ export class ChatVisitaDialogComponent {
     this.userdata = JSON.parse(localStorage.getItem('rwuserdatatk')!);
   }
 
-  async ngOnInit() {
-    let tipoOrigen: 'Sistemas' | 'AudioVideo';
-    switch (this.idArea) {
-      case '1':
-        tipoOrigen = 'Sistemas';
-        break;
-      case '2':
-        tipoOrigen = 'AudioVideo';
-        break;
-      case '4':
-        tipoOrigen = 'AudioVideo';
-        break;
+  async ngOnInit(): Promise<void> {
+    if (!this.idMnatenimiento || !this.idArea) {
+      return;
     }
 
-    await this.mensajesPendientesService.marcarComoLeidos(
-      this.idMnatenimiento!,
-      tipoOrigen!,
-      this.userdata.id
-    );
+    this.tipoOrigen = obtenerTipoOrigenPorArea(this.idArea);
 
-    const servicio = this.mantenimientoFactory.getService(this.idArea!);
+    if (this.tipoOrigen) {
+      await this.mensajesPendientesService.marcarComoLeidos(
+        this.idMnatenimiento,
+        this.tipoOrigen,
+        this.userdata.id
+      );
+    }
 
-    this.mantenimientoSub = servicio.getById(this.idMnatenimiento!).subscribe(
+    const servicio = this.mantenimientoFactory.getService(this.idArea);
+
+    this.mantenimientoSub = servicio.getById(this.idMnatenimiento).subscribe(
       async (mantenimiento) => {
+        if (!mantenimiento) {
+          this.mantenimiento = undefined;
+          this.cdr.detectChanges();
+          return;
+        }
+
+        const totalComentarios = mantenimiento.comentarios?.length ?? 0;
+        const huboNuevosComentarios = totalComentarios !== this.ultimoTotalComentarios;
+        const recibioMensajeExterno =
+          this.ultimoTotalComentarios >= 0 &&
+          totalComentarios > this.ultimoTotalComentarios &&
+          mantenimiento.comentarios?.[totalComentarios - 1]?.idUsuario !== this.userdata.id;
+
+        this.ultimoTotalComentarios = totalComentarios;
         this.mantenimiento = mantenimiento;
         this.cdr.detectChanges();
 
+        if (huboNuevosComentarios) {
+          this.programarScrollAlFinal();
+        }
+
         try {
           await servicio.updateLastCommentRead(
-            this.mantenimiento!.id,
+            mantenimiento.id,
             this.userdata.id,
-            this.mantenimiento!.comentarios ? this.mantenimiento!.comentarios.length : 0
+            totalComentarios,
+            mantenimiento.participantesChat
           );
+
+          if (recibioMensajeExterno && this.tipoOrigen) {
+            await this.mensajesPendientesService.marcarComoLeidos(
+              mantenimiento.id,
+              this.tipoOrigen,
+              this.userdata.id
+            );
+          }
         } catch (error) {
-          console.error('Error al actualizar last comment read', error);
+          console.error('Error al actualizar lectura del chat:', error);
         }
       }
     );
@@ -89,99 +125,84 @@ export class ChatVisitaDialogComponent {
     this.mantenimientoSub?.unsubscribe();
   }
 
-
   esmiId(id: string): boolean {
-    let st = false;
-    let userdata = JSON.parse(localStorage.getItem('rwuserdatatk')!);
-    let idu = this.userdata.id;
-    if (id == idu) {
-      st = true;
-    }
-    return st;
+    return id === this.userdata?.id;
   }
 
-  onHide = () => this.closeEvent.emit(false)
+  onHide = (): void => this.closeEvent.emit(false);
 
-  enviarComentarioChat() {
-    if (!this.comentario) {
+  async enviarComentarioChat(): Promise<void> {
+    const texto = this.comentario.trim();
+    if (!texto || !this.mantenimiento || !this.idArea || this.enviando) {
       return;
     }
 
-    let idu = this.userdata.id;
-
-    let data = {
-      nombre: this.userdata.nombre + ' ' + this.userdata.apellidoP,
+    this.enviando = true;
+    const idu = this.userdata.id;
+    const nuevoComentario = {
+      nombre: `${this.userdata.nombre} ${this.userdata.apellidoP}`.trim(),
       idUsuario: idu,
-      comentario: this.comentario,
+      comentario: texto,
       fecha: new Date(),
     };
 
-    if (!this.mantenimiento!.comentarios)
-      this.mantenimiento!.comentarios = [];
+    const comentariosActualizados = [...(this.mantenimiento.comentarios ?? []), nuevoComentario];
+    const { participantes } = actualizarLecturaParticipante(
+      this.mantenimiento.participantesChat,
+      idu,
+      comentariosActualizados.length,
+      true
+    );
 
-    this.mantenimiento!.comentarios.push(data);
+    const mantenimientoActualizado: MantenimientoSys = {
+      ...this.mantenimiento,
+      comentarios: comentariosActualizados,
+      participantesChat: participantes,
+    };
 
-    const servicio = this.mantenimientoFactory.getService(this.idArea!);
+    const servicio = this.mantenimientoFactory.getService(this.idArea);
 
-    servicio
-      .update(this.mantenimiento!.id, this.mantenimiento!)
-      .then(async () => {
-        this.showMessage('success', 'Success', 'Enviado correctamente');
-        this.comentario = '';
+    try {
+      await servicio.update(mantenimientoActualizado.id, mantenimientoActualizado);
 
-        await servicio.updateLastCommentRead(
-          this.mantenimiento!.id,
-          this.userdata.id,
-          this.mantenimiento!.comentarios.length
-        );
+      this.mantenimiento = mantenimientoActualizado;
+      this.ultimoTotalComentarios = comentariosActualizados.length;
+      this.comentario = '';
+      this.showMessage('success', 'Success', 'Enviado correctamente');
+      this.cdr.detectChanges();
+      this.programarScrollAlFinal();
 
-        this.cdr.detectChanges();
-
-        let tipoOrigen: 'Sistemas' | 'AudioVideo';
-        switch (this.idArea) {
-          case '1':
-            tipoOrigen = 'Sistemas';
-            break;
-          case '2':
-            tipoOrigen = 'AudioVideo';
-            break;
-          case '4':
-            tipoOrigen = 'AudioVideo';
-            break;
-        }
-
+      const origen = this.tipoOrigen ?? obtenerTipoOrigenPorArea(this.idArea);
+      if (origen) {
         await this.mensajesPendientesService.crearMensajesPendientes(
-          tipoOrigen!,
-          this.mantenimiento!.id,
+          origen,
+          mantenimientoActualizado.id,
           {
             idUsuario: idu,
-            nombre: data.nombre,
-            comentario: data.comentario
+            nombre: nuevoComentario.nombre,
+            comentario: nuevoComentario.comentario,
           },
-          this.mantenimiento!.participantesChat
+          participantes
         );
-      })
-      .catch((error) =>
-        console.error('Error al actualizar los comentarios:', error)
-      );
-  }
-
-  showMessage(sev: string, summ: string, det: string) {
-    this.messageService.add({ severity: sev, summary: summ, detail: det });
-  }
-
-  // Detecta cuando el componente ha sido actualizado
-  ngAfterViewChecked(): void {
-    this.scrollToBottom();
-  }
-
-  // Método para hacer scroll hacia abajo
-  private scrollToBottom(): void {
-    if (this.chatContainer) {
-      // Desplazarse hacia abajo del contenedor
-      this.chatContainer.nativeElement.scrollTop =
-        this.chatContainer.nativeElement.scrollHeight;
+      }
+    } catch (error) {
+      console.error('Error al actualizar los comentarios:', error);
+      this.showMessage('error', 'Error', 'No se pudo enviar el mensaje');
+    } finally {
+      this.enviando = false;
     }
   }
 
+  showMessage(sev: string, summ: string, det: string): void {
+    this.messageService.add({ severity: sev, summary: summ, detail: det });
+  }
+
+  private programarScrollAlFinal(): void {
+    setTimeout(() => {
+      const el = this.chatContainer?.nativeElement;
+      if (el) {
+        el.scrollTop = el.scrollHeight;
+      }
+    }, 0);
+  }
 }

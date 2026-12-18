@@ -3,8 +3,14 @@
   <!-- 0. Totales -->
   <div
     class="kpi-dashboard-card card-totales"
+    role="button"
+    tabindex="0"
     [class.has-alerts]="ticketsNotificacionTotales > 0"
-    pTooltip="Total de tickets activos actualmente"
+    [class.is-active]="filtroEstatusActivo === null"
+    [attr.aria-pressed]="filtroEstatusActivo === null"
+    (click)="seleccionarFiltro(null)"
+    (keydown)="onCardKeydown($event, null)"
+    [pTooltip]="filtroEstatusActivo !== null ? 'Mostrar todos los tickets' : 'Total de tickets activos actualmente'"
     tooltipPosition="top">
     <div class="card-header-row">
       <div class="card-top-icon">
@@ -16,7 +22,7 @@
       <span class="card-category-label">Totales</span>
       <span class="card-metric-value">{{ ticketsNotificacionTotales }}</span>
       <div class="card-footer-meta">
-        <span class="card-helper-note">{{ ticketsNotificacionTotales > 0 ? 'Activos en total' : '✓ Sin pendientes' }}</span>
+        <span class="card-helper-note">{{ filtroEstatusActivo !== null ? 'Ver todos' : (ticketsNotificacionTotales > 0 ? 'Activos en total' : '✓ Sin pendientes') }}</span>
         <i class="bx bx-right-arrow-alt arrow-icon"></i>
       </div>
     </div>
@@ -26,7 +32,13 @@
   <!-- 1. Sin Atención -->
   <div 
     class="kpi-dashboard-card card-nuevos" 
+    role="button"
+    tabindex="0"
     [class.has-alerts]="ticketsNotificacionNuevo > 0"
+    [class.is-active]="filtroEstatusActivo === '1'"
+    [attr.aria-pressed]="filtroEstatusActivo === '1'"
+    (click)="seleccionarFiltro('1')"
+    (keydown)="onCardKeydown($event, '1')"
     pTooltip="Tickets recién creados pendientes de atención" 
     tooltipPosition="top">
     <div class="card-header-row">
@@ -39,7 +51,7 @@
       <span class="card-category-label">Sin Atención</span>
       <span class="card-metric-value">{{ ticketsNotificacionNuevo }}</span>
       <div class="card-footer-meta">
-        <span class="card-helper-note">{{ ticketsNotificacionNuevo > 0 ? '⚠️ Atender ya' : '✓ Sin pendientes' }}</span>
+        <span class="card-helper-note">{{ filtroEstatusActivo === '1' ? 'Filtro activo' : (ticketsNotificacionNuevo > 0 ? '⚠️ Atender ya' : '✓ Sin pendientes') }}</span>
         <i class="bx bx-right-arrow-alt arrow-icon"></i>
       </div>
     </div>
@@ -49,7 +61,13 @@
   <!-- 2. Trabajando -->
   <div 
     class="kpi-dashboard-card card-proceso" 
+    role="button"
+    tabindex="0"
     [class.has-alerts]="ticketsNotificacionTrabajando > 0"
+    [class.is-active]="filtroEstatusActivo === '2'"
+    [attr.aria-pressed]="filtroEstatusActivo === '2'"
+    (click)="seleccionarFiltro('2')"
+    (keydown)="onCardKeydown($event, '2')"
     pTooltip="Tickets actualmente en proceso de atención" 
     tooltipPosition="top">
     <div class="card-header-row">
@@ -62,7 +80,7 @@
       <span class="card-category-label">Trabajando</span>
       <span class="card-metric-value">{{ ticketsNotificacionTrabajando }}</span>
       <div class="card-footer-meta">
-        <span class="card-helper-note">Atención activa</span>
+        <span class="card-helper-note">{{ filtroEstatusActivo === '2' ? 'Filtro activo' : 'Atención activa' }}</span>
         <i class="bx bx-right-arrow-alt arrow-icon"></i>
       </div>
     </div>
@@ -72,7 +90,13 @@
   <!-- 3. Por Validar Sucursal -->
   <div 
     class="kpi-dashboard-card card-validar" 
+    role="button"
+    tabindex="0"
     [class.has-alerts]="ticketsNotificacionPorValidar > 0"
+    [class.is-active]="filtroEstatusActivo === '7'"
+    [attr.aria-pressed]="filtroEstatusActivo === '7'"
+    (click)="seleccionarFiltro('7')"
+    (keydown)="onCardKeydown($event, '7')"
     pTooltip="Tickets pendientes de validación por la sucursal" 
     tooltipPosition="top">
     <div class="card-header-row">
@@ -85,7 +109,7 @@
       <span class="card-category-label">Por Validar Sucursal</span>
       <span class="card-metric-value">{{ ticketsNotificacionPorValidar }}</span>
       <div class="card-footer-meta">
-        <span class="card-helper-note">Por sucursal</span>
+        <span class="card-helper-note">{{ filtroEstatusActivo === '7' ? 'Filtro activo' : 'Por sucursal' }}</span>
         <i class="bx bx-right-arrow-alt arrow-icon"></i>
       </div>
     </div>
@@ -95,7 +119,13 @@
   <!-- 4. Mitigación -->
   <div 
     class="kpi-dashboard-card card-mitigacion" 
+    role="button"
+    tabindex="0"
     [class.has-alerts]="ticketsNotificacionMitigacion > 0"
+    [class.is-active]="filtroEstatusActivo === '8'"
+    [attr.aria-pressed]="filtroEstatusActivo === '8'"
+    (click)="seleccionarFiltro('8')"
+    (keydown)="onCardKeydown($event, '8')"
     pTooltip="Tickets actualmente en mitigación" 
     tooltipPosition="top">
     <div class="card-header-row">
@@ -108,7 +138,7 @@
       <span class="card-category-label">Mitigación</span>
       <span class="card-metric-value">{{ ticketsNotificacionMitigacion }}</span>
       <div class="card-footer-meta">
-        <span class="card-helper-note">{{ ticketsNotificacionMitigacion > 0 ? 'En seguimiento' : '✓ Sin pendientes' }}</span>
+        <span class="card-helper-note">{{ filtroEstatusActivo === '8' ? 'Filtro activo' : (ticketsNotificacionMitigacion > 0 ? 'En seguimiento' : '✓ Sin pendientes') }}</span>
         <i class="bx bx-right-arrow-alt arrow-icon"></i>
       </div>
     </div>
@@ -119,7 +149,13 @@
   <div 
     class="kpi-dashboard-card card-admin" 
     *ngIf="loggedUser?.idRol == '1' || loggedUser?.idRol == '5'"
+    role="button"
+    tabindex="0"
     [class.has-alerts]="ticketsNotificacionTerminadoAdmin > 0"
+    [class.is-active]="filtroEstatusActivo === '3'"
+    [attr.aria-pressed]="filtroEstatusActivo === '3'"
+    (click)="seleccionarFiltro('3')"
+    (keydown)="onCardKeydown($event, '3')"
     pTooltip="Tickets terminados por validar por gerencia" 
     tooltipPosition="top">
     <div class="card-header-row">
@@ -132,7 +168,7 @@
       <span class="card-category-label">Por Validar Gerencia</span>
       <span class="card-metric-value">{{ ticketsNotificacionTerminadoAdmin }}</span>
       <div class="card-footer-meta">
-        <span class="card-helper-note">Por gerencia</span>
+        <span class="card-helper-note">{{ filtroEstatusActivo === '3' ? 'Filtro activo' : 'Por gerencia' }}</span>
         <i class="bx bx-right-arrow-alt arrow-icon"></i>
       </div>
     </div>
