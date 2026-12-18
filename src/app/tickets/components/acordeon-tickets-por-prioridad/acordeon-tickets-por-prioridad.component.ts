@@ -71,21 +71,28 @@ export class AcordeonTicketsPorPrioridadComponent {
   }
 
   obtenerTicketsFiltrados(prioridad: string): Ticket[] {
+    return this.tickets.filter((tk) => {
+      const estatus = String(tk.idEstatusTicket);
+      if (estatus === '3') return false;
+      if (this.esAdmin && estatus === '7' && !tk.validacionAdmin) return false;
+      return this.obtenerPrioridadTicket(tk) === prioridad;
+    });
+  }
+
+  obtenerTicketsPorValidarSucursal(): Ticket[] {
     return this.tickets.filter((tk) =>
-      String(tk.idEstatusTicket) !== '3' && this.obtenerPrioridadTicket(tk) === prioridad
+      String(tk.idEstatusTicket) === '7' && !tk.validacionAdmin
     );
   }
 
   obtenerTicketsPorValidar(): Ticket[] {
     return this.tickets.filter((tk) =>
-      String(tk.idEstatusTicket) === '3' && tk.validacionAdmin === false
+      String(tk.idEstatusTicket) === '3' && !tk.validacionAdmin
     );
   }
 
   verificarTicketsPorValidar(tickets: Ticket[]) {
-    return tickets.some((ticket) =>
-      String(ticket.idEstatusTicket) === '3' && ticket.validacionAdmin === true
-    );
+    return tickets.length > 0;
   }
 
 }

@@ -14,8 +14,11 @@ export class AdminAreaGroupingPanelComponent {
   @Input() esVistaGlobal = false;
   @Input() areas: Area[] = [];
   @Input() usuarios: Usuario[] = [];
+  @Input() agruparPorPrioridad = false;
+  @Input() usuarioActivo?: Usuario;
 
   @Output() verTodos = new EventEmitter<void>();
+  @Output() agruparPorPrioridadClick = new EventEmitter<void>();
   @Output() seleccionarUsuario = new EventEmitter<Usuario>();
 
   areaSeleccionada?: Area;

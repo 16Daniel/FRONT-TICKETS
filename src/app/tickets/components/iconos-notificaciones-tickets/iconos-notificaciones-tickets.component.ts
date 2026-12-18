@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subscription } from 'rxjs';
@@ -8,6 +8,8 @@ import { Compra } from '../../../compras/models/compra.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { UsuarioSucursalService } from '../../../sucursales/services/usuario-sucursal.service';
 import { UsuariosService } from '../../../usuarios/services/usuarios.service';
+
+export type FiltroEstatusKpi = '1' | '2' | '3' | '7' | '8' | null;
 
 @Component({
   selector: 'app-iconos-notificaciones-tickets',
@@ -22,9 +24,25 @@ export class IconosNotificacionesTicketsComponent implements OnInit, OnDestroy {
   @Input() usuario?: Usuario | any;
   @Input() idArea?: string;
   @Input() mostrarTotales: boolean = true;
+  @Input() filtroEstatusActivo: FiltroEstatusKpi = null;
+
+  @Output() filtroEstatusChange = new EventEmitter<FiltroEstatusKpi>();
 
   loggedUser: Usuario | any;
   private usuarioSucursalSub?: Subscription;
+
+  seleccionarFiltro(estatus: FiltroEstatusKpi): void {
+    const siguiente: FiltroEstatusKpi =
+      estatus === null ? null : (this.filtroEstatusActivo === estatus ? null : estatus);
+    this.filtroEstatusChange.emit(siguiente);
+  }
+
+  onCardKeydown(event: KeyboardEvent, estatus: FiltroEstatusKpi): void {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.seleccionarFiltro(estatus);
+    }
+  }
 
   constructor(
     private usuarioSucursalService: UsuarioSucursalService,

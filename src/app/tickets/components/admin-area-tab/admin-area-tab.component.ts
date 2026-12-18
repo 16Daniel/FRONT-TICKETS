@@ -13,7 +13,8 @@ import { AcordeonTicketsPorUsuarioComponent } from '../../../tickets/components/
 import { AcordeonTicketsPorPrioridadComponent } from '../../../tickets/components/acordeon-tickets-por-prioridad/acordeon-tickets-por-prioridad.component';
 import { AdminAreaGroupingPanelComponent } from '../../../tickets/components/admin-area-grouping-panel/admin-area-grouping-panel.component';
 import { DetalleTicketDialogComponent } from '../../../tickets/dialogs/detalle-ticket-dialog/detalle-ticket-dialog.component';
-import { IconosNotificacionesTicketsComponent } from '../../../tickets/components/iconos-notificaciones-tickets/iconos-notificaciones-tickets.component';
+import { FiltroEstatusKpi, IconosNotificacionesTicketsComponent } from '../../../tickets/components/iconos-notificaciones-tickets/iconos-notificaciones-tickets.component';
+import { TicketsEmptyStateComponent } from '../../../tickets/components/tickets-empty-state/tickets-empty-state.component';
 import { TarjetaRendimientoSlaComponent, TotalesSlaDashboard } from '../tarjeta-rendimiento-sla/tarjeta-rendimiento-sla.component';
 import { ComprasDialogComponent } from '../../../compras/dialogs/compras-dialog/compras-dialog.component';
 import { CrearTicketDialogComponent } from '../../dialogs/crear-ticket-dialog/crear-ticket-dialog.component';
@@ -55,7 +56,8 @@ import { MatrizUrgencia } from '../../models/matriz-urgencia.model';
     IconosNotificacionesTicketsComponent,
     ComprasDialogComponent,
     SolicitarCompraDialogComponent,
-    TarjetaRendimientoSlaComponent
+    TarjetaRendimientoSlaComponent,
+    TicketsEmptyStateComponent
   ],
   providers: [MessageService, ConfirmationService],
   templateUrl: './admin-area-tab.component.html',
@@ -66,6 +68,7 @@ export class AdminAreaTabComponent implements OnInit, OnDestroy {
   @Input() areaName!: string;
 
   tickets: Ticket[] = [];
+  ticketsParaKpi: Ticket[] = [];
   todosLostickets: Ticket[] = [];
   ticket: Ticket | undefined;
   
@@ -88,6 +91,8 @@ export class AdminAreaTabComponent implements OnInit, OnDestroy {
   agruparPorPrioridad: boolean = false;
   private actualizandoAgrupacion = false;
   filtroActivo: 'slaAtencion' | 'slaResolucion' | 'desbloqueo' | 'panico' | null = null;
+  filtroEstatusKpi: FiltroEstatusKpi = null;
+  loading: boolean = false;
 
   subscripcionTicket: Subscription | undefined;
 
@@ -289,6 +294,7 @@ export class AdminAreaTabComponent implements OnInit, OnDestroy {
   }
 
   async obtenerTickets(): Promise<void> {
+    this.loading = true;
     SwalRw.loading({
       badge: 'Tickets',
       title: 'Cargando tickets',
@@ -322,11 +328,13 @@ export class AdminAreaTabComponent implements OnInit, OnDestroy {
         }));
 
         this.aplicarFiltrosVista();
+        this.loading = false;
         this.cdr.detectChanges();
         setTimeout(() => { Swal.close(); }, 1000);
       },
       error: (error) => {
         console.error('Error al escuchar los tickets:', error);
+        this.loading = false;
         Swal.close();
       },
     });
@@ -367,10 +375,19 @@ export class AdminAreaTabComponent implements OnInit, OnDestroy {
 
   agrupar(user: Usuario) {
     this.usergroup = user;
+    this.agruparPorPrioridad = false;
     this.mostrarAgrupacion = true;
     this.aplicarFiltrosVista();
     this.procesarMetricasSla();
     this.cdr.detectChanges();
+  }
+
+  seleccionarAgrupacionPorPrioridad(): void {
+    const activar = !(this.agruparPorPrioridad && !this.usergroup);
+    this.usergroup = undefined;
+    this.aplicarFiltrosVista();
+    this.procesarMetricasSla();
+    this.cambiarAgrupacionPorPrioridad(activar);
   }
 
   cambiarAgrupacionPorPrioridad(agrupar: boolean): void {
@@ -400,6 +417,7 @@ export class AdminAreaTabComponent implements OnInit, OnDestroy {
 
   agruparPorSucursal() {
     this.usergroup = undefined;
+    this.agruparPorPrioridad = false;
     this.mostrarAgrupacion = true;
     this.aplicarFiltrosVista();
     this.procesarMetricasSla();
@@ -408,6 +426,12 @@ export class AdminAreaTabComponent implements OnInit, OnDestroy {
 
   aplicarFiltroRapido(filtro: 'slaAtencion' | 'slaResolucion' | 'desbloqueo' | 'panico' | null) {
     this.filtroActivo = this.filtroActivo === filtro ? null : filtro;
+    this.aplicarFiltrosVista();
+    this.cdr.detectChanges();
+  }
+
+  aplicarFiltroEstatusKpi(estatus: FiltroEstatusKpi): void {
+    this.filtroEstatusKpi = estatus;
     this.aplicarFiltrosVista();
     this.cdr.detectChanges();
   }
@@ -423,6 +447,12 @@ export class AdminAreaTabComponent implements OnInit, OnDestroy {
       lista = lista.filter(t => t.revisionDesbloqueo === true);
     } else if (this.filtroActivo === 'panico') {
       lista = lista.filter(t => Number(t.score) > 8);
+    }
+
+    this.ticketsParaKpi = lista;
+
+    if (this.filtroEstatusKpi) {
+      lista = lista.filter(t => String(t.idEstatusTicket) === this.filtroEstatusKpi);
     }
 
     this.tickets = lista;

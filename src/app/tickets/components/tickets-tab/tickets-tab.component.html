@@ -4,10 +4,12 @@
   <div class="dashboard-unified-kpi-row mb-3" *ngIf="totalesSla">
     <div class="kpi-operational-col">
       <app-iconos-notificaciones-tickets 
-        [tickets]="tickets" 
+        [tickets]="todosLosTickets" 
         [usuario]="usuario"
         [compras]="compras"
-        [mostrarTotales]="true">
+        [mostrarTotales]="true"
+        [filtroEstatusActivo]="filtroEstatusKpi"
+        (filtroEstatusChange)="aplicarFiltroEstatusKpi($event)">
       </app-iconos-notificaciones-tickets>
     </div>
     <div class="kpi-sla-col">
@@ -21,10 +23,12 @@
 
   <div class="dashboard-kpi-section mb-3" *ngIf="!totalesSla">
     <app-iconos-notificaciones-tickets 
-      [tickets]="tickets" 
+      [tickets]="todosLosTickets" 
       [usuario]="usuario"
       [compras]="compras"
-      [mostrarTotales]="true">
+      [mostrarTotales]="true"
+      [filtroEstatusActivo]="filtroEstatusKpi"
+      (filtroEstatusChange)="aplicarFiltroEstatusKpi($event)">
     </app-iconos-notificaciones-tickets>
   </div>
 
@@ -113,14 +117,17 @@
   <app-tickets-empty-state
     *ngIf="tickets.length === 0 || (agruparPorPrioridad && ticketsDeSucursalesAsignadas.length === 0)"
     [loading]="loading"
-    titulo="Sin tickets pendientes"
-    [descripcion]="usuario.esGuardia
-      ? 'No hay tickets pendientes por atender en modo guardia en este momento.'
-      : '¡Todo al día! No tienes tickets pendientes por atender en este momento.'">
+    [titulo]="filtroEstatusKpi ? 'Sin tickets en este estatus' : 'Sin tickets pendientes'"
+    [descripcion]="filtroEstatusKpi
+      ? 'No hay tickets que coincidan con la tarjeta seleccionada. Haz clic en Totales para ver todos.'
+      : (usuario.esGuardia
+        ? 'No hay tickets pendientes por atender en modo guardia en este momento.'
+        : '¡Todo al día! No tienes tickets pendientes por atender en este momento.')">
   </app-tickets-empty-state>
 
   <div *ngIf="tickets.length > 0 && !agruparPorPrioridad" class="p-1 mt-2">
     <app-priority-tickets-accordion-analyst [tickets]="tickets" [sucursales]="sucursales"
+      [filtroEstatus]="filtroEstatusKpi"
       (clickEvent)="abrirModalDetalleTicket($event)" [idArea]="usuario.idArea"></app-priority-tickets-accordion-analyst>
   </div>
 

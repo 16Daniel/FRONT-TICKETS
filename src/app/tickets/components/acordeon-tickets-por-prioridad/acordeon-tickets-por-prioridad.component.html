@@ -34,6 +34,37 @@
     </div>
   </p-accordionTab>
 
+  <p-accordionTab *ngIf="esAdmin">
+    <ng-template pTemplate="header">
+      <div class="branch-accordion-header priority-por-validar-sucursal">
+        <div class="branch-info-group">
+          <div class="branch-count-badge">
+            {{ obtenerTicketsPorValidarSucursal().length }}
+          </div>
+          <span class="branch-title text-uppercase">Por validar sucursal</span>
+        </div>
+
+        <div class="branch-actions-indicators">
+          <span
+            class="indicator-badge badge-validar-sucursal"
+            *ngIf="obtenerTicketsPorValidarSucursal().length > 0"
+            pTooltip="PENDIENTE VALIDACIÓN DE SUCURSAL"
+            tooltipPosition="top">
+            <i class="bx bx-check-circle"></i>
+          </span>
+        </div>
+      </div>
+    </ng-template>
+
+    <div class="accordion-tables-wrapper">
+      <app-admin-tickets-list
+        [tickets]="obtenerTicketsPorValidarSucursal()"
+        [idArea]="idArea"
+        [mostrarSucursal]="true">
+      </app-admin-tickets-list>
+    </div>
+  </p-accordionTab>
+
   <p-accordionTab>
     <ng-template pTemplate="header">
       <div class="branch-accordion-header priority-por-validar">
@@ -41,14 +72,14 @@
           <div class="branch-count-badge">
             {{ obtenerTicketsPorValidar().length }}
           </div>
-          <span class="branch-title text-uppercase">Por validar</span>
+          <span class="branch-title text-uppercase">{{ esAdmin ? 'Por validar gerencia' : 'Por validar' }}</span>
         </div>
 
         <div class="branch-actions-indicators">
           <span
             class="indicator-badge badge-new"
             *ngIf="verificarTicketsPorValidar(obtenerTicketsPorValidar())"
-            pTooltip="PENDIENTE VALIDACIÓN"
+            [pTooltip]="esAdmin ? 'PENDIENTE VALIDACIÓN DE GERENCIA' : 'PENDIENTE VALIDACIÓN'"
             tooltipPosition="top">
             <i class="bx bx-check-double bx-tada"></i>
           </span>

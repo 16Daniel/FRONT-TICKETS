@@ -138,6 +138,27 @@
     }
   }
 
+  /* Active Filter State */
+  &.is-active {
+    transform: translateY(-2px);
+
+    .arrow-icon {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .hover-accent-line {
+      opacity: 1;
+      transform: scaleX(1);
+      height: 4px;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid #0f62fe;
+    outline-offset: 2px;
+  }
+
   /* Specific Category Color Themes */
 
   /* 0. Tickets Totales (Info Blue Theme - DESIGN-SYSTEM.md #0F62FE / #EFF6FF) */
@@ -161,10 +182,15 @@
       .card-helper-note { color: #1d4ed8; font-weight: 600; }
     }
 
-    &:hover {
-      border-color: rgba(15, 98, 254, 0.35);
+    &:hover,
+    &.is-active {
+      border-color: rgba(15, 98, 254, 0.45);
       .card-top-icon { box-shadow: 0 4px 14px rgba(15, 98, 254, 0.24); }
       .arrow-icon { color: #0f62fe; }
+    }
+
+    &.is-active {
+      box-shadow: 0 8px 22px rgba(15, 98, 254, 0.14), 0 0 0 2px rgba(15, 98, 254, 0.18);
     }
   }
 
@@ -189,10 +215,15 @@
       .card-helper-note { color: #f43f5e; font-weight: 600; }
     }
 
-    &:hover {
-      border-color: rgba(244, 63, 94, 0.35);
+    &:hover,
+    &.is-active {
+      border-color: rgba(244, 63, 94, 0.45);
       .card-top-icon { box-shadow: 0 4px 14px rgba(244, 63, 94, 0.25); }
       .arrow-icon { color: #f43f5e; }
+    }
+
+    &.is-active {
+      box-shadow: 0 8px 22px rgba(244, 63, 94, 0.14), 0 0 0 2px rgba(244, 63, 94, 0.18);
     }
   }
 
@@ -216,10 +247,15 @@
       .card-metric-value { color: #ea580c; }
     }
 
-    &:hover {
-      border-color: rgba(249, 115, 22, 0.35);
+    &:hover,
+    &.is-active {
+      border-color: rgba(249, 115, 22, 0.45);
       .card-top-icon { box-shadow: 0 4px 14px rgba(249, 115, 22, 0.25); }
       .arrow-icon { color: #f97316; }
+    }
+
+    &.is-active {
+      box-shadow: 0 8px 22px rgba(249, 115, 22, 0.14), 0 0 0 2px rgba(249, 115, 22, 0.18);
     }
   }
 
@@ -243,10 +279,15 @@
       .card-metric-value { color: #ca8a04; }
     }
 
-    &:hover {
-      border-color: rgba(234, 179, 8, 0.35);
+    &:hover,
+    &.is-active {
+      border-color: rgba(234, 179, 8, 0.45);
       .card-top-icon { box-shadow: 0 4px 14px rgba(234, 179, 8, 0.25); }
       .arrow-icon { color: #eab308; }
+    }
+
+    &.is-active {
+      box-shadow: 0 8px 22px rgba(234, 179, 8, 0.14), 0 0 0 2px rgba(234, 179, 8, 0.18);
     }
   }
 
@@ -270,10 +311,15 @@
       .card-metric-value { color: #7e22ce; }
     }
 
-    &:hover {
-      border-color: rgba(168, 85, 247, 0.35);
+    &:hover,
+    &.is-active {
+      border-color: rgba(168, 85, 247, 0.45);
       .card-top-icon { box-shadow: 0 4px 14px rgba(168, 85, 247, 0.25); }
       .arrow-icon { color: #a855f7; }
+    }
+
+    &.is-active {
+      box-shadow: 0 8px 22px rgba(168, 85, 247, 0.14), 0 0 0 2px rgba(168, 85, 247, 0.18);
     }
   }
 
@@ -298,10 +344,15 @@
       .card-helper-note { color: #0d9488; font-weight: 600; }
     }
 
-    &:hover {
-      border-color: rgba(13, 148, 136, 0.35);
+    &:hover,
+    &.is-active {
+      border-color: rgba(13, 148, 136, 0.45);
       .card-top-icon { box-shadow: 0 4px 14px rgba(13, 148, 136, 0.25); }
       .arrow-icon { color: #0d9488; }
+    }
+
+    &.is-active {
+      box-shadow: 0 8px 22px rgba(13, 148, 136, 0.14), 0 0 0 2px rgba(13, 148, 136, 0.18);
     }
   }
 
