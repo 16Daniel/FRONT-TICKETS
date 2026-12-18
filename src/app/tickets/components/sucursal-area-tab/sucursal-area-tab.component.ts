@@ -13,7 +13,7 @@ import { Ticket } from '../../../tickets/models/ticket.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { CrearTicketDialogComponent } from '../../dialogs/crear-ticket-dialog/crear-ticket-dialog.component';
-import { IconosNotificacionesTicketsComponent } from '../iconos-notificaciones-tickets/iconos-notificaciones-tickets.component';
+import { FiltroEstatusKpi, IconosNotificacionesTicketsComponent } from '../iconos-notificaciones-tickets/iconos-notificaciones-tickets.component';
 import { TarjetaRendimientoSlaComponent, TotalesSlaDashboard } from '../tarjeta-rendimiento-sla/tarjeta-rendimiento-sla.component';
 import { TicketsEmptyStateComponent } from '../tickets-empty-state/tickets-empty-state.component';
 import { TicketsService } from '../../services/tickets.service';
@@ -55,6 +55,7 @@ export class SucursalAreaTabComponent implements OnInit, OnDestroy {
   sucursal: Sucursal | undefined;
   usuario: Usuario;
   ticket: Ticket | undefined;
+  filtroEstatusKpi: FiltroEstatusKpi = null;
 
   private subscripcionSla?: Subscription;
 
@@ -95,8 +96,23 @@ export class SucursalAreaTabComponent implements OnInit, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['idArea'] && !changes['idArea'].firstChange) {
+      this.filtroEstatusKpi = null;
       this.cargarDatosSlaMes();
     }
+  }
+
+  aplicarFiltroEstatusKpi(estatus: FiltroEstatusKpi): void {
+    this.filtroEstatusKpi = estatus;
+    this.cdr.detectChanges();
+  }
+
+  get ticketsFiltrados(): Ticket[] {
+    if (!this.filtroEstatusKpi) {
+      return this.tickets;
+    }
+    return this.tickets.filter(
+      (t) => String(t.idEstatusTicket) === this.filtroEstatusKpi
+    );
   }
 
   abrirModalDetalleTicket(ticket: Ticket | any) {

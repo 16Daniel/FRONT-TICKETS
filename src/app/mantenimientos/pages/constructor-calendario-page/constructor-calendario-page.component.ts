@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, type OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, type OnDestroy, type OnInit } from '@angular/core';
 import { CommonModule, registerLocaleData } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import localeEs from '@angular/common/locales/es';
@@ -53,7 +53,7 @@ import { VisitaProgramada } from '../../models/visita-programada.model';
   templateUrl: './constructor-calendario-page.component.html',
   styleUrl: './constructor-calendario-page.component.scss',
 })
-export default class ContructorCalendarioPageComponent implements OnInit {
+export default class ContructorCalendarioPageComponent implements OnInit, OnDestroy {
   sucursales: Sucursal[] = [];
   sucursalesOrdenadas: Sucursal[] = [];
   sucursalesSeleccionadas: Sucursal[] = [];
@@ -95,6 +95,10 @@ export default class ContructorCalendarioPageComponent implements OnInit {
   ngOnInit(): void {
     this.idArea = this.usuario.idArea;
     this.obtenerSucursales();
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptiontk?.unsubscribe();
   }
 
   showMessage(sev: string, summ: string, det: string): void {
@@ -161,23 +165,45 @@ export default class ContructorCalendarioPageComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  private armarParticipantesChat(idUsuarioAnalista: string): ParticipanteChat[] {
-    const ids = new Set<string>([idUsuarioAnalista]);
+  private armarParticipantesChat(
+    idUsuarioAnalista: string,
+    idSucursal: string,
+    idsAreas: string[]
+  ): ParticipanteChat[] {
+    const ids = new Set<string>();
+    if (idUsuarioAnalista) {
+      ids.add(String(idUsuarioAnalista));
+    }
+
+    const sucursalNormalizada = String(idSucursal).trim();
+    const areasSet = new Set(idsAreas.map((a) => String(a).trim()));
+
     for (const u of this.UsuariosService.usuarios) {
-      if (
-        ((u.idRol == '5' || u.idRol == '1') && u.idArea == this.usuario.idArea) ||
-        u.idRol == '2'
-      ) {
-        ids.add(u.id);
+      if (!u?.id || u.eliminado) continue;
+
+      const idRol = String(u.idRol ?? '').trim();
+      const esAdminDeArea =
+        (idRol === '1' || idRol === '5') && areasSet.has(String(u.idArea ?? '').trim());
+      const esUsuarioDeSucursal =
+        idRol === '2' && String(u.idSucursal ?? '').trim() === sucursalNormalizada;
+
+      if (esAdminDeArea || esUsuarioDeSucursal) {
+        ids.add(String(u.id));
       }
     }
-    return Array.from(ids).map((idUsuario) => ({ idUsuario, ultimoComentarioLeido: 0 }));
+
+    return Array.from(ids).map((idUsuario) => ({
+      idUsuario,
+      ultimoComentarioLeido: 0,
+    }));
   }
 
   async guardarVisita(): Promise<void> {
+    if (!this.usuarioseleccionado) return;
+
     this.loading = true;
     if (this.sucursalesSeleccionadas.some((x) => x.id == '-999')) {
-      this.registrarGuardia();
+      await this.registrarGuardia();
     }
 
     const sucursalesProgramadas = this.sucursalesSeleccionadas
@@ -189,8 +215,11 @@ export default class ContructorCalendarioPageComponent implements OnInit {
           .map((t) => t.id),
       }));
 
+    const idAnalista = this.usuarioseleccionado.id;
+    const idAreaUsuario = String(this.usuario.idArea);
+
     const visita: VisitaProgramada = {
-      idUsuario: this.usuarioseleccionado!.id,
+      idUsuario: idAnalista,
       fecha: Timestamp.fromDate(this.fecha),
       sucursalesProgramadas,
       comentarios: this.indicacionesVisitas,
@@ -199,45 +228,64 @@ export default class ContructorCalendarioPageComponent implements OnInit {
 
     try {
       await this.visitasService.create(visita);
-      const participantesChat = this.armarParticipantesChat(this.usuarioseleccionado!.id);
 
-      for (const sucursal of this.sucursalesSeleccionadas) {
-        if (
+      const sucursalesConMantenimiento = this.sucursalesSeleccionadas.filter(
+        (sucursal) =>
           sucursal.id != '-999' &&
           sucursal.id != '-998' &&
           this.tieneMantenimientosActivos(sucursal.id)
-        ) {
-          const servicio = this.mantenimientoFactory.getService(this.usuario.idArea);
+      );
 
-          if (this.usuario.idArea == '4') {
+      if (sucursalesConMantenimiento.length > 0) {
+        const servicio = this.mantenimientoFactory.getService(idAreaUsuario);
+
+        for (const sucursal of sucursalesConMantenimiento) {
+          const participantesChat = this.armarParticipantesChat(
+            idAnalista,
+            sucursal.id,
+            [idAreaUsuario]
+          );
+
+          if (idAreaUsuario === '4') {
             const freidoras = await this.fixedAssetsService.obtenerFredioras(sucursal.id);
-            if (freidoras.length == 0) {
+            if (freidoras.length === 0) {
               this.messageService.add({
                 severity: 'warn',
                 summary: 'Warning',
                 detail: 'Se registró la visita pero no se encontraron freidoras en activos fijos',
                 life: 7000,
               });
+            } else {
+              await Promise.all(
+                freidoras.map((element) =>
+                  servicio.create({
+                    idSucursal: sucursal.id,
+                    idUsuario: idAnalista,
+                    fecha: this.fecha,
+                    participantesChat,
+                    idActivoFijo: element.id!,
+                    descripcion: element.descripcion,
+                    referencia: element.referencia,
+                  })
+                )
+              );
             }
-            freidoras.forEach(async (element) => {
-              await servicio.create({
+          } else if (idAreaUsuario !== '2') {
+            const participantesChatAv = this.armarParticipantesChat(
+              idAnalista,
+              sucursal.id,
+              [idAreaUsuario, '2']
+            );
+
+            await Promise.all([
+              servicio.create({
                 idSucursal: sucursal.id,
-                idUsuario: this.usuarioseleccionado!.id,
+                idUsuario: idAnalista,
                 fecha: this.fecha,
                 participantesChat,
-                idActivoFijo: element.id!,
-                descripcion: element.descripcion,
-                referencia: element.referencia,
-              });
-            });
-          } else if (this.usuario.idArea != '2') {
-            await servicio.create({
-              idSucursal: sucursal.id,
-              idUsuario: this.usuarioseleccionado!.id,
-              fecha: this.fecha,
-              participantesChat,
-            });
-            await this.registrarMantenimientoAudioVideo(sucursal, participantesChat);
+              }),
+              this.registrarMantenimientoAudioVideo(sucursal, participantesChatAv),
+            ]);
           }
         }
       }
@@ -249,11 +297,13 @@ export default class ContructorCalendarioPageComponent implements OnInit {
       this.registroDeGuardia = undefined;
       this.registroDeVisita = undefined;
       this.indicacionesVisitas = [];
-    } catch {
+    } catch (error) {
+      console.error('Error al guardar la visita:', error);
       this.showMessage('error', 'Error', 'Error al guardar');
+    } finally {
+      this.loading = false;
+      this.cdr.detectChanges();
     }
-    this.loading = false;
-    this.cdr.detectChanges();
   }
 
   async registrarMantenimientoAudioVideo(
@@ -318,33 +368,45 @@ export default class ContructorCalendarioPageComponent implements OnInit {
   }
 
   async actualizar(): Promise<void> {
+    if (!this.usuarioseleccionado) return;
+
     this.loading = true;
-    if (this.registroDeGuardia !== undefined) {
-      await this.documentService.deleteDocument('guardias', this.registroDeGuardia.id);
-    }
-
-    if (this.registroDeVisita !== undefined) {
-      const fechaVisita = this.datesHelper.getDate(this.registroDeVisita.fecha);
-      const servicio = this.mantenimientoFactory.getService(this.usuario.idArea);
-
-      for (const sucursal of this.registroDeVisita.sucursalesProgramadas) {
-        const temp = await servicio.obtenerMantenimientoVisitaPorFechaArea(
-          fechaVisita,
-          sucursal.id
-        );
-        temp.forEach(async (el: any) => await servicio.delete(el.id));
-
-        const tempAv = await this.maintenanceAvService.obtenerMantenimientoVisitaPorFechaArea(
-          fechaVisita,
-          sucursal.id
-        );
-        tempAv.forEach(async (el: any) => await this.maintenanceAvService.delete(el.id));
+    try {
+      if (this.registroDeGuardia !== undefined) {
+        await this.documentService.deleteDocument('guardias', this.registroDeGuardia.id);
       }
 
-      await this.documentService.deleteDocument('visitas_programadas', this.registroDeVisita.id);
-    }
+      if (this.registroDeVisita !== undefined) {
+        const fechaVisita = this.datesHelper.getDate(this.registroDeVisita.fecha);
+        const servicio = this.mantenimientoFactory.getService(this.usuario.idArea);
 
-    this.guardarVisita();
+        for (const sucursal of this.registroDeVisita.sucursalesProgramadas) {
+          if (sucursal.id == '-999' || sucursal.id == '-998') continue;
+
+          const [temp, tempAv] = await Promise.all([
+            servicio.obtenerMantenimientoVisitaPorFechaArea(new Date(fechaVisita), sucursal.id),
+            this.maintenanceAvService.obtenerMantenimientoVisitaPorFechaArea(
+              new Date(fechaVisita),
+              sucursal.id
+            ),
+          ]);
+
+          await Promise.all([
+            ...temp.map((el: any) => servicio.delete(el.id)),
+            ...tempAv.map((el: any) => this.maintenanceAvService.delete(el.id)),
+          ]);
+        }
+
+        await this.documentService.deleteDocument('visitas_programadas', this.registroDeVisita.id);
+      }
+
+      await this.guardarVisita();
+    } catch (error) {
+      console.error('Error al actualizar la visita:', error);
+      this.showMessage('error', 'Error', 'Error al actualizar');
+      this.loading = false;
+      this.cdr.detectChanges();
+    }
   }
 
   agregarActividad(texto: string): void {

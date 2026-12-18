@@ -3,7 +3,9 @@
   <div class="kpi-operational-col">
   <app-iconos-notificaciones-tickets
     [tickets]="tickets"
-    [mostrarTotales]="true">
+    [mostrarTotales]="true"
+    [filtroEstatusActivo]="filtroEstatusKpi"
+    (filtroEstatusChange)="aplicarFiltroEstatusKpi($event)">
   </app-iconos-notificaciones-tickets>
   </div>
   <div class="kpi-sla-col">
@@ -29,19 +31,21 @@
 </div>
 
 <app-tickets-empty-state
-  *ngIf="tickets.length === 0"
+  *ngIf="ticketsFiltrados.length === 0"
   [loading]="loading"
-  titulo="Sin tickets pendientes"
-  [descripcion]="nombreArea
-    ? 'Tu sucursal no tiene tickets activos en ' + nombreArea + ' en este momento.'
-    : 'Tu sucursal no tiene tickets activos en este momento.'"
-  [mostrarBotonCrear]="!loading"
+  [titulo]="filtroEstatusKpi ? 'Sin tickets en este estatus' : 'Sin tickets pendientes'"
+  [descripcion]="filtroEstatusKpi
+    ? 'No hay tickets en este estatus actualmente. Haz clic en Totales para ver todos.'
+    : (nombreArea
+      ? 'Tu sucursal no tiene tickets activos en ' + nombreArea + ' en este momento.'
+      : 'Tu sucursal no tiene tickets activos en este momento.')"
+  [mostrarBotonCrear]="!loading && !filtroEstatusKpi"
   (crearTicketClick)="onClickGenerarTicket(false)">
 </app-tickets-empty-state>
 
-<div *ngIf="tickets.length > 0" class="p-1 mt-3">
+<div *ngIf="ticketsFiltrados.length > 0" class="p-1 mt-3">
   <div class="m-0 pb-4" style="background-color: transparent">
-    <app-acordeon-tickets-por-prioridad [tickets]="tickets"
+    <app-acordeon-tickets-por-prioridad [tickets]="ticketsFiltrados"
       (clickEvent)="abrirModalDetalleTicket($event)"></app-acordeon-tickets-por-prioridad>
   </div>
 </div>

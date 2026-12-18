@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AccordionModule } from 'primeng/accordion';
 import { Ticket } from '../../models/ticket.model';
+import { FiltroEstatusKpi } from '../iconos-notificaciones-tickets/iconos-notificaciones-tickets.component';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { TablaDispositivosSucursalComponent } from '../../../mantenimientos/components/tabla-dispositivos-sucursal/tabla-dispositivos-sucursal.component';
@@ -34,6 +35,7 @@ export class AcordeonTicketsPorUsuarioComponent implements OnInit, OnDestroy {
   @Input() sucursales: Sucursal[] = [];
   @Input() idArea: string = '';
   @Input() agruparPorPrioridad: boolean = false;
+  @Input() filtroEstatus: FiltroEstatusKpi = null;
   
   usuario: Usuario | any;
   mostrarRadiografiaMap: { [idSucursal: string]: boolean } = {};
@@ -93,7 +95,10 @@ export class AcordeonTicketsPorUsuarioComponent implements OnInit, OnDestroy {
   }
 
   contarTickets(idSucursal: number | any): number {
-    return this.tickets.filter((x) => x.idSucursal == idSucursal && x.idEstatusTicket != '3').length;
+    if (this.filtroEstatus === '3') {
+      return this.tickets.filter((x) => x.idSucursal == idSucursal && String(x.idEstatusTicket) === '3').length;
+    }
+    return this.tickets.filter((x) => x.idSucursal == idSucursal && String(x.idEstatusTicket) !== '3').length;
   }
 
   obtenerColorTexto(value: number): string {
@@ -144,6 +149,12 @@ export class AcordeonTicketsPorUsuarioComponent implements OnInit, OnDestroy {
     if (this.usuarioAgrupacion?.idRol === '7') {
       sucursalesFiltradas = sucursalesFiltradas.filter(sucursal =>
         this.tickets.some(tk => String(tk.idSucursal) === String(sucursal.id))
+      );
+    }
+
+    if (this.filtroEstatus) {
+      sucursalesFiltradas = sucursalesFiltradas.filter(sucursal =>
+        this.contarTickets(sucursal.id) > 0
       );
     }
 

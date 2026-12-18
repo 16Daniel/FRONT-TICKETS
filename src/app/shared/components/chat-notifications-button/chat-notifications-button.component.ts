@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 import { Subscription } from 'rxjs';
@@ -8,14 +8,14 @@ import { MensajesPendientesService } from '../../services/mensajes-pendientes.se
 import { ChatVisitaDialogComponent } from '../../../mantenimientos/dialogs/chat-visita-dialog/chat-visita-dialog.component';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { TicketsService } from '../../../tickets/services/tickets.service';
-import { MantenimientoFactoryService } from '../../../mantenimientos/services/maintenance-factory.service';
 import { ShoppingService } from '../../../pagos/services/shopping.service';
 import { Ticket } from '../../../tickets/models/ticket.model';
-import { MensajePendiente } from '../../interfaces/mensajes-pendientes.model';
+import {
+  MensajePendiente,
+  obtenerIdAreaPorTipoOrigen,
+} from '../../interfaces/mensajes-pendientes.model';
 import { AdminComprasChatDialogComponent } from '../../../pagos/dialogs/admin-compras-chat-dialog/admin-compras-chat-dialog.component';
-import { MantenimientosSistemasService } from '../../../mantenimientos/services/mantenimientos-sistemas.service';
 import { ChatVisitaAvDialogComponent } from '../../../mantenimientos/dialogs/chat-visita-av-dialog/chat-visita-av-dialog.component';
-import { MaintenanceAvService } from '../../../mantenimientos/services/maintenance-av.service';
 import { DetalleTicketDialogComponent } from '../../../tickets/dialogs/detalle-ticket-dialog/detalle-ticket-dialog.component';
 
 @Component({
@@ -27,24 +27,27 @@ import { DetalleTicketDialogComponent } from '../../../tickets/dialogs/detalle-t
     ChatVisitaDialogComponent,
     AdminComprasChatDialogComponent,
     ChatVisitaAvDialogComponent,
-    DetalleTicketDialogComponent
+    DetalleTicketDialogComponent,
   ],
   providers: [MessageService],
   templateUrl: './chat-notifications-button.component.html',
-  styleUrl: './chat-notifications-button.component.scss'
+  styleUrl: './chat-notifications-button.component.scss',
 })
-export class ChatNotificationsButtonComponent implements OnInit {
+export class ChatNotificationsButtonComponent implements OnInit, OnDestroy {
+  readonly limiteLeidos = 10;
+
   usuario!: Usuario;
   notificaciones: MensajePendiente[] = [];
+  notificacionesLeidas: MensajePendiente[] = [];
   showNotifications = false;
   idArea!: string;
 
+  private notificacionesSub?: Subscription;
   private ticketSub?: Subscription;
-  private mantenimientoSub?: Subscription;
   private comprasSub?: Subscription;
 
   ticket!: Ticket;
-  mantenimiento!: any;
+  idMantenimientoSeleccionado?: string;
   compra!: any;
 
   mostrarModalChatTicket: boolean = false;
@@ -56,45 +59,65 @@ export class ChatNotificationsButtonComponent implements OnInit {
     private mensajesPendientesService: MensajesPendientesService,
     private ticketsService: TicketsService,
     private cdr: ChangeDetectorRef,
-    private mantenimientoFactory: MantenimientoFactoryService,
-    private shopingService: ShoppingService,
-    private mantenimientosSistemasService: MantenimientosSistemasService,
-    private maintenanceAvService: MaintenanceAvService,
+    private shopingService: ShoppingService
   ) {
     this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!);
   }
 
   ngOnInit(): void {
-    this.mensajesPendientesService
-      .obtenerPendientesPorUsuario(this.usuario.id)
-      .subscribe(pendientes => {
+    if (!this.usuario?.id) return;
+
+    this.notificacionesSub = this.mensajesPendientesService
+      .obtenerBandejaPorUsuario(this.usuario.id, this.limiteLeidos)
+      .subscribe(({ pendientes, leidos }) => {
         this.notificaciones = pendientes;
+        this.notificacionesLeidas = leidos;
         this.cdr.detectChanges();
       });
   }
 
-  toggleNotifications() {
+  ngOnDestroy(): void {
+    this.notificacionesSub?.unsubscribe();
+    this.ticketSub?.unsubscribe();
+    this.comprasSub?.unsubscribe();
+  }
+
+  toggleNotifications(): void {
     this.showNotifications = !this.showNotifications;
   }
 
   @HostListener('document:click', ['$event'])
-  clickOutside(event: Event) {
+  clickOutside(event: Event): void {
     const target = event.target as HTMLElement;
     if (!target.closest('.notification-wrapper')) {
       this.showNotifications = false;
     }
   }
 
-  seleccionarNotificacion(item: MensajePendiente) {
+  obtenerFecha(ts: any): Date | null {
+    if (!ts) return null;
+    if (ts instanceof Date) return isNaN(ts.getTime()) ? null : ts;
+    if (typeof ts?.toDate === 'function') return ts.toDate();
+    if (typeof ts?.seconds === 'number') return new Date(ts.seconds * 1000);
+    const parsed = new Date(ts);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  seleccionarNotificacion(item: MensajePendiente): void {
     this.showNotifications = false;
-    switch (item.tipoOrigen) {
+    const origen = item.tipoOrigen as string;
+
+    switch (origen) {
       case 'Tickets':
         this.abrirChatTicket(item.idOrigen);
         break;
 
       case 'Sistemas':
       case 'AudioVideo':
-        this.abrirChatMantenimiento(item.idOrigen, item.tipoOrigen)
+      case 'Mantenimiento':
+      case 'Cadena de suministro':
+      case '6x6':
+        this.abrirChatMantenimiento(item.idOrigen, origen);
         break;
 
       case 'Compras':
@@ -107,80 +130,62 @@ export class ChatNotificationsButtonComponent implements OnInit {
     }
   }
 
-  abrirChatTicket(id: string) {
+  abrirChatTicket(id: string): void {
     this.ticketSub?.unsubscribe();
 
-    this.ticketSub = this.ticketsService.getById(id).subscribe(ticket => {
+    this.ticketSub = this.ticketsService.getById(id).subscribe((ticket) => {
       this.ticket = ticket;
       this.mostrarModalChatTicket = true;
       this.cdr.detectChanges();
     });
   }
 
-  cerrarChatTicket() {
+  cerrarChatTicket(): void {
     this.ticketSub?.unsubscribe();
     this.mostrarModalChatTicket = false;
   }
 
-  abrirChatMantenimiento(id: string, tipoOrigen: string) {
-    this.mantenimientoSub?.unsubscribe();
+  abrirChatMantenimiento(id: string, tipoOrigen: string): void {
+    this.cerrarChatMantenimiento();
+    this.idMantenimientoSeleccionado = id;
 
     if (tipoOrigen === 'AudioVideo') {
-      this.mantenimientoSub = this.maintenanceAvService.getById(id).subscribe((mantenimiento: any) => {
-        this.mantenimiento = mantenimiento;
-        this.mostrarModalChatMantenimientoAV = true;
-        this.cdr.detectChanges();
-      });
+      this.mostrarModalChatMantenimientoAV = true;
+    } else {
+      this.idArea = obtenerIdAreaPorTipoOrigen(tipoOrigen);
+      this.mostrarModalChatMantenimiento = true;
     }
-    else {
-      switch (tipoOrigen) {
-        case 'Sistemas':
-          this.idArea = '1';
-          break;
-        case 'AudioVideo':
-          this.idArea = '2';
-          break;
-        case '6x6':
-          this.idArea = '4';
-          break;
-      }
 
-      const servicio = this.mantenimientoFactory.getService(this.idArea);
-      this.mantenimientoSub = servicio.getById(id).subscribe((mantenimiento: any) => {
-        this.mantenimiento = mantenimiento;
-        this.mostrarModalChatMantenimiento = true;
-        this.cdr.detectChanges();
-      });
-    }
+    this.cdr.detectChanges();
   }
 
-  cerrarChatMantenimiento() {
-    this.mantenimientoSub?.unsubscribe();
+  cerrarChatMantenimiento(): void {
+    this.idMantenimientoSeleccionado = undefined;
     this.mostrarModalChatMantenimiento = false;
     this.mostrarModalChatMantenimientoAV = false;
   }
 
-  abrirChatPagos(id: string) {
+  abrirChatPagos(id: string): void {
     this.comprasSub?.unsubscribe();
 
-    this.comprasSub = this.shopingService.getPagoById(id).subscribe(pago => {
+    this.comprasSub = this.shopingService.getPagoById(id).subscribe((pago) => {
       this.compra = pago;
       this.mostrarModalChatCompra = true;
       this.cdr.detectChanges();
     });
   }
 
-  abrirChatCompras(id: string) {
+  abrirChatCompras(id: string): void {
     this.comprasSub?.unsubscribe();
 
-    this.comprasSub = this.shopingService.getCompraById(id).subscribe(compra => {
+    this.comprasSub = this.shopingService.getCompraById(id).subscribe((compra) => {
       this.compra = compra;
       this.mostrarModalChatCompra = true;
       this.cdr.detectChanges();
     });
   }
 
-  cerrarChatCompras() {
+  cerrarChatCompras(): void {
     this.comprasSub?.unsubscribe();
     this.mostrarModalChatCompra = false;
   }

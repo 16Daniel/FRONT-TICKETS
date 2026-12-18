@@ -134,6 +134,15 @@ export class TablaMantenimientosMantenimientoComponent {
     this.mostrarModalChat = true;
   }
 
+  obtenerAreaChatMantenimiento(): string {
+    const idSoporte = this.mantenimientoSeleccionado?.idUsuarioSoporte;
+    const responsable = idSoporte
+      ? this.usuariosHelp?.find((u) => u.id == idSoporte)
+      : undefined;
+    const area = String(responsable?.idArea ?? this.usuario?.idArea ?? '4').trim();
+    return area === '20' ? '20' : '4';
+  }
+
   verificarChatNoLeido(mantenimiento: MantenimientoMtto) {
     if (!mantenimiento.participantesChat)
       mantenimiento.participantesChat = [];

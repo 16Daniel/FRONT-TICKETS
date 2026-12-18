@@ -1,5 +1,6 @@
 import { Observable } from "rxjs";
 import { CreateMantenimientoDto } from "./create-mantenimeinto.interface";
+import { ParticipanteChat } from "../../shared/interfaces/participante-chat.model";
 
 export interface IMantenimientoService {
   create(data: CreateMantenimientoDto): Promise<void>;
@@ -17,7 +18,8 @@ export interface IMantenimientoService {
   updateLastCommentRead(
     idMantenimiento: string,
     idUsuario: string,
-    ultimoComentarioLeido: number
+    ultimoComentarioLeido: number,
+    participantesActuales?: ParticipanteChat[]
   ): Promise<void>;
   getMantenimientosPorSucursalYFecha(idsSucursales: string[], fecha: Date): Observable<any[]>;
 }

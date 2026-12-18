@@ -1,15 +1,15 @@
 <div class="notification-wrapper">
   <!-- Notification Trigger Button -->
-  <button 
-    type="button" 
-    class="notification-trigger-btn" 
+  <button
+    type="button"
+    class="notification-trigger-btn"
     [class.active]="showNotifications"
     (click)="toggleNotifications()"
     aria-label="Notificaciones de chat"
     [attr.aria-expanded]="showNotifications">
     <div class="trigger-icon-container">
       <i class="pi pi-comments trigger-icon"></i>
-      <span *ngIf="notificaciones?.length" class="notification-badge">{{ notificaciones.length }}</span>
+      <span *ngIf="notificaciones.length" class="notification-badge">{{ notificaciones.length }}</span>
     </div>
     <span class="trigger-label">Mensajes</span>
   </button>
@@ -18,34 +18,95 @@
   <div class="notification-dropdown" *ngIf="showNotifications" (click)="$event.stopPropagation()">
     <div class="dropdown-header">
       <div class="header-title">
-        <i class="pi pi-bell"></i>
-        <span>Notificaciones</span>
+        <i class="pi pi-comments"></i>
+        <span>Notificaciones de Chat</span>
       </div>
-      <span class="count-badge" *ngIf="notificaciones?.length">{{ notificaciones.length }} nuevas</span>
+      <span class="count-badge" [class.count-badge-zero]="!notificaciones.length">
+        {{ notificaciones.length }} nuevas
+      </span>
     </div>
 
-    <div *ngIf="!notificaciones?.length" class="empty-state">
+    <div *ngIf="!notificaciones.length && !notificacionesLeidas.length" class="empty-state">
       <i class="pi pi-inbox empty-icon"></i>
-      <span class="empty-text">No tienes mensajes pendientes</span>
+      <span class="empty-text">No tienes mensajes recientes</span>
     </div>
 
-    <ul *ngIf="notificaciones?.length" class="notification-list">
-      <li *ngFor="let item of notificaciones" (click)="seleccionarNotificacion(item)" class="notification-item">
-        <div class="item-icon-wrapper">
-          <i class="pi pi-comments"></i>
+    <div class="dropdown-scroll-body" *ngIf="notificaciones.length || notificacionesLeidas.length">
+      <!-- Sección: No leídas -->
+      <section class="notification-section">
+        <div class="section-header">
+          <span class="section-title">Nuevas</span>
+          <span class="section-meta">{{ notificaciones.length }}</span>
         </div>
-        <div class="item-content">
-          <span class="item-title">Nuevo mensaje en <strong>{{ item.tipoOrigen }}</strong></span>
-          <span class="item-author">
-            <i class="pi pi-user"></i> {{ item.nombreRemitente }}
-          </span>
+
+        <p *ngIf="!notificaciones.length" class="section-empty">
+          No tienes mensajes pendientes por leer.
+        </p>
+
+        <ul *ngIf="notificaciones.length" class="notification-list">
+          <li
+            *ngFor="let item of notificaciones"
+            (click)="seleccionarNotificacion(item)"
+            class="notification-item unread-item">
+            <div class="item-icon-wrapper">
+              <i class="pi pi-comments"></i>
+              <span class="unread-dot"></span>
+            </div>
+            <div class="item-content">
+              <span class="item-title">
+                Nuevo mensaje en <strong>{{ item.tipoOrigen }}</strong>
+              </span>
+              <span class="item-preview" *ngIf="item.mensaje">{{ item.mensaje }}</span>
+              <div class="item-meta-row">
+                <span class="item-author">
+                  <i class="pi pi-user"></i> {{ item.nombreRemitente }}
+                </span>
+                <time class="item-time" *ngIf="obtenerFecha(item.timestamp) as fecha">
+                  {{ fecha | date: 'dd/MM hh:mm a' }}
+                </time>
+              </div>
+            </div>
+            <i class="pi pi-chevron-right item-arrow"></i>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Sección: Últimos 10 leídos -->
+      <section class="notification-section read-section" *ngIf="notificacionesLeidas.length">
+        <div class="section-header">
+          <span class="section-title">Vistos recientemente</span>
+          <span class="section-meta">Últimos {{ notificacionesLeidas.length }}</span>
         </div>
-        <i class="pi pi-chevron-right item-arrow"></i>
-      </li>
-    </ul>
+
+        <ul class="notification-list">
+          <li
+            *ngFor="let item of notificacionesLeidas"
+            (click)="seleccionarNotificacion(item)"
+            class="notification-item read-item">
+            <div class="item-icon-wrapper read-icon">
+              <i class="pi pi-check-circle"></i>
+            </div>
+            <div class="item-content">
+              <span class="item-title">
+                Mensaje en <strong>{{ item.tipoOrigen }}</strong>
+              </span>
+              <span class="item-preview" *ngIf="item.mensaje">{{ item.mensaje }}</span>
+              <div class="item-meta-row">
+                <span class="item-author">
+                  <i class="pi pi-user"></i> {{ item.nombreRemitente }}
+                </span>
+                <time class="item-time" *ngIf="obtenerFecha(item.timestamp) as fecha">
+                  {{ fecha | date: 'dd/MM hh:mm a' }}
+                </time>
+              </div>
+            </div>
+            <i class="pi pi-chevron-right item-arrow"></i>
+          </li>
+        </ul>
+      </section>
+    </div>
   </div>
 </div>
-
 
 <!-- Chats -->
 <app-detalle-ticket-dialog *ngIf="mostrarModalChatTicket" [showModalTicketDetail]="mostrarModalChatTicket"
@@ -53,11 +114,11 @@
 </app-detalle-ticket-dialog>
 
 <app-chat-visita-dialog *ngIf="mostrarModalChatMantenimiento" [mostrarModal]="mostrarModalChatMantenimiento"
-  [idMnatenimiento]="mantenimiento?.id" [idArea]="idArea" (closeEvent)="cerrarChatMantenimiento()">
+  [idMnatenimiento]="idMantenimientoSeleccionado" [idArea]="idArea" (closeEvent)="cerrarChatMantenimiento()">
 </app-chat-visita-dialog>
 
 <app-chat-visita-av-dialog *ngIf="mostrarModalChatMantenimientoAV"
-  [mostrarModal]="mostrarModalChatMantenimientoAV" [idMnatenimiento]="mantenimiento?.id"
+  [mostrarModal]="mostrarModalChatMantenimientoAV" [idMnatenimiento]="idMantenimientoSeleccionado"
   (closeEvent)="cerrarChatMantenimiento()">
 </app-chat-visita-av-dialog>
 

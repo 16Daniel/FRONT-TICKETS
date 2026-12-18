@@ -23,7 +23,7 @@ import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { ComprasService } from '../../../compras/services/compras.service';
 import { CrearTicketDialogComponent } from '../../dialogs/crear-ticket-dialog/crear-ticket-dialog.component';
 import { SolicitarCompraDialogComponent } from '../../../compras/dialogs/solicitar-compra-dialog/solicitar-compra-dialog.component';
-import { IconosNotificacionesTicketsComponent } from '../iconos-notificaciones-tickets/iconos-notificaciones-tickets.component';
+import { FiltroEstatusKpi, IconosNotificacionesTicketsComponent } from '../iconos-notificaciones-tickets/iconos-notificaciones-tickets.component';
 import { TarjetaRendimientoSlaComponent, TotalesSlaDashboard } from '../tarjeta-rendimiento-sla/tarjeta-rendimiento-sla.component';
 import { AcordeonTicketsPorPrioridadComponent } from '../acordeon-tickets-por-prioridad/acordeon-tickets-por-prioridad.component';
 import { TicketsEmptyStateComponent } from '../tickets-empty-state/tickets-empty-state.component';
@@ -79,6 +79,7 @@ export class TicketsTabComponent implements OnInit, OnDestroy {
   todasSucursales: Sucursal[] = [];
   compras: Compra[] = [];
   agruparPorPrioridad: boolean = false;
+  filtroEstatusKpi: FiltroEstatusKpi = null;
 
   constructor(
     public cdr: ChangeDetectorRef,
@@ -132,7 +133,6 @@ export class TicketsTabComponent implements OnInit, OnDestroy {
             data.length > this.todosLosTickets.length &&
             !this.paginaCargaPrimeraVez
           ) {
-            this.tickets = data;
             this.todosLosTickets = data;
             this.ultimoNuevoTicket = ticketMasReciente;
             const nombreSucursal =
@@ -143,10 +143,10 @@ export class TicketsTabComponent implements OnInit, OnDestroy {
             this.showMessage('info', 'NUEVO TICKET ASIGNADO', 'SUCURSAL: ' + nombreSucursal, 100000);
           }
           else {
-            this.tickets = data;
             this.todosLosTickets = data;
           }
 
+          this.aplicarFiltrosVista();
           this.actualizarSucursalesVisibles();
           this.paginaCargaPrimeraVez = false;
           this.loading = false;
@@ -179,6 +179,22 @@ export class TicketsTabComponent implements OnInit, OnDestroy {
     return this.tickets.filter(ticket =>
       this.sucursales.some(sucursal => String(sucursal.id) === String(ticket.idSucursal))
     );
+  }
+
+  aplicarFiltroEstatusKpi(estatus: FiltroEstatusKpi): void {
+    this.filtroEstatusKpi = estatus;
+    this.aplicarFiltrosVista();
+    this.cdr.detectChanges();
+  }
+
+  private aplicarFiltrosVista(): void {
+    if (this.filtroEstatusKpi) {
+      this.tickets = this.todosLosTickets.filter(
+        (t) => String(t.idEstatusTicket) === this.filtroEstatusKpi
+      );
+    } else {
+      this.tickets = [...this.todosLosTickets];
+    }
   }
 
   cambiarAgrupacionPorPrioridad(agrupar: boolean): void {
@@ -244,7 +260,7 @@ export class TicketsTabComponent implements OnInit, OnDestroy {
     );
 
     const idsSucursalesDeTickets = new Set(
-      this.tickets.map((t) => String(t.idSucursal))
+      this.todosLosTickets.map((t) => String(t.idSucursal))
     );
 
     this.sucursales = this.todasSucursales.filter(
