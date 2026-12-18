@@ -64,7 +64,12 @@ export class TicketTabDetallesComponent implements OnInit, OnChanges {
 
   get esAdmin(): boolean {
     const rol = String(this.usuario?.idRol ?? '').trim();
-    return rol === '1' || rol === '5';
+    return ['1', '3', '5'].includes(rol);
+  }
+
+  get puedeEditarEstatusYAsistencia(): boolean {
+    const rol = String(this.usuario?.idRol ?? '').trim();
+    return ['1', '3', '5', '11'].includes(rol);
   }
 
   get estatusTicketsOpciones(): any[] {
@@ -82,7 +87,7 @@ export class TicketTabDetallesComponent implements OnInit, OnChanges {
   }
 
   async actualizarEstatus(idEstatusTicket: string): Promise<void> {
-    if (!this.ticket) return;
+    if (!this.puedeEditarEstatusYAsistencia || !this.ticket) return;
 
     if (String(idEstatusTicket) === '8') {
       const mitigacion = await this.helper.mostrarSwalMitigacion();
@@ -188,7 +193,7 @@ export class TicketTabDetallesComponent implements OnInit, OnChanges {
   }
 
   actualizarTipoSoporte(idTipoSoporte: string): void {
-    if (!this.ticket) return;
+    if (!this.puedeEditarEstatusYAsistencia || !this.ticket) return;
     this.ticketsService
       .update(this.ticket)
       .then(async () => {

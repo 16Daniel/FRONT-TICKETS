@@ -136,8 +136,9 @@ export class TicketAccionesBarComponent implements OnInit, OnDestroy {
   }
 
   get showBtnValidacionAdmin(): boolean {
+    const rol = String(this.usuario?.idRol ?? '').trim();
     return (
-      (this.usuario?.idRol === '1' || this.usuario?.idRol === '5') &&
+      (rol === '1' || rol === '3' || rol === '5') &&
       this.ticket?.idEstatusTicket === '3' &&
       !this.ticket?.validacionAdmin
     );
