@@ -9,17 +9,21 @@ import {
   deleteDoc,
   query,
   where,
+  getDoc,
   getDocs,
   onSnapshot,
   orderBy,
   limit,
-  arrayUnion,
 } from '@angular/fire/firestore';
 import { Timestamp } from '@angular/fire/firestore';
 import { combineLatest, Observable, of } from 'rxjs';
 import { IMantenimientoService } from '../interfaces/manteinance.interface';
 import { MantenimientoSys } from '../models/mantenimiento-sys.model';
 import { CreateMantenimientoDto } from '../interfaces/create-mantenimeinto.interface';
+import {
+  ParticipanteChat,
+  actualizarLecturaParticipante,
+} from '../../shared/interfaces/participante-chat.model';
 
 @Injectable({
   providedIn: 'root',
@@ -346,19 +350,34 @@ export class MantenimientosSistemasService implements IMantenimientoService {
     }));
   }
 
-  updateLastCommentRead(
+  async updateLastCommentRead(
     idMantenimiento: string,
     idUsuario: string,
-    ultimoComentarioLeido: number
-  ) {
-    const ticketRef = doc(this.firestore, `${this.pathName}/${idMantenimiento}`);
+    ultimoComentarioLeido: number,
+    participantesActuales?: ParticipanteChat[]
+  ): Promise<void> {
+    if (!idMantenimiento || !idUsuario) return;
 
-    // Actualizar el índice del último comentario leído para un participante
-    return updateDoc(ticketRef, {
-      participantesChat: arrayUnion({
-        idUsuario,
-        ultimoComentarioLeido,
-      }),
+    const ticketRef = doc(this.firestore, `${this.pathName}/${idMantenimiento}`);
+    let origen = participantesActuales;
+
+    if (!origen) {
+      const snap = await getDoc(ticketRef);
+      if (!snap.exists()) return;
+      origen = (snap.data()?.['participantesChat'] as ParticipanteChat[]) ?? [];
+    }
+
+    const { participantes, cambio } = actualizarLecturaParticipante(
+      origen,
+      idUsuario,
+      ultimoComentarioLeido,
+      false
+    );
+
+    if (!cambio) return;
+
+    await updateDoc(ticketRef, {
+      participantesChat: participantes,
     });
   }
 }

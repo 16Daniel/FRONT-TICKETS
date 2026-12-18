@@ -1,9 +1,13 @@
 import { Injectable } from '@angular/core';
-import { addDoc, arrayUnion, collection, collectionData, deleteDoc, doc, Firestore, getDocs, limit, onSnapshot, orderBy, query, Timestamp, updateDoc, where } from '@angular/fire/firestore';
+import { addDoc, collection, collectionData, deleteDoc, doc, Firestore, getDoc, getDocs, limit, onSnapshot, orderBy, query, Timestamp, updateDoc, where } from '@angular/fire/firestore';
 import { combineLatest, forkJoin, from, map, Observable, of } from 'rxjs';
 import { IMantenimientoService } from '../interfaces/manteinance.interface';
 import { MantenimientoAudioVideo } from '../models/mantenimiento-audio-video.model';
 import { CreateMantenimientoDto } from '../interfaces/create-mantenimeinto.interface';
+import {
+  ParticipanteChat,
+  actualizarLecturaParticipante,
+} from '../../shared/interfaces/participante-chat.model';
 
 @Injectable({
   providedIn: 'root'
@@ -356,19 +360,34 @@ export class MaintenanceAvService implements IMantenimientoService {
     }));
   }
 
-  updateLastCommentRead(
+  async updateLastCommentRead(
     idMantenimiento: string,
     idUsuario: string,
-    ultimoComentarioLeido: number
-  ) {
-    const ticketRef = doc(this.firestore, `${this.pathName}/${idMantenimiento}`);
+    ultimoComentarioLeido: number,
+    participantesActuales?: ParticipanteChat[]
+  ): Promise<void> {
+    if (!idMantenimiento || !idUsuario) return;
 
-    // Actualizar el índice del último comentario leído para un participante
-    return updateDoc(ticketRef, {
-      participantesChat: arrayUnion({
-        idUsuario,
-        ultimoComentarioLeido,
-      }),
+    const ticketRef = doc(this.firestore, `${this.pathName}/${idMantenimiento}`);
+    let origen = participantesActuales;
+
+    if (!origen) {
+      const snap = await getDoc(ticketRef);
+      if (!snap.exists()) return;
+      origen = (snap.data()?.['participantesChat'] as ParticipanteChat[]) ?? [];
+    }
+
+    const { participantes, cambio } = actualizarLecturaParticipante(
+      origen,
+      idUsuario,
+      ultimoComentarioLeido,
+      false
+    );
+
+    if (!cambio) return;
+
+    await updateDoc(ticketRef, {
+      participantesChat: participantes,
     });
   }
 }

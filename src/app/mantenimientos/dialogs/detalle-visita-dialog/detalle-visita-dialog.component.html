@@ -29,7 +29,7 @@
       [mantenimientos]="mantenimientosDelDiaAV" [usuariosHelp]="usuariosHelp"
       (clickEvent)="abrirModalDetalleMantenimiento($event)" [mostrarChat]="true"></tabla-mantenimientos-audio-video>
 
-    <app-tabla-mantenimientos-mantenimiento *ngIf="usuarioSeleccionado.idArea == '4'"
+    <app-tabla-mantenimientos-mantenimiento *ngIf="usuarioSeleccionado.idArea == '4' || usuarioSeleccionado.idArea == '20'"
       [mantenimientos]="mantenimientosDelDia" [usuariosHelp]="usuariosHelp"
       (clickEvent)="abrirModalDetalleMantenimiento($event)"
       [mostrarChat]="true"></app-tabla-mantenimientos-mantenimiento>
