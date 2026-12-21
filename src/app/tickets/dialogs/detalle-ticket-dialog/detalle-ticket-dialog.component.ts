@@ -244,7 +244,7 @@ export class DetalleTicketDialogComponent implements OnInit, OnChanges, OnDestro
 
   get puedeCambiarResponsable(): boolean {
     const rol = String(this.usuario?.idRol ?? '').trim();
-    return rol === '1' || rol === '5';
+    return ['1', '3', '5', '9', '11'].includes(rol);
   }
 
   async onClickCambiarResponsable(): Promise<void> {

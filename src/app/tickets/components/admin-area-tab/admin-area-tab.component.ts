@@ -5,7 +5,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
-import { catchError, combineLatest, map, of, Subscription, switchMap } from 'rxjs';
+import { catchError, combineLatest, distinctUntilChanged, map, of, Subscription, switchMap } from 'rxjs';
 import Swal from 'sweetalert2';
 
 import { AcordeonTicketsPorSucursalComponent } from '../../../tickets/components/acordeon-tickets-por-sucursal/acordeon-tickets-por-sucursal.component';
@@ -301,9 +301,37 @@ export class AdminAreaTabComponent implements OnInit, OnDestroy {
       text: 'Espere por favor...'
     });
 
-    this.subscripcionTicket = this.ticketsService.getByArea(this.idArea).subscribe({
-      next: (data) => {
-        this.tickets = data;
+    const incluirPorValidarAdmin$ = this.areasService.areas$.pipe(
+      map((areas) => {
+        if (this.esVistaGlobal) {
+          const activas = areas.filter(a => a.activarTickets === true && !a.eliminado);
+          return activas.length === 0 || activas.some(a => a.validarAutomaticamenteAlFinalizar !== true);
+        }
+        const areaActual = areas.find(a => String(a.id) === String(this.idArea));
+        return areaActual?.validarAutomaticamenteAlFinalizar !== true;
+      }),
+      distinctUntilChanged()
+    );
+
+    const tickets$ = incluirPorValidarAdmin$.pipe(
+      switchMap((incluirPorValidarAdmin) =>
+        this.ticketsService.getByArea(this.idArea, incluirPorValidarAdmin)
+      )
+    );
+
+    this.subscripcionTicket?.unsubscribe();
+    this.subscripcionTicket = combineLatest([tickets$, this.areasService.areas$]).subscribe({
+      next: ([data, areas]) => {
+        const areasAutoValidadas = new Set(
+          areas
+            .filter(a => a.validarAutomaticamenteAlFinalizar === true)
+            .map(a => String(a.id))
+        );
+
+        this.tickets = data.filter(
+          (ticket) =>
+            !(String(ticket.idEstatusTicket) === '3' && areasAutoValidadas.has(String(ticket.idArea)))
+        );
         this.tickets.sort((a, b) => {
           const scoreA = (a as any).score || (((a as any).criticidad && (a as any).urgencia) ? (a as any).criticidad * (a as any).urgencia : 4);
           const scoreB = (b as any).score || (((b as any).criticidad && (b as any).urgencia) ? (b as any).criticidad * (b as any).urgencia : 4);
