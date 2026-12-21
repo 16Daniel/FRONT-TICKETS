@@ -34,5 +34,12 @@ export const GRUPO_PERMISOS_ACEITES: GrupoMenuPermiso = {
       icono: 'bx bx-droplet',
       permisoVista: 'aceites.control.ver',
     },
+    {
+      idMenu: 'aceites_reporte_aceite',
+      titulo: 'Reporte de aceite',
+      ruta: '/main/reporte-aceite',
+      icono: 'bx bx-bar-chart-alt-2',
+      permisoVista: 'aceites.reporte.ver',
+    },
   ],
 };

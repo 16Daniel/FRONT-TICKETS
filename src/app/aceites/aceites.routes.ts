@@ -38,6 +38,13 @@ export const ACEITES_MAIN_ROUTES: Routes = [
     loadComponent: () =>
       import('./pages/captura-inventario-diario-page/captura-inventario-diario-page.component'),
   },
+  {
+    path: 'reporte-aceite',
+    title: 'Reporte de recolección de aceite',
+    canActivate: [permissionGuard('aceites.reporte.ver')],
+    loadComponent: () =>
+      import('./pages/reporte-aceite-page/reporte-aceite-page.component'),
+  },
 ];
 
 export default ACEITES_MAIN_ROUTES;

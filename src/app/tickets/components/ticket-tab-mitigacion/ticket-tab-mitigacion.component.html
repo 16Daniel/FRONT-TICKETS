@@ -11,6 +11,67 @@
     <p class="m-0" style="font-size: 0.9rem; font-weight: 600;">Sin información de mitigación registrada</p>
   </div>
 
+  <!-- Contador de Tiempo de Mitigación -->
+  <div
+    *ngIf="ultimaMitigacion"
+    class="mitigacion-timer-card d-flex align-items-center gap-3 p-3 mb-3"
+    [ngClass]="{
+      'timer-vencida': metricasMitigacion.vencida,
+      'timer-alerta': !metricasMitigacion.vencida && (!metricasMitigacion.tieneDatosMitigacion || metricasMitigacion.porcentaje >= 70),
+      'timer-en-tiempo': !metricasMitigacion.vencida && metricasMitigacion.tieneDatosMitigacion && metricasMitigacion.porcentaje < 70
+    }">
+    <div class="flex-shrink-0">
+      <app-ticket-mitigacion-gauge
+        [ticket]="ticket"
+        [mitigacion]="ultimaMitigacion"
+        [size]="56">
+      </app-ticket-mitigacion-gauge>
+    </div>
+
+    <div class="flex-grow-1 min-w-0">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+        <span class="timer-status-pill">
+          <i class="bx" [ngClass]="metricasMitigacion.vencida ? 'bx-error-circle' : 'bx-time-five'"></i>
+          {{ metricasMitigacion.estadoEtiqueta }}
+        </span>
+        <span *ngIf="metricasMitigacion.tieneDatosMitigacion" class="timer-porcentaje">
+          {{ metricasMitigacion.porcentaje }}% consumido
+        </span>
+      </div>
+
+      <div class="timer-headline mb-2" *ngIf="metricasMitigacion.tieneDatosMitigacion; else sinFechaPropuestaTpl">
+        <ng-container *ngIf="!metricasMitigacion.vencida; else mitigacionVencidaTpl">
+          <span class="timer-headline-label">Tiempo restante:</span>
+          <strong class="timer-headline-value">{{ metricasMitigacion.restanteTexto }}</strong>
+        </ng-container>
+        <ng-template #mitigacionVencidaTpl>
+          <span class="timer-headline-label">Vencida hace:</span>
+          <strong class="timer-headline-value">{{ metricasMitigacion.vencidoTexto }}</strong>
+        </ng-template>
+      </div>
+      <ng-template #sinFechaPropuestaTpl>
+        <div class="timer-headline mb-2">
+          <span class="timer-headline-label">Sin fecha propuesta válida para calcular el tiempo</span>
+        </div>
+      </ng-template>
+
+      <div class="d-flex flex-wrap gap-3 timer-meta">
+        <span *ngIf="metricasMitigacion.fechaInicioTexto" class="timer-meta-item">
+          <i class="bx bx-calendar-event"></i>
+          <span>Inicio: <strong>{{ metricasMitigacion.fechaInicioTexto }}</strong></span>
+        </span>
+        <span *ngIf="metricasMitigacion.fechaPropuestaTexto" class="timer-meta-item">
+          <i class="bx bx-target-lock"></i>
+          <span>Propuesta: <strong>{{ metricasMitigacion.fechaPropuestaTexto }}</strong></span>
+        </span>
+        <span *ngIf="metricasMitigacion.tieneDatosMitigacion" class="timer-meta-item">
+          <i class="bx bx-stopwatch"></i>
+          <span>Transcurrido: <strong>{{ metricasMitigacion.transcurridoTexto }}</strong></span>
+        </span>
+      </div>
+    </div>
+  </div>
+
   <!-- Mitigación Activa Destacada -->
   <div *ngIf="ultimaMitigacion" class="mitigacion-banner d-flex align-items-start gap-3 p-3 mb-4">
     <div class="mitigacion-icon-box flex-shrink-0">
