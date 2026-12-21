@@ -7,6 +7,7 @@ export const ALIAS_RUTAS_INICIO: Record<string, string> = {
   '/main/home-s': '/main/home-analista',
   '/main/home-a': '/main/home-admin',
   '/main/home-specialist': '/main/home-analista',
+  '/main/recoleccion-aceite': '/main/recoleccion-aceite-chofer',
 };
 
 /**
@@ -34,8 +35,8 @@ export const RUTAS_INICIO_DISPONIBLES: OpcionRutaInicio[] = [
     descripcion: 'Listado directo de tickets del usuario',
   },
   {
-    label: 'Recolección de Aceite CEDIS (/main/recoleccion-aceite)',
-    value: '/main/recoleccion-aceite',
-    descripcion: 'Vista operativa de recolección de aceite para rutas CEDIS',
+    label: 'Recolección de Aceite Chofer (/main/recoleccion-aceite-chofer)',
+    value: '/main/recoleccion-aceite-chofer',
+    descripcion: 'Vista operativa de recolección de aceite para rutas CEDIS (Chofer)',
   },
 ];

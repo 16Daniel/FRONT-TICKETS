@@ -23,7 +23,7 @@ import { AceiteService } from '../../services/aceite.service';
 export type TabRecoleccionId = 'ACEITE' | 'TRAMPA';
 
 @Component({
-  selector: 'app-recoleccion-aceite-page',
+  selector: 'app-recoleccion-aceite-chofer-page',
   standalone: true,
   imports: [
     CommonModule,
@@ -38,10 +38,10 @@ export type TabRecoleccionId = 'ACEITE' | 'TRAMPA';
     PageHeaderComponent,
   ],
   providers: [MessageService],
-  templateUrl: './recoleccion-aceite-page.component.html',
-  styleUrl: './recoleccion-aceite-page.component.scss',
+  templateUrl: './recoleccion-aceite-chofer-page.component.html',
+  styleUrl: './recoleccion-aceite-chofer-page.component.scss',
 })
-export default class RecoleccionAceitePageComponent implements OnInit, OnDestroy {
+export default class RecoleccionAceiteChoferPageComponent implements OnInit, OnDestroy {
   public TodasLasEntregas: EntregaAceite[] = [];
   public TodasLasEntregasTA: EntregaAceite[] = [];
   public entregas: EntregaAceite[] = [];

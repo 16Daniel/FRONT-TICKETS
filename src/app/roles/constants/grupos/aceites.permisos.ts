@@ -14,11 +14,18 @@ export const GRUPO_PERMISOS_ACEITES: GrupoMenuPermiso = {
       permisoVista: 'inventario.captura.ver',
     },
     {
-      idMenu: 'aceites_recoleccion_aceite',
-      titulo: 'Recolección de aceite',
-      ruta: '/main/recoleccion-aceite',
+      idMenu: 'aceites_recoleccion_chofer',
+      titulo: 'Recolección de aceite (Chofer)',
+      ruta: '/main/recoleccion-aceite-chofer',
       icono: 'bx bxs-droplet',
-      permisoVista: 'aceites.recoleccion.ver',
+      permisoVista: 'aceites.recoleccion_chofer.ver',
+    },
+    {
+      idMenu: 'aceites_recoleccion_sucursal',
+      titulo: 'Recolección de aceite (Sucursal)',
+      ruta: '/main/recoleccion-aceite-sucursal',
+      icono: 'bx bx-store-alt',
+      permisoVista: 'aceites.recoleccion_sucursal.ver',
     },
     {
       idMenu: 'aceites_control_aceite',
