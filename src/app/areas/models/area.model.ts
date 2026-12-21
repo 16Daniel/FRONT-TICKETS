@@ -15,6 +15,7 @@ export class Area {
   nombre: string = '';
   eliminado: boolean = false;
   activarTickets?: boolean = false;
+  validarAutomaticamenteAlFinalizar?: boolean = false;
   horarioTrabajo: any = {};
   horarioGuardia: any = {};
   nivelesNotificacion: EscalationLevel[] = [];

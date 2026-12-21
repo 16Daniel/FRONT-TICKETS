@@ -50,8 +50,8 @@
     <div class="info-item">
       <span class="info-label"><i class="bx bx-info-circle"></i> Estatus</span>
       <div class="mt-1 d-flex">
-        <!-- Dropdown para Admin (Roles 1 y 5) -->
-        <p-dropdown *ngIf="(usuario.idRol === '1' || usuario.idRol === '5') && ticket.idEstatusTicket !== '3'"
+        <!-- Dropdown para Roles 1, 3, 5 y 11 -->
+        <p-dropdown *ngIf="puedeEditarEstatusYAsistencia && ticket.idEstatusTicket !== '3'"
             [options]="estatusTicketsOpciones" 
             optionDisabled="disabled"
             [(ngModel)]="ticket.idEstatusTicket" 
@@ -77,7 +77,7 @@
         </p-dropdown>
 
         <!-- Etiqueta estática para otros usuarios o ticket finalizado (estatus 3) -->
-        <ng-container *ngIf="(usuario.idRol !== '1' && usuario.idRol !== '5') || ticket.idEstatusTicket === '3'">
+        <ng-container *ngIf="!puedeEditarEstatusYAsistencia || ticket.idEstatusTicket === '3'">
           <ng-container *ngIf="obtenerEstatus(ticket.idEstatusTicket) as estatus; else estatusDesconocido">
             <div class="status-pill" [ngStyle]="getEstatusStyle(estatus)">
               <i *ngIf="estatus.icon" class="bx {{ estatus.icon }} {{ estatus.animation }}"></i>
@@ -133,7 +133,7 @@
     <div class="info-item">
       <span class="info-label"><i class="bx bx-headphone"></i> Asistencia</span>
       <div class="mt-1 d-flex">
-        <p-dropdown *ngIf="(usuario.idRol === '1' || usuario.idRol === '5') && ticket.idEstatusTicket !== '3'"
+        <p-dropdown *ngIf="puedeEditarEstatusYAsistencia && ticket.idEstatusTicket !== '3'"
             [options]="tiposSoporte" 
             [(ngModel)]="ticket.idTipoSoporte" 
             optionLabel="name"
@@ -154,7 +154,7 @@
                 </div>
             </ng-template>
         </p-dropdown>
-        <span *ngIf="(usuario.idRol !== '1' && usuario.idRol !== '5') || ticket.idEstatusTicket === '3'" class="info-value text-uppercase fw-bold text-dark">
+        <span *ngIf="!puedeEditarEstatusYAsistencia || ticket.idEstatusTicket === '3'" class="info-value text-uppercase fw-bold text-dark">
           {{ obtenerNombreTipoSoporte(ticket.idTipoSoporte) }}
         </span>
       </div>
@@ -166,11 +166,11 @@
       <span class="info-value">{{ obtenerNombreProveedor(ticket.codProveedor) }}</span>
     </div>
 
-    <!-- Row 4: Junta de Desbloqueo (Solo Roles 1 y 5) -->
-    <div *ngIf="esAdmin" class="info-item" style="grid-column: 1 / -1;">
+    <!-- Row 4: Junta de Desbloqueo (Visible para todos; editable solo Roles 1, 3 y 5) -->
+    <div class="info-item" style="grid-column: 1 / -1;">
       <span class="info-label"><i class="bx bx-check-shield"></i> Junta de Desbloqueo</span>
       <div class="mt-1">
-        <label class="desbloqueo-check-pill" [class.checked]="ticket.revisionDesbloqueo">
+        <label *ngIf="esAdmin" class="desbloqueo-check-pill" [class.checked]="ticket.revisionDesbloqueo">
           <input
             type="checkbox"
             class="form-check-input m-0"
@@ -178,6 +178,11 @@
             (change)="actualizarRevisionDesbloqueo()" />
           <span>¿Se revisó en junta desbloqueo?</span>
         </label>
+
+        <div *ngIf="!esAdmin" class="status-pill desbloqueo-readonly-pill" [class.checked]="ticket.revisionDesbloqueo">
+          <i class="bx" [ngClass]="ticket.revisionDesbloqueo ? 'bx-check-circle' : 'bx-minus-circle'"></i>
+          <span>{{ ticket.revisionDesbloqueo ? 'Revisado en junta de desbloqueo' : 'Sin revisión en junta de desbloqueo' }}</span>
+        </div>
       </div>
     </div>
   </div>

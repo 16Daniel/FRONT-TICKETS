@@ -167,3 +167,15 @@
     }
   }
 }
+
+.desbloqueo-readonly-pill {
+  background-color: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  color: #64748B;
+
+  &.checked {
+    background-color: #FFF1F2;
+    border-color: #FECDD3;
+    color: #D3152A;
+  }
+}

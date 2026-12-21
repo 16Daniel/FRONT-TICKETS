@@ -106,6 +106,42 @@
           </div>
         </div>
       </div>
+
+      <!-- Switch de Validación Automática al Finalizar -->
+      <div
+        *ngIf="area.activarTickets"
+        class="tarjeta-switch-tickets mt-3"
+        [class.is-active]="area.validarAutomaticamenteAlFinalizar">
+        <div class="switch-info-group">
+          <div class="switch-icon-circle">
+            <i class="bx bx-check-double"></i>
+          </div>
+          <div class="switch-text-content">
+            <label class="switch-title" for="switchValidarAutomaticamente">
+              ¿Validar automáticamente al finalizar?
+            </label>
+            <span class="switch-helper">
+              Al finalizar un ticket, se valida automáticamente sin requerir confirmación manual del administrador.
+            </span>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <span class="status-pill" [ngClass]="area.validarAutomaticamenteAlFinalizar ? 'status-active' : 'status-inactive'">
+            <span class="status-dot"></span>
+            {{ area.validarAutomaticamenteAlFinalizar ? 'AUTOMÁTICO' : 'MANUAL' }}
+          </span>
+          <div class="form-check form-switch m-0 d-flex align-items-center">
+            <input
+              class="form-check-input switch-rw m-0"
+              type="checkbox"
+              role="switch"
+              id="switchValidarAutomaticamente"
+              name="validarAutomaticamenteAlFinalizar"
+              [(ngModel)]="area.validarAutomaticamenteAlFinalizar">
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Sección de Pestañas -->

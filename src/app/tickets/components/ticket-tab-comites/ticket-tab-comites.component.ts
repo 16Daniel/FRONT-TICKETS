@@ -31,7 +31,7 @@ export class TicketTabComitesComponent implements OnInit, OnChanges {
 
   get esAdmin(): boolean {
     const rol = String(this.usuario?.idRol ?? '').trim();
-    return rol === '1' || rol === '5';
+    return rol === '1' || rol === '3' || rol === '5';
   }
 
   constructor(
