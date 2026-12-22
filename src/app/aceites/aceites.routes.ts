@@ -14,10 +14,22 @@ export const ACEITES_MAIN_ROUTES: Routes = [
   },
   {
     path: 'recoleccion-aceite',
-    title: 'Recolección de aceite',
-    canActivate: [permissionGuard('aceites.recoleccion.ver')],
+    redirectTo: 'recoleccion-aceite-chofer',
+    pathMatch: 'full',
+  },
+  {
+    path: 'recoleccion-aceite-chofer',
+    title: 'Recolección de aceite (Chofer)',
+    canActivate: [permissionGuard('aceites.recoleccion_chofer.ver')],
     loadComponent: () =>
-      import('./pages/recoleccion-aceite-page/recoleccion-aceite-page.component'),
+      import('./pages/recoleccion-aceite-chofer-page/recoleccion-aceite-chofer-page.component'),
+  },
+  {
+    path: 'recoleccion-aceite-sucursal',
+    title: 'Recolección de aceite (Sucursal)',
+    canActivate: [permissionGuard('aceites.recoleccion_sucursal.ver')],
+    loadComponent: () =>
+      import('./pages/recoleccion-aceite-sucursal-page/recoleccion-aceite-sucursal-page.component'),
   },
   {
     path: 'captura-inventario',
@@ -25,6 +37,13 @@ export const ACEITES_MAIN_ROUTES: Routes = [
     canActivate: [permissionGuard('inventario.captura.ver')],
     loadComponent: () =>
       import('./pages/captura-inventario-diario-page/captura-inventario-diario-page.component'),
+  },
+  {
+    path: 'reporte-aceite',
+    title: 'Reporte de recolección de aceite',
+    canActivate: [permissionGuard('aceites.reporte.ver')],
+    loadComponent: () =>
+      import('./pages/reporte-aceite-page/reporte-aceite-page.component'),
   },
 ];
 

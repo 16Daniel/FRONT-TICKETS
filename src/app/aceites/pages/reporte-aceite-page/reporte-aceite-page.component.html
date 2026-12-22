@@ -1,0 +1,203 @@
+<div [class.aceite-page-wrapper]="!embedded">
+  <div [class.aceite-content-container]="!embedded">
+
+    <!-- Encabezado (solo en vista standalone de página) -->
+    <div class="reporte-top-bar mb-4" *ngIf="!embedded">
+      <app-page-header
+        subtitle="OPERACIÓN Y LOGÍSTICA"
+        title="Reporte de Recolección de Aceite">
+      </app-page-header>
+
+      <div class="top-actions-right" *ngIf="loading">
+        <span class="loading-status-pill">
+          <i class="bx bx-loader-alt bx-spin"></i>
+          <span>Consultando...</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Tarjetas KPI Semánticas (Flotando sobre #F4F6FA) -->
+    <div class="aceite-kpi-grid mb-4">
+      <div class="kpi-card kpi-admin">
+        <div class="kpi-icon"><i class="bx bx-store-alt"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Sucursales</span>
+          <span class="kpi-value">{{ dataReporte.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-warning">
+        <div class="kpi-icon"><i class="bx bx-package"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Entrega CEDIS</span>
+          <span class="kpi-value">{{ totalEntregaCedis | number: '1.0-2' }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-info">
+        <div class="kpi-icon"><i class="bx bx-droplet"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Recolección Total</span>
+          <span class="kpi-value">{{ totalRecoleccion | number: '1.0-2' }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-success">
+        <div class="kpi-icon"><i class="bx bx-check-double"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Confirmada CEDIS</span>
+          <span class="kpi-value">{{ totalRecoleccionConfirmada | number: '1.0-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjeta de Filtros -->
+    <div class="reporte-filter-card mb-4">
+      <div class="filter-grid">
+        <div class="filter-item">
+          <label class="rw-form-label" for="fechaIniReporte">Fecha inicio</label>
+          <p-calendar
+            [(ngModel)]="fechaini"
+            [iconDisplay]="'input'"
+            [showIcon]="true"
+            inputId="fechaIniReporte"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+            styleClass="rw-calendar"
+            [style]="{ width: '100%' }">
+          </p-calendar>
+        </div>
+
+        <div class="filter-item">
+          <label class="rw-form-label" for="fechaFinReporte">Fecha fin</label>
+          <p-calendar
+            [(ngModel)]="fechafin"
+            [iconDisplay]="'input'"
+            [showIcon]="true"
+            inputId="fechaFinReporte"
+            dateFormat="dd/mm/yy"
+            appendTo="body"
+            styleClass="rw-calendar"
+            [style]="{ width: '100%' }">
+          </p-calendar>
+        </div>
+
+        <div class="filter-item filter-item-sucursales">
+          <label class="rw-form-label">Sucursales</label>
+          <p-multiSelect
+            [options]="sucursales"
+            [(ngModel)]="sucursalesSel"
+            [filter]="true"
+            optionLabel="nombre"
+            [maxSelectedLabels]="2"
+            selectedItemsLabel="{0} sucursales"
+            placeholder="Seleccionar sucursales..."
+            appendTo="body"
+            styleClass="rw-multiselect"
+            [style]="{ width: '100%' }">
+          </p-multiSelect>
+        </div>
+
+        <div class="filter-actions">
+          <button
+            type="button"
+            class="btn-rw-cta btn-filter-action"
+            [disabled]="loading"
+            (click)="buscarRegistros()">
+            <i class="bx" [ngClass]="loading ? 'bx-loader-alt bx-spin' : 'bx-search'"></i>
+            <span>{{ loading ? 'BUSCANDO...' : 'BUSCAR' }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn-rw-excel"
+            [disabled]="loading || dataReporte.length === 0"
+            (click)="exportarExcel(dataReporte)"
+            pTooltip="Exportar reporte a Excel"
+            tooltipPosition="top">
+            <i class="bx bx-spreadsheet"></i>
+            <span>EXCEL</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabla de Reporte -->
+    <div class="reporte-panel-card">
+      <p-table
+        [value]="dataReporte"
+        [tableStyle]="{ 'min-width': '52rem' }"
+        styleClass="table-tk reporte-table"
+        [scrollable]="true"
+        scrollHeight="56vh">
+        <ng-template pTemplate="header">
+          <tr>
+            <th>SUCURSAL</th>
+            <th class="text-center">ENTREGA CEDIS</th>
+            <th class="text-center">RECOLECCIÓN TOTAL</th>
+            <th class="text-center">RECOLECCIÓN CONFIRMADA POR CEDIS</th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-record>
+          <tr class="reporte-row">
+            <td class="fw-bold text-dark">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bx bx-store-alt text-muted"></i>
+                <span>{{ obtenerNombreSucursal(record.idf) || ('Sucursal #' + record.idf) }}</span>
+              </div>
+            </td>
+            <td class="text-center fw-semibold">
+              <span class="metric-pill metric-neutral">
+                {{ record.entregaCedis | number: '1.0-2' }}
+              </span>
+            </td>
+            <td class="text-center">
+              <span class="metric-pill metric-info">
+                {{ record.recoleccion | number: '1.0-2' }}
+              </span>
+            </td>
+            <td class="text-center">
+              <span class="metric-pill metric-success">
+                {{ record.recoleccionConfirmada | number: '1.0-2' }}
+              </span>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="4">
+              <div class="reporte-empty-state">
+                <i class="bx bx-bar-chart-alt-2"></i>
+                <h6>
+                  {{
+                    reporteConsultado
+                      ? 'Sin datos en el rango seleccionado'
+                      : 'Consulta el reporte de recolección'
+                  }}
+                </h6>
+                <p>
+                  {{
+                    reporteConsultado
+                      ? 'No se encontraron registros para las fechas y sucursales elegidas.'
+                      : 'Selecciona fecha inicio, fecha fin y sucursales, luego presiona BUSCAR.'
+                  }}
+                </p>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+  </div>
+</div>
+
+<p-toast
+  [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
+  [showTransformOptions]="'translateY(100%)'"
+  [showTransitionOptions]="'500ms'"
+  [hideTransitionOptions]="'500ms'"
+  [showTransformOptions]="'translateX(100%)'">
+</p-toast>
