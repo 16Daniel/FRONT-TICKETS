@@ -329,7 +329,8 @@
      SUB-TAB 3: REPORTE RECOLECCIÓN ACEITE
      ==================================================================== -->
 <div [hidden]="tabActivo !== 'REPORTE'">
-  <div class="historial-panel-card">
-    <app-reporte-aceite-tab [sucursales]="sucursales"></app-reporte-aceite-tab>
-  </div>
+  <app-reporte-aceite-page
+    [sucursales]="sucursales"
+    [embedded]="true">
+  </app-reporte-aceite-page>
 </div>

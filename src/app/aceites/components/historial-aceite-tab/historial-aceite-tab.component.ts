@@ -7,7 +7,7 @@ import { MessageService } from 'primeng/api';
 import { Timestamp } from '@angular/fire/firestore';
 import { MultiSelectModule } from 'primeng/multiselect';
 
-import { ReporteAceiteTab } from '../reporte-aceite-tab/reporte-aceite-tab';
+import ReporteAceitePageComponent from '../../pages/reporte-aceite-page/reporte-aceite-page.component';
 import { AceiteService } from '../../services/aceite.service';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { EntregaAceite } from '../../models/aceite.model';
@@ -23,7 +23,7 @@ export type SubTabHistorialId = 'ACEITE' | 'TRAMPA' | 'REPORTE';
     CalendarModule,
     FormsModule,
     MultiSelectModule,
-    ReporteAceiteTab,
+    ReporteAceitePageComponent,
   ],
   templateUrl: './historial-aceite-tab.component.html',
   styleUrl: './historial-aceite-tab.component.scss',

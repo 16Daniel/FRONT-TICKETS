@@ -1,0 +1,637 @@
+<div class="aceite-page-wrapper">
+  <div class="aceite-content-container">
+
+    <!-- Encabezado y Acciones Principales (Flotando sobre #F4F6FA) -->
+    <div class="recoleccion-top-bar mb-4">
+      <app-page-header
+        subtitle="OPERACIÓN EN SUCURSAL"
+        title="Recolección de Aceite">
+      </app-page-header>
+
+      <div class="top-actions-right">
+        <span class="sucursal-context-pill" *ngIf="sucursal">
+          <i class="bx bx-store-alt"></i>
+          <span>{{ sucursal.nombre }}</span>
+        </span>
+
+        <span class="loading-status-pill" *ngIf="loading || loadingHistorial">
+          <i class="bx bx-loader-alt bx-spin"></i>
+          <span>Actualizando...</span>
+        </span>
+
+        <button
+          type="button"
+          class="btn-rw-secondary"
+          (click)="recargarTodo()">
+          <i class="bx bx-refresh"></i>
+          <span>ACTUALIZAR</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Selector de Categoría por Chips (DESIGN-SYSTEM.md) -->
+    <div class="areas-chips-track mb-4">
+      <button
+        *ngFor="let tab of tabs"
+        type="button"
+        class="chip-area-pill"
+        [class.is-active]="tabActivo === tab.id"
+        (click)="cambiarTab(tab.id)">
+        <i [class]="tab.icono"></i>
+        <span class="area-name">{{ tab.label }}</span>
+        <span
+          *ngIf="tab.id === 'ACEITE' && entregas.length > 0"
+          class="tab-count-badge">
+          {{ entregas.length }}
+        </span>
+        <span
+          *ngIf="tab.id === 'TRAMPA' && entregasTA.length > 0"
+          class="tab-count-badge">
+          {{ entregasTA.length }}
+        </span>
+      </button>
+    </div>
+
+    <!-- Barra de Vista: Pendientes vs Historial (Flotando sobre el lienzo) -->
+    <div class="view-switcher-bar mb-4">
+      <div class="segmented-control">
+        <button
+          type="button"
+          class="segment-btn"
+          [class.is-active]="vistaActiva === 'PENDIENTES'"
+          (click)="cambiarVista('PENDIENTES')">
+          <i class="bx bx-time-five"></i>
+          <span>PENDIENTES</span>
+          <span class="segment-badge" *ngIf="entregasActivas.length > 0">
+            {{ entregasActivas.length }}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="segment-btn"
+          [class.is-active]="vistaActiva === 'HISTORIAL'"
+          (click)="cambiarVista('HISTORIAL')">
+          <i class="bx bx-history"></i>
+          <span>HISTORIAL</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================================================================
+         VISTA: PENDIENTES
+         ================================================================== -->
+    <ng-container *ngIf="vistaActiva === 'PENDIENTES'">
+
+      <!-- Tarjetas KPI Semánticas (Flotando sobre #F4F6FA) -->
+      <div class="aceite-kpi-grid mb-4">
+        <div class="kpi-card kpi-info">
+          <div class="kpi-icon"><i class="bx bx-receipt"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Pendientes Totales</span>
+            <span class="kpi-value">{{ entregasActivas.length }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-admin">
+          <div class="kpi-icon"><i class="bx bx-time"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Por Validar</span>
+            <span class="kpi-value">{{ totalPorValidarPendientes }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-danger">
+          <div class="kpi-icon"><i class="bx bx-x-circle"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Rechazados</span>
+            <span class="kpi-value">{{ totalRechazadosPendientes }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-success">
+          <div class="kpi-icon"><i class="bx bx-store-alt"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Tipo Activo</span>
+            <span class="kpi-value kpi-value-text">
+              {{ tabActivo === 'ACEITE' ? 'Aceite' : 'Trampa' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla Pendientes: ACEITE -->
+      <div class="aceite-panel-card" *ngIf="tabActivo === 'ACEITE'">
+        <p-table
+          [value]="entregas"
+          [tableStyle]="{ 'min-width': '58rem' }"
+          styleClass="table-tk aceite-table"
+          [scrollable]="true"
+          scrollHeight="60vh">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>FOLIO</th>
+              <th>SUCURSAL</th>
+              <th>FECHA</th>
+              <th class="text-center">ENTREGA CEDIS</th>
+              <th>COMENTARIOS CEDIS</th>
+              <th class="text-center">ESTATUS</th>
+              <th class="text-center" style="width: 170px;">ACCIÓN</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-record>
+            <tr
+              class="aceite-row"
+              [ngClass]="record.comentariosCedis == null ? 'row-admin' : 'row-danger'">
+              <td class="fw-bold text-dark">{{ record.folio }}</td>
+              <td class="fw-semibold">{{ obtenerNombreSucursal(record.idSucursal) }}</td>
+              <td>{{ getDate(record.fecha) | date: 'dd/MM/yyyy' }}</td>
+              <td class="text-center fw-semibold">{{ record.entregaCedis || '-' }}</td>
+              <td class="comment-cell">{{ record.comentariosCedis || '-' }}</td>
+              <td class="text-center">
+                <span *ngIf="record.comentariosCedis == null" class="status-pill status-admin">
+                  <i class="bx bx-time"></i>
+                  <span>POR VALIDAR</span>
+                </span>
+                <span *ngIf="record.comentariosCedis != null" class="status-pill status-danger">
+                  <i class="bx bx-x-circle"></i>
+                  <span>RECHAZADO</span>
+                </span>
+              </td>
+              <td class="text-center">
+                <button
+                  type="button"
+                  class="btn-rw-cta btn-table-cta"
+                  (click)="abrirModalDevolucion(record, false)"
+                  pTooltip="Registrar recolección de aceite"
+                  tooltipPosition="top">
+                  <i class="bx bx-check-circle"></i>
+                  <span>RECOLECCIÓN</span>
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="7">
+                <div class="aceite-empty-state">
+                  <i class="bx bx-droplet"></i>
+                  <h6>Sin recolecciones de aceite pendientes</h6>
+                  <p>No tienes entregas pendientes por capturar en esta sucursal.</p>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <!-- Tabla Pendientes: TRAMPA DE GRASA -->
+      <div class="aceite-panel-card" *ngIf="tabActivo === 'TRAMPA'">
+        <p-table
+          [value]="entregasTA"
+          [tableStyle]="{ 'min-width': '50rem' }"
+          styleClass="table-tk aceite-table"
+          [scrollable]="true"
+          scrollHeight="60vh">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>SUCURSAL</th>
+              <th>FECHA</th>
+              <th>COMENTARIOS CEDIS</th>
+              <th class="text-center">ESTATUS</th>
+              <th class="text-center" style="width: 170px;">ACCIÓN</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-record>
+            <tr
+              class="aceite-row"
+              [ngClass]="record.comentariosCedis == null ? 'row-admin' : 'row-danger'">
+              <td class="fw-semibold">{{ obtenerNombreSucursal(record.idSucursal) }}</td>
+              <td>{{ getDate(record.fecha) | date: 'dd/MM/yyyy' }}</td>
+              <td class="comment-cell">{{ record.comentariosCedis || '-' }}</td>
+              <td class="text-center">
+                <span *ngIf="record.comentariosCedis == null" class="status-pill status-admin">
+                  <i class="bx bx-time"></i>
+                  <span>POR VALIDAR</span>
+                </span>
+                <span *ngIf="record.comentariosCedis != null" class="status-pill status-danger">
+                  <i class="bx bx-x-circle"></i>
+                  <span>RECHAZADO</span>
+                </span>
+              </td>
+              <td class="text-center">
+                <button
+                  type="button"
+                  class="btn-rw-cta btn-table-cta"
+                  (click)="abrirModalDevolucion(record, true)"
+                  pTooltip="Registrar recolección de trampa de grasa"
+                  tooltipPosition="top">
+                  <i class="bx bx-check-circle"></i>
+                  <span>RECOLECCIÓN</span>
+                </button>
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5">
+                <div class="aceite-empty-state">
+                  <i class="bx bx-filter-alt"></i>
+                  <h6>Sin recolecciones de trampa de grasa pendientes</h6>
+                  <p>No tienes registros pendientes por capturar en esta sucursal.</p>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </ng-container>
+
+    <!-- ==================================================================
+         VISTA: HISTORIAL
+         ================================================================== -->
+    <ng-container *ngIf="vistaActiva === 'HISTORIAL'">
+
+      <!-- Tarjetas KPI Semánticas de Historial -->
+      <div class="aceite-kpi-grid mb-4">
+        <div class="kpi-card kpi-info">
+          <div class="kpi-icon"><i class="bx bx-list-ul"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Total Registros</span>
+            <span class="kpi-value">{{ historialActivo.length }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-danger">
+          <div class="kpi-icon"><i class="bx bx-minus-circle"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Debajo del 75%</span>
+            <span class="kpi-value">{{ totalBajoMetaHistorial }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-success">
+          <div class="kpi-icon"><i class="bx bx-check-circle"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">En Rango Óptimo</span>
+            <span class="kpi-value">{{ totalOptimoHistorial }}</span>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-admin">
+          <div class="kpi-icon"><i class="bx bx-check-double"></i></div>
+          <div class="kpi-meta">
+            <span class="kpi-label">Finalizados</span>
+            <span class="kpi-value">{{ totalFinalizadosHistorial }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Filtros de Historial -->
+      <div class="aceite-filter-card mb-4">
+        <div class="historial-filter-grid">
+          <div class="rw-field-item">
+            <label class="rw-field-label" for="hist-suc-ini">FECHA INICIO</label>
+            <p-calendar
+              [(ngModel)]="fechaini"
+              [iconDisplay]="'input'"
+              [showIcon]="true"
+              inputId="hist-suc-ini"
+              dateFormat="dd/mm/yy"
+              styleClass="rw-calendar"
+              [style]="{ width: '100%' }"
+              appendTo="body" />
+          </div>
+
+          <div class="rw-field-item">
+            <label class="rw-field-label" for="hist-suc-fin">FECHA FIN</label>
+            <p-calendar
+              [(ngModel)]="fechafin"
+              [iconDisplay]="'input'"
+              [showIcon]="true"
+              inputId="hist-suc-fin"
+              dateFormat="dd/mm/yy"
+              styleClass="rw-calendar"
+              [style]="{ width: '100%' }"
+              appendTo="body" />
+          </div>
+
+          <div class="rw-field-item">
+            <span class="rw-field-label">FILTRAR POR ESTATUS</span>
+            <div class="status-filter-pills">
+              <button
+                type="button"
+                class="status-filter-pill"
+                [class.is-active]="estatusfiltro === 'TODO'"
+                (click)="seleccionarFiltroEstatus('TODO')">
+                TODO
+              </button>
+              <button
+                type="button"
+                class="status-filter-pill"
+                [class.is-active]="estatusfiltro === 'POR_VALIDAR'"
+                (click)="seleccionarFiltroEstatus('POR_VALIDAR')">
+                POR VALIDAR
+              </button>
+              <button
+                type="button"
+                class="status-filter-pill"
+                [class.is-active]="estatusfiltro === 'FINALIZADO'"
+                (click)="seleccionarFiltroEstatus('FINALIZADO')">
+                FINALIZADO
+              </button>
+            </div>
+          </div>
+
+          <div class="rw-field-item">
+            <label class="rw-field-label d-none d-lg-block">&nbsp;</label>
+            <button
+              type="button"
+              class="btn-rw-cta rw-btn-mobile-full"
+              [disabled]="loadingHistorial"
+              (click)="consultarHistorialActivo()">
+              <i class="bx" [ngClass]="loadingHistorial ? 'bx-loader-alt bx-spin' : 'bx-search'"></i>
+              <span>{{ loadingHistorial ? 'BUSCANDO...' : 'BUSCAR' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla Historial: ACEITE -->
+      <div class="aceite-panel-card" *ngIf="tabActivo === 'ACEITE'">
+        <p-table
+          [value]="entregasH"
+          [tableStyle]="{ 'min-width': '68rem' }"
+          styleClass="table-tk aceite-table"
+          [scrollable]="true"
+          scrollHeight="56vh">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>FOLIO</th>
+              <th>SUCURSAL</th>
+              <th>FECHA</th>
+              <th class="text-center">ENTREGA CEDIS</th>
+              <th class="text-center">RECOLECCIÓN</th>
+              <th class="text-center">75%</th>
+              <th class="text-center">ESTATUS</th>
+              <th class="text-center">DIFERENCIA</th>
+              <th>COMENTARIOS CEDIS</th>
+              <th>COMENTARIOS SUCURSAL</th>
+              <th class="text-center">FINALIZADO</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-record>
+            <tr
+              class="aceite-row"
+              [ngClass]="{
+                'row-danger': record.intercambio == 1,
+                'row-success': record.intercambio == 2,
+                'row-warning': record.intercambio == 3
+              }">
+              <td class="fw-bold text-dark">{{ record.folio }}</td>
+              <td class="fw-semibold">{{ obtenerNombreSucursal(record.idSucursal) }}</td>
+              <td>{{ getDate(record.fecha) | date: 'dd/MM/yyyy' }}</td>
+              <td class="text-center fw-semibold">{{ record.entregaCedis || '-' }}</td>
+              <td class="text-center fw-semibold">{{ record.entregaSucursal || '-' }}</td>
+              <td class="text-center fw-bold">{{ record.porcentaje75 * 100 | number: '1.0-0' }}%</td>
+              <td class="text-center">
+                <span *ngIf="record.intercambio == 1" class="status-pill status-danger">
+                  <i class="bx bx-minus-circle"></i>
+                  <span>Bajo</span>
+                </span>
+                <span *ngIf="record.intercambio == 2" class="status-pill status-success">
+                  <i class="bx bx-check-circle"></i>
+                  <span>Óptimo</span>
+                </span>
+                <span *ngIf="record.intercambio == 3" class="status-pill status-warning">
+                  <i class="bx bx-plus-circle"></i>
+                  <span>Excedente</span>
+                </span>
+              </td>
+              <td class="text-center fw-bold">{{ record.diferencia || '0' }}</td>
+              <td class="comment-cell">{{ record.comentariosCedis || '-' }}</td>
+              <td class="comment-cell">{{ record.comentariosSucursal || '-' }}</td>
+              <td class="text-center">
+                <span *ngIf="record.status == 2" class="status-pill status-admin">
+                  <i class="bx bx-time"></i>
+                  <span>Por validar</span>
+                </span>
+                <span *ngIf="record.status == 3" class="status-pill status-success">
+                  <i class="bx bx-check-double"></i>
+                  <span>Finalizado</span>
+                </span>
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="11">
+                <div class="aceite-empty-state">
+                  <i class="bx bx-search-alt"></i>
+                  <h6>Sin registros en el historial</h6>
+                  <p>No se encontraron recolecciones de aceite para el rango y filtro seleccionados.</p>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+
+      <!-- Tabla Historial: TRAMPA DE GRASA -->
+      <div class="aceite-panel-card" *ngIf="tabActivo === 'TRAMPA'">
+        <p-table
+          [value]="entregasTAH"
+          [tableStyle]="{ 'min-width': '60rem' }"
+          styleClass="table-tk aceite-table"
+          [scrollable]="true"
+          scrollHeight="56vh">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>SUCURSAL</th>
+              <th>FECHA</th>
+              <th class="text-center">RECOLECCIÓN</th>
+              <th class="text-center">75%</th>
+              <th class="text-center">ESTATUS</th>
+              <th class="text-center">DIFERENCIA</th>
+              <th>COMENTARIOS CEDIS</th>
+              <th>COMENTARIOS SUCURSAL</th>
+              <th class="text-center">FINALIZADO</th>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="body" let-record>
+            <tr
+              class="aceite-row"
+              [ngClass]="{
+                'row-danger': record.intercambio == 1,
+                'row-success': record.intercambio == 2,
+                'row-warning': record.intercambio == 3
+              }">
+              <td class="fw-semibold">{{ obtenerNombreSucursal(record.idSucursal) }}</td>
+              <td>{{ getDate(record.fecha) | date: 'dd/MM/yyyy' }}</td>
+              <td class="text-center fw-semibold">{{ record.entregaSucursal || '-' }}</td>
+              <td class="text-center fw-bold">{{ record.porcentaje75 * 100 | number: '1.0-0' }}%</td>
+              <td class="text-center">
+                <span *ngIf="record.intercambio == 1" class="status-pill status-danger">
+                  <i class="bx bx-minus-circle"></i>
+                  <span>Bajo</span>
+                </span>
+                <span *ngIf="record.intercambio == 2" class="status-pill status-success">
+                  <i class="bx bx-check-circle"></i>
+                  <span>Óptimo</span>
+                </span>
+                <span *ngIf="record.intercambio == 3" class="status-pill status-warning">
+                  <i class="bx bx-plus-circle"></i>
+                  <span>Excedente</span>
+                </span>
+              </td>
+              <td class="text-center fw-bold">{{ record.diferencia || '0' }}</td>
+              <td class="comment-cell">{{ record.comentariosCedis || '-' }}</td>
+              <td class="comment-cell">{{ record.comentariosSucursal || '-' }}</td>
+              <td class="text-center">
+                <span *ngIf="record.status == 2" class="status-pill status-admin">
+                  <i class="bx bx-time"></i>
+                  <span>Por validar</span>
+                </span>
+                <span *ngIf="record.status == 3" class="status-pill status-success">
+                  <i class="bx bx-check-double"></i>
+                  <span>Finalizado</span>
+                </span>
+              </td>
+            </tr>
+          </ng-template>
+
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="9">
+                <div class="aceite-empty-state">
+                  <i class="bx bx-search-alt"></i>
+                  <h6>Sin registros en el historial</h6>
+                  <p>No se encontraron recolecciones de trampa de grasa para el rango y filtro seleccionados.</p>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </ng-container>
+
+  </div>
+</div>
+
+<!-- ======================================================================
+     MODAL: REGISTRAR RECOLECCIÓN / DEVOLUCIÓN
+     ====================================================================== -->
+<p-dialog
+  [modal]="true"
+  [(visible)]="mostrarModalDevolucion"
+  [style]="{ width: '42rem', maxWidth: '95vw' }"
+  [breakpoints]="{ '1199px': '90vw', '575px': '100vw' }"
+  [maximizable]="true"
+  [draggable]="false"
+  styleClass="recoleccion-rw-dialog"
+  (onHide)="mostrarModalDevolucion = false">
+
+  <ng-template pTemplate="header">
+    <div class="modal-custom-header">
+      <h4 class="m-0 fw-bold text-dark d-flex align-items-center gap-2">
+        <i class="bx bx-droplet text-danger"></i>
+        <span>{{ esTrampaModal ? 'Registrar Entrega Trampa de Grasa' : 'Registrar Devolución de Aceite' }}</span>
+      </h4>
+      <span class="rw-type-pill" [class.is-trampa]="esTrampaModal">
+        {{ esTrampaModal ? 'TRAMPA DE GRASA' : 'ACEITE QUEMADO' }}
+      </span>
+    </div>
+  </ng-template>
+
+  <div class="rw-dialog-body">
+    <div class="rw-form-card">
+      <div class="rw-card-header">
+        <div class="rw-card-title">
+          <i class="bx bx-edit"></i>
+          <span>DATOS DE RECOLECCIÓN</span>
+        </div>
+        <span class="folio-pill" *ngIf="itemEntrega">
+          <ng-container *ngIf="itemEntrega.folio">Folio #{{ itemEntrega.folio }} · </ng-container>
+          {{ obtenerNombreSucursal(itemEntrega.idSucursal) }}
+        </span>
+      </div>
+
+      <div class="d-flex flex-column gap-3">
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="cantidadRecoleccion">CANTIDAD RECOLECCIÓN *</label>
+          <p-inputNumber
+            inputId="cantidadRecoleccion"
+            [(ngModel)]="formCantidad"
+            [min]="0"
+            styleClass="rw-inputnumber"
+            [style]="{ width: '100%' }" />
+        </div>
+
+        <div class="rw-field-item">
+          <label class="rw-field-label" for="comentariosSucursal">COMENTARIOS *</label>
+          <textarea
+            id="comentariosSucursal"
+            rows="4"
+            class="form-control rw-textarea"
+            placeholder="Escribe las observaciones de la recolección en sucursal..."
+            [(ngModel)]="formcomentarios">
+          </textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button
+        type="button"
+        class="btn-rw-secondary rw-btn-mobile-full"
+        (click)="mostrarModalDevolucion = false">
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        class="btn-rw-cta rw-btn-mobile-full"
+        [disabled]="!formcomentarios.trim() || loading"
+        (click)="confirmacion()">
+        <i class="bx bx-save"></i>
+        <span>GUARDAR</span>
+      </button>
+    </div>
+  </div>
+</p-dialog>
+
+<p-toast
+  [breakpoints]="{ '920px': { width: '100%', right: '0', left: '0' } }"
+  [showTransformOptions]="'translateY(100%)'"
+  [showTransitionOptions]="'500ms'"
+  [hideTransitionOptions]="'500ms'"
+  [showTransformOptions]="'translateX(100%)'">
+</p-toast>
+
+<p-confirmDialog
+  key="confirmRecoleccionSucursal"
+  styleClass="dialog-confirm-rw"
+  [style]="{ width: '460px', maxWidth: '92vw' }">
+  <ng-template pTemplate="message" let-message>
+    <div class="confirm-content-wrapper">
+      <div class="confirm-badge badge-info">
+        <i class="bx bx-droplet"></i>
+        <span>{{ esTrampaModal ? 'TRAMPA DE GRASA' : 'ACEITE QUEMADO' }}</span>
+      </div>
+      <p class="confirm-desc">{{ message.message }}</p>
+      <div class="confirm-callout">
+        <i class="bx bx-info-circle"></i>
+        <span>
+          Cantidad a registrar: <strong>{{ formCantidad }} PIEZAS</strong>
+        </span>
+      </div>
+    </div>
+  </ng-template>
+</p-confirmDialog>
