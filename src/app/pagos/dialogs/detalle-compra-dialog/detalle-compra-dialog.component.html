@@ -52,10 +52,10 @@
           <tr>
             <td class="fw-bold text-dark">{{ product.art }}</td>
             <td>
-              <input type="number" class="form-control form-control-sm" style="min-width: 70px;" [(ngModel)]="product.uds" [disabled]="usuario.id != idAdmin">
+              <input type="number" class="form-control form-control-sm" style="min-width: 70px;" [(ngModel)]="product.uds" [disabled]="!esAreaAdministracion">
             </td>
             <td>
-              <input type="number" class="form-control form-control-sm" style="min-width: 90px;" [(ngModel)]="product.precio" [disabled]="usuario.id != idAdmin">
+              <input type="number" class="form-control form-control-sm" style="min-width: 90px;" [(ngModel)]="product.precio" [disabled]="!esAreaAdministracion">
             </td>
             <td>{{ product.tipo }}</td>
             <td>
@@ -105,7 +105,7 @@
     </div>
 
     <!-- Sección Gestión Administrativa -->
-    <div class="rw-detail-card" *ngIf="usuario.id == idAdmin">
+    <div class="rw-detail-card" *ngIf="esAreaAdministracion">
       <div class="rw-card-header">
         <div class="rw-card-title">
           <i class="bx bx-slider-alt"></i>
@@ -174,7 +174,7 @@
         type="button"
         class="btn btn-warning rw-action-btn"
         (click)="abrirModalDocumento(itemReg, 2)"
-        *ngIf="itemReg.statuspago == '2' && usuario.id == idAdmin">
+        *ngIf="itemReg.statuspago == '2' && esAreaAdministracion">
         <i class="bx bx-cloud-upload"></i>
         <span>COMPROBANTE DE PAGO</span>
       </button>
@@ -184,7 +184,7 @@
         class="btn btn-danger rw-action-btn"
         [disabled]="itemReg == undefined"
         (click)="solicitarCancelacion()"
-        *ngIf="itemReg!.statuscompra == '1' && itemReg!.solicitudCancelacion == false && idAdmin != usuario.id">
+        *ngIf="itemReg!.statuscompra == '1' && itemReg!.solicitudCancelacion == false && !esAreaAdministracion">
         <i class="bx bx-x-circle"></i>
         <span>CANCELAR COMPRA</span>
       </button>
@@ -193,7 +193,7 @@
         type="button"
         class="btn btn-danger rw-action-btn"
         [disabled]="itemReg == undefined"
-        *ngIf="itemReg!.solicitudCancelacion && itemReg!.statuscompra != '0' && usuario.id == idAdmin"
+        *ngIf="itemReg!.solicitudCancelacion && itemReg!.statuscompra != '0' && esAreaAdministracion"
         (click)="confirmarCancelacion()">
         <i class="bx bx-check"></i>
         <span>CONFIRMAR CANCELACIÓN</span>
@@ -204,7 +204,7 @@
         class="btn-rw-cta rw-action-btn"
         [disabled]="itemReg == undefined"
         (click)="guardar()"
-        *ngIf="usuario.id == idAdmin">
+        *ngIf="esAreaAdministracion">
         <i class="bx bx-save"></i>
         <span>GUARDAR</span>
       </button>

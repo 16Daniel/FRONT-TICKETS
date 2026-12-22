@@ -29,9 +29,6 @@ export const environment = {
         url: 'https://operamx.no-ip.net/back/rw-cupones-api',
         apiKey: 'QG15czNjcjN0QXAxazN5LXJ3LWN1cDBuMzUtMjAyNkA='
     },
-    idAdministracion: "pclOBh7sMdziimACOc1w",
-    idServicio: "0Ax05ndesDcThRJKW6K0",
-    idDireccion: "Mcaolq7LySn81CSX4n5L",
     vapidKey: "BEBP3KmAlDVIFD8lndVQNONumIE-J3KwV08P3hnduQ46Wo7HPhKmqjgup3dMKEuX_ZVpp4j212Fzrer3bU1e_vY",
     grupoWAGerencias: "120363412785054674@g.us"
 };

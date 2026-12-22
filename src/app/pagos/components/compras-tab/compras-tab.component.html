@@ -7,13 +7,13 @@
         <span>AGREGAR</span>
       </button>
     </div>
-    <div *ngIf="usuario.idRol != '2' || usuario.id == idServicio">
+    <div *ngIf="usuario.idRol != '2' || esRolRegional">
       <button type="button" class="btn-rw-secondary" (click)="abrirModalProveedores()">
         <i class="bx bx-cog"></i>
         <span>PROVEEDORES</span>
       </button>
     </div>
-    <div *ngIf="usuario.id == idDireccion" class="d-flex align-items-center gap-2 ms-md-auto bg-white px-3 py-2 rounded-3 border">
+    <div *ngIf="esAreaDireccion" class="d-flex align-items-center gap-2 ms-md-auto bg-white px-3 py-2 rounded-3 border">
       <span class="fw-bold text-muted" style="font-size: 0.75rem;">VISTA DE SERVICIO</span>
       <p-inputSwitch [(ngModel)]="verServicio" (ngModelChange)="cambiarSwitch()"/>
     </div>
@@ -66,7 +66,7 @@
     </select>
  </div>
 
- <div class="rw-filter-item" *ngIf="usuario.id == idAdmin">
+ <div class="rw-filter-item" *ngIf="esAreaAdministracion">
     <p>REGIÓN</p>
     <select class="form-select h-42" [(ngModel)]="filtroRegion">
        <option value="-1">TODO</option>
@@ -74,7 +74,7 @@
        <option value="QRO">QRO</option>
      </select>
                             </div> 
- <div class="rw-filter-item rw-filter-full-mobile" *ngIf="usuario.id == idAdmin">
+ <div class="rw-filter-item rw-filter-full-mobile" *ngIf="esAreaAdministracion">
                                 <p>CLIENTE</p>
                                 <p-dropdown [options]="sucursales" [(ngModel)]="filtroSucursal" name="sucursal" optionLabel="nombre" [filter]="true"
                                 filterBy="nombre" [showClear]="true" placeholder="SELECCIONAR"
@@ -91,7 +91,7 @@
                                 </ng-template>
                                 </p-dropdown>
 </div>
- <div class="rw-filter-item rw-filter-full-mobile" *ngIf="usuario.id == idAdmin || usuario.idRol == '1'">
+ <div class="rw-filter-item rw-filter-full-mobile" *ngIf="esAreaAdministracion || usuario.idRol == '1'">
                                 <p>PROVEEDOR INTERNO</p>
                                 <p-dropdown [options]="catareas" [(ngModel)]="filtroArea" name="proveedor" optionLabel="nombre" [filter]="true"
                                 filterBy="nombre" [showClear]="true" placeholder="SELECCIONAR"
@@ -116,7 +116,7 @@
            </select>
 </div>
 
-<div class="rw-filter-item rw-filter-full-mobile" *ngIf="usuario.id == idServicio">
+<div class="rw-filter-item rw-filter-full-mobile" *ngIf="esRolRegional">
 <p>SUCURSALES</p>
 <p-multiSelect 
     [options]="sucursales" 
@@ -164,51 +164,51 @@
 
  <app-admin-compras-tabla 
 [data]="facturasPendientes" [catareas]="catareas" [catMetodosPago]="catMetodosPago" [catProveedores]="catProveedores" [catStatusCompra]="catStatusCompra" 
-[catStatusPago]="catStatusPago" [catTipoCompra]="catTipoCompra" [idAdmin]="idAdmin" [sucursales]="sucursales" [autorizado]="true"
+[catStatusPago]="catStatusPago" [catTipoCompra]="catTipoCompra" [sucursales]="sucursales" [autorizado]="true"
 ></app-admin-compras-tabla> 
 
 </div>
 
 
-@if(usuario.idRol != "2" && usuario.id != idServicio && verServicio == false)
+@if(usuario.idRol != "2" && !esRolRegional && verServicio == false)
 {
   <div *ngIf="verGrafica">
-    <app-grafica-admin-compras *ngIf="verGrafica" [sucursales]="sucursales" [registros]="obtenerSolicitudes(1)" [catAreas]="catareas" [idAdmin]="idAdmin"></app-grafica-admin-compras>
+    <app-grafica-admin-compras *ngIf="verGrafica" [sucursales]="sucursales" [registros]="obtenerSolicitudes(1)" [catAreas]="catareas"></app-grafica-admin-compras>
   </div>
 
   <app-admin-compras-tabla 
     [data]="obtenerSolicitudes(1)" [catareas]="catareas" [catMetodosPago]="catMetodosPago" [catProveedores]="catProveedores" [catStatusCompra]="catStatusCompra" 
-    [catStatusPago]="catStatusPago" [catTipoCompra]="catTipoCompra" [idAdmin]="idAdmin" [autorizacion]="false" [sucursales]="sucursales" [autorizado]="true">
+    [catStatusPago]="catStatusPago" [catTipoCompra]="catTipoCompra" [autorizacion]="false" [sucursales]="sucursales" [autorizado]="true">
   </app-admin-compras-tabla>
 }
 
-@if(usuario.idRol == "2" || usuario.id == idServicio || verServicio)
+@if(usuario.idRol == "2" || esRolRegional || verServicio)
 {
     <p-tabView>
     <p-tabPanel header="AUTORIZADO">
-      <div *ngIf="obtenerSolicitudes(1).length>0">
-        <app-grafica-admin-compras *ngIf="obtenerSolicitudes(1).length>0" [sucursales]="sucursales"
-          [registros]="obtenerSolicitudes(1)" [catAreas]="catareas" [idAdmin]="idAdmin">
+      <div *ngIf="verGrafica && obtenerSolicitudes(1).length>0">
+        <app-grafica-admin-compras [sucursales]="sucursales"
+          [registros]="obtenerSolicitudes(1)" [catAreas]="catareas">
         </app-grafica-admin-compras>
       </div>
 
       <app-admin-compras-tabla 
         [data]="obtenerSolicitudes(1)" [catareas]="catareas" [catMetodosPago]="catMetodosPago" [catProveedores]="catProveedores" [catStatusCompra]="catStatusCompra" 
-        [catStatusPago]="catStatusPago" [catTipoCompra]="catTipoCompra" [idAdmin]="idAdmin" [autorizacion]="false" [autorizado]="true" [sucursales]="sucursales">
+        [catStatusPago]="catStatusPago" [catTipoCompra]="catTipoCompra" [autorizacion]="false" [autorizado]="true" [sucursales]="sucursales">
       </app-admin-compras-tabla>
     </p-tabPanel>
 
  <p-tabPanel header="POR VALIDAR">
 <app-admin-compras-tabla 
 [data]="obtenerSolicitudes(0)" [catareas]="catareas" [catMetodosPago]="catMetodosPago" [catProveedores]="catProveedores" [catStatusCompra]="catStatusCompra" 
-[catStatusPago]="catStatusPago" [catTipoCompra]="catTipoCompra" [idAdmin]="idAdmin"  [autorizacion]="usuario.id == idServicio ? true:false" [sucursales]="sucursales"
+[catStatusPago]="catStatusPago" [catTipoCompra]="catTipoCompra" [autorizacion]="esRolRegional" [sucursales]="sucursales"
 ></app-admin-compras-tabla>
  </p-tabPanel>
 
   <p-tabPanel header="RECHAZADO">
 <app-admin-compras-tabla 
 [data]="obtenerSolicitudes(2)" [catareas]="catareas" [catMetodosPago]="catMetodosPago" [catProveedores]="catProveedores" [catStatusCompra]="catStatusCompra" 
-[catStatusPago]="catStatusPago" [catTipoCompra]="catTipoCompra" [idAdmin]="idAdmin" [autorizacion]="false"  [sucursales]="sucursales"
+[catStatusPago]="catStatusPago" [catTipoCompra]="catTipoCompra" [autorizacion]="false"  [sucursales]="sucursales"
 ></app-admin-compras-tabla>
  </p-tabPanel>
  
@@ -221,8 +221,7 @@
 </div>
 
 <app-agregar-compra-dialog *ngIf="visible" (closeEvent)="visible = false" [visible]="visible" [catTipoCompra]="catTipoCompra" 
-[catProveedores]="catProveedores" [sucursales]="sucursales" [idAdmin]="idAdmin" [catMetodosPago]="catMetodosPago"
- [idServicio]="idServicio"></app-agregar-compra-dialog>
+[catProveedores]="catProveedores" [sucursales]="sucursales" [catMetodosPago]="catMetodosPago"></app-agregar-compra-dialog>
 
 <app-proveedores-compras-dialog *ngIf="modalProveedores" [visible]="modalProveedores" (closeEvent)="modalProveedores = false"></app-proveedores-compras-dialog>
 

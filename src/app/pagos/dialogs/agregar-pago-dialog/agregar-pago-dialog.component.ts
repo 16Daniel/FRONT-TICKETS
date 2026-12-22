@@ -9,8 +9,8 @@ import { ToastModule } from 'primeng/toast';
 import { Timestamp } from '@angular/fire/firestore';
 import Swal from 'sweetalert2';
 
-import { environment } from '../../../../environments/environments';
 import { Usuario } from '../../../usuarios/models/usuario.model';
+import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { ShoppingService } from '../../services/shopping.service';
 import { ParticipanteChat } from '../../../shared/interfaces/participante-chat.model';
 import { PagoAdicional } from '../../interfaces/AdministracionCompra';
@@ -28,7 +28,7 @@ export class AgregarPagoDialogComponent {
   @Output() closeEvent = new EventEmitter<boolean>();
   @Input() visible: boolean = false;
   @Input() tipoPago: number = 1;
-  public idAdmin: string = environment.idAdministracion;
+  public readonly idAreaAdministracion: string = '13';
   public formSolicitante: string = '';
   public formBeneficiario: string = '';
   public formMonto: number = 0;
@@ -36,8 +36,12 @@ export class AgregarPagoDialogComponent {
   public nombretab = '';
   public usuario: Usuario;
 
-  constructor(private shopServ: ShoppingService) {
+  constructor(
+    private shopServ: ShoppingService,
+    private usuariosService: UsuariosService,
+  ) {
     this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!);
+    this.usuariosService.initListener();
   }
 
   ngOnInit(): void {
@@ -64,10 +68,15 @@ export class AgregarPagoDialogComponent {
 
   async guardar() {
     Swal.showLoading();
-    const participantesChatData: ParticipanteChat[] = [
-      { idUsuario: this.usuario.id, ultimoComentarioLeido: 0 },
-      { idUsuario: this.idAdmin, ultimoComentarioLeido: 0 },
-    ];
+    const idsParticipantes = new Set<string>([String(this.usuario.id)]);
+    for (const u of this.usuariosService.usuarios) {
+      if (!u.eliminado && u.id && String(u.idArea ?? '').trim() === this.idAreaAdministracion) {
+        idsParticipantes.add(String(u.id));
+      }
+    }
+    const participantesChatData: ParticipanteChat[] = Array.from(idsParticipantes).map(
+      (idUsuario) => ({ idUsuario, ultimoComentarioLeido: 0 }),
+    );
     const data: PagoAdicional = {
       solicitante: this.formSolicitante.toUpperCase(),
       beneficiario: this.formBeneficiario.toLocaleUpperCase(),

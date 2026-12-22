@@ -44,7 +44,7 @@
 
         <div class="rw-field-item">
           <label class="rw-field-label">TIPO</label>
-          <select class="form-select h-42" [(ngModel)]="formArtTipo" (change)="cambiartipo()" [disabled]="userdata.idRol == '2' && userdata.id != idServicio">
+          <select class="form-select h-42" [(ngModel)]="formArtTipo" (change)="cambiartipo()" [disabled]="userdata.idRol == '2' && !esRolRegional">
             <option *ngFor="let item of catTipoCompra" [value]="item.id">{{ item.nombre }}</option>
           </select>
         </div>
@@ -88,7 +88,7 @@
             [showClear]="true"
             placeholder="SELECCIONAR SUCURSAL"
             [style]="{ width: '100%' }"
-            [disabled]="this.userdata.idRol == '2' && this.userdata.id != this.idServicio">
+            [disabled]="this.userdata.idRol == '2' && !esRolRegional">
             <ng-template pTemplate="selectedItem" let-selectedOption>
               <div class="flex align-items-center gap-2">
                 <div>{{ selectedOption.nombre }}</div>

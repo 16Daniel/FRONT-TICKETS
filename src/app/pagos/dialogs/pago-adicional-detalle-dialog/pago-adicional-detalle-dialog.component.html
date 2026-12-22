@@ -36,7 +36,7 @@
             class="form-control h-42"
             type="text"
             [(ngModel)]="formSolicitante"
-            [disabled]="usuario.id != idAdmin" />
+            [disabled]="!esAreaAdministracion" />
         </div>
 
         <div class="rw-field-item">
@@ -45,7 +45,7 @@
             class="form-control h-42"
             type="text"
             [(ngModel)]="formBeneficiario"
-            [disabled]="usuario.id != idAdmin" />
+            [disabled]="!esAreaAdministracion" />
         </div>
 
         <div class="rw-field-item">
@@ -54,7 +54,7 @@
             class="form-control h-42"
             type="number"
             [(ngModel)]="formMonto"
-            [disabled]="usuario.id != idAdmin" />
+            [disabled]="!esAreaAdministracion" />
         </div>
 
         <div class="rw-field-item">
@@ -63,7 +63,7 @@
             class="form-control h-42"
             type="text"
             [(ngModel)]="formJustificacion"
-            [disabled]="usuario.id != idAdmin" />
+            [disabled]="!esAreaAdministracion" />
         </div>
 
         <div class="rw-field-item rw-field-full">
@@ -71,7 +71,7 @@
           <select
             class="form-select h-42"
             [(ngModel)]="estatus"
-            [disabled]="usuario.id != idAdmin">
+            [disabled]="!esAreaAdministracion">
             <option value="0">CANCELADO</option>
             <option value="1">POR PAGAR</option>
             <option value="2">PAGADO</option>
@@ -86,7 +86,7 @@
         class="btn btn-outline-danger rw-btn-action rw-btn-mobile-full"
         [disabled]="itemReg == undefined"
         (click)="solicitarCancelacion()"
-        *ngIf="itemReg!.status == '1' && itemReg!.solicitudCancelacion == false && idAdmin != usuario.id">
+        *ngIf="itemReg!.status == '1' && itemReg!.solicitudCancelacion == false && !esAreaAdministracion">
         <i class="bx bx-x-circle"></i>
         <span>CANCELAR</span>
       </button>
@@ -95,7 +95,7 @@
         type="button"
         class="btn btn-danger rw-btn-action rw-btn-mobile-full"
         [disabled]="itemReg == undefined"
-        *ngIf="itemReg!.solicitudCancelacion && itemReg!.status != '0' && usuario.id == idAdmin"
+        *ngIf="itemReg!.solicitudCancelacion && itemReg!.status != '0' && esAreaAdministracion"
         (click)="confirmarCancelacion()">
         <i class="bx bx-check"></i>
         <span>CONFIRMAR CANCELACIÓN</span>
@@ -106,7 +106,7 @@
         class="btn-rw-cta rw-btn-mobile-full"
         [disabled]="itemReg == undefined"
         (click)="guardar()"
-        *ngIf="usuario.id == idAdmin">
+        *ngIf="esAreaAdministracion">
         <i class="bx bx-save"></i>
         <span>GUARDAR</span>
       </button>
