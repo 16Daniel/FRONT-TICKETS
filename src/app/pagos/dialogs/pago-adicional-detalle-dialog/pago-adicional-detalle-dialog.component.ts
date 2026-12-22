@@ -9,7 +9,6 @@ import { TableModule } from 'primeng/table';
 import { ToastModule } from 'primeng/toast';
 import { Timestamp } from '@angular/fire/firestore';
 import { PagoAdicional } from '../../interfaces/AdministracionCompra';
-import { environment } from '../../../../environments/environments';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { ShoppingService } from '../../services/shopping.service';
 
@@ -25,7 +24,7 @@ export class PagoAdicionalDetalleDialogComponent implements OnInit {
   @Input() visible: boolean = false;
   @Input() itemReg: PagoAdicional | undefined;
   @Output() closeEvent = new EventEmitter<boolean>();
-  idAdmin: string = environment.idAdministracion;
+  public readonly idAreaAdministracion: string = '13';
   public loading: boolean = false;
   public usuario: Usuario;
 
@@ -41,6 +40,10 @@ export class PagoAdicionalDetalleDialogComponent implements OnInit {
     private confirmationService: ConfirmationService,
   ) {
     this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!);
+  }
+
+  get esAreaAdministracion(): boolean {
+    return String(this.usuario?.idArea ?? '').trim() === this.idAreaAdministracion;
   }
 
   ngOnInit(): void {

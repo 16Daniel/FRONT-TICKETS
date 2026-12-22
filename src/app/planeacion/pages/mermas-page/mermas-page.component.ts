@@ -9,7 +9,6 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import * as XLSX from 'xlsx';
 
-import { environment } from '../../../../environments/environments';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { SwalRw } from '../../../shared/helpers/swal-rw.helper';
 import { Usuario } from '../../../usuarios/models/usuario.model';
@@ -46,7 +45,7 @@ export default class MermasPageComponent implements OnInit {
   public dataTabD: any[] = [];
   public resumido: boolean = true;
   public usuario: Usuario;
-  public idServicio: string = environment.idServicio;
+  public readonly idRolRegional: string = '8';
 
   constructor(
     private branchesService: SucursalesService,
@@ -55,6 +54,10 @@ export default class MermasPageComponent implements OnInit {
     private messageService: MessageService,
   ) {
     this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!);
+  }
+
+  get esRolRegional(): boolean {
+    return String(this.usuario?.idRol ?? '').trim() === this.idRolRegional;
   }
 
   ngOnInit(): void {
@@ -90,7 +93,7 @@ export default class MermasPageComponent implements OnInit {
       next: (data) => {
         this.sucursales = data.filter((x) => x.idFront);
 
-        if (this.usuario.idRol == '2' && this.usuario.id != this.idServicio) {
+        if (this.usuario.idRol == '2' && !this.esRolRegional) {
           const suc = this.sucursales.filter(
             (x) => String(x.id) == String(this.usuario.idSucursal)
           );

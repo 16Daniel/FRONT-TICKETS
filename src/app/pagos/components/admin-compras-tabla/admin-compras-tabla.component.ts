@@ -24,7 +24,7 @@ import { TooltipModule } from 'primeng/tooltip';
 })
 export class AdminComprasTablaComponent implements OnInit {
   @Input() data: AdministracionCompra[] = [];
-  @Input() idAdmin: string = '';
+  public readonly idAreaAdministracion: string = '13';
   public visible: boolean = false;
   @Input() catTipoCompra: any[] = [];
   @Input() catProveedores: Proveedor[] = [];
@@ -47,6 +47,10 @@ export class AdminComprasTablaComponent implements OnInit {
   public docs: string = "";
 
   constructor(private shopServ: ShoppingService, public cdr: ChangeDetectorRef) { this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!); }
+  get esAreaAdministracion(): boolean {
+    return String(this.usuario?.idArea ?? '').trim() === this.idAreaAdministracion;
+  }
+
   ngOnInit(): void { }
 
   obtenerFecha(value: Timestamp): Date {

@@ -76,7 +76,7 @@
             </td> 
             <td>
                 <div class="d-flex gap-1 justify-content-center">
-                  <button type="button" class="btn-action-table btn-action-warning" (click)="abrirModalDocumento(item,2)" *ngIf="item.statuspago == 2 && usuario.id == idAdmin" pTooltip="Subir comprobante" tooltipPosition="top"><i class='bx bx-cloud-upload'></i></button>
+                  <button type="button" class="btn-action-table btn-action-warning" (click)="abrirModalDocumento(item,2)" *ngIf="item.statuspago == 2 && esAreaAdministracion" pTooltip="Subir comprobante" tooltipPosition="top"><i class='bx bx-cloud-upload'></i></button>
                   <button type="button" class="btn-action-table btn-action-neutral" *ngIf="item.comprobantePago != ''" (click)="abrirModalArchivos(item,item.comprobantePago,2)" pTooltip="Ver comprobante" tooltipPosition="top"><i class='bx bx-file-blank'></i></button>
                 </div>
             </td>
@@ -114,7 +114,7 @@
 (closeEvent)="modalArchivos = false" [docs]="docs" [tipoDoc]="tipoDoc"></app-archivos-pagos-dialog>
 
 <app-detalle-compra-dialog *ngIf="modalDetalles" [visible]="modalDetalles" [itemReg]="itemReg" [catStatus]="catStatusCompra" [catStatusPago]="catStatusPago"
-(closeEvent)="modalDetalles = false" [idAdmin]="idAdmin" [catMetodosPago]="catMetodosPago" [sucursales]="sucursales" [catProveedores]="catProveedores"></app-detalle-compra-dialog>
+(closeEvent)="modalDetalles = false" [catMetodosPago]="catMetodosPago" [sucursales]="sucursales" [catProveedores]="catProveedores"></app-detalle-compra-dialog>
 
 <app-admin-compras-chat-dialog *ngIf="modalChat" [showModalChatCompra]="modalChat" [ticket]="itemReg"
   (closeEvent)="modalChat = false"></app-admin-compras-chat-dialog>

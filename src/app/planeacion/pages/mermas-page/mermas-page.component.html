@@ -74,7 +74,7 @@
 
       <div
         class="filters-grid"
-        [class.has-branches]="usuario.idRol != '2' || usuario.id == idServicio">
+        [class.has-branches]="usuario.idRol != '2' || esRolRegional">
         <div class="filter-field">
           <label class="rw-form-label" for="fechaInicio">Fecha Inicio</label>
           <p-calendar
@@ -103,7 +103,7 @@
 
         <div
           class="filter-field"
-          *ngIf="usuario.idRol != '2' || usuario.id == idServicio">
+          *ngIf="usuario.idRol != '2' || esRolRegional">
           <label class="rw-form-label" for="sucursalesSelect">Sucursales</label>
           <p-multiSelect
             inputId="sucursalesSelect"

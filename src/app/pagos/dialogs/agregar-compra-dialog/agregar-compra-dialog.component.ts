@@ -13,6 +13,7 @@ import Swal from 'sweetalert2';
 import { AdministracionCompra, ArticuloCompra, Proveedor } from '../../interfaces/AdministracionCompra';
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
+import { UsuariosService } from '../../../usuarios/services/usuarios.service';
 import { ShoppingService } from '../../services/shopping.service';
 import { ParticipanteChat } from '../../../shared/interfaces/participante-chat.model';
 
@@ -30,9 +31,9 @@ export class AgregarCompraDialogComponent implements OnInit {
   @Input() catTipoCompra: any[] = [];
   @Input() catProveedores: Proveedor[] = [];
   @Input() sucursales: Sucursal[] = [];
-  @Input() idAdmin: string = '';
   @Input() catMetodosPago: any[] = [];
-  @Input() idServicio: string = '';
+  public readonly idAreaAdministracion: string = '13';
+  public readonly idRolRegional: string = '8';
   public FormSucursal: Sucursal | undefined;
   public formarticulos: ArticuloCompra[] = [];
   public formArtArticulo: string = '';
@@ -54,17 +55,23 @@ export class AgregarCompraDialogComponent implements OnInit {
     private shopServ: ShoppingService,
     private cdr: ChangeDetectorRef,
     private messageService: MessageService,
+    private usuariosService: UsuariosService,
   ) {
     this.userdata = JSON.parse(localStorage.getItem('rwuserdatatk')!);
+    this.usuariosService.initListener();
+  }
+
+  get esRolRegional(): boolean {
+    return String(this.userdata?.idRol ?? '').trim() === this.idRolRegional;
   }
 
   ngOnInit(): void {
-    if (this.userdata.idRol == '2' && this.userdata.id != this.idServicio) {
+    if (this.userdata.idRol == '2' && !this.esRolRegional) {
       const temp = this.sucursales.filter((x) => String(x.id) == String(this.userdata.idSucursal))[0];
       this.FormSucursal = temp;
     }
 
-    if (this.userdata.idRol == '2' && this.userdata.id != this.idServicio) {
+    if (this.userdata.idRol == '2' && !this.esRolRegional) {
       this.formArtTipo = '1';
     }
 
@@ -129,7 +136,7 @@ export class AgregarCompraDialogComponent implements OnInit {
     this.formRegion = '';
     this.FormSucursal = undefined;
 
-    if (this.userdata.idRol == '2' && this.userdata.id != this.idServicio) {
+    if (this.userdata.idRol == '2' && !this.esRolRegional) {
       const temp = this.sucursales.filter((x) => String(x.id) == String(this.userdata.idSucursal))[0];
       this.FormSucursal = temp;
     }
@@ -145,16 +152,27 @@ export class AgregarCompraDialogComponent implements OnInit {
     const nombremes = this.getNombreMes(fecha.getMonth());
     const articulosdata = this.eliminarReferenciasCirculares(this.formarticulos);
 
-    const participantesChatData: ParticipanteChat[] = [
-      { idUsuario: this.userdata.id, ultimoComentarioLeido: 0 },
-      { idUsuario: this.idAdmin, ultimoComentarioLeido: 0 },
-    ];
-    if (this.userdata.idRol == '2' && this.userdata.id != this.idServicio) {
-      participantesChatData.push({ idUsuario: this.idServicio, ultimoComentarioLeido: 0 });
+    const idsParticipantes = new Set<string>([String(this.userdata.id)]);
+    for (const u of this.usuariosService.usuarios) {
+      if (!u.eliminado && u.id && String(u.idArea ?? '').trim() === this.idAreaAdministracion) {
+        idsParticipantes.add(String(u.id));
+      }
+      if (
+        this.userdata.idRol == '2' &&
+        !this.esRolRegional &&
+        !u.eliminado &&
+        u.id &&
+        String(u.idRol ?? '').trim() === this.idRolRegional
+      ) {
+        idsParticipantes.add(String(u.id));
+      }
     }
+    const participantesChatData: ParticipanteChat[] = Array.from(idsParticipantes).map(
+      (idUsuario) => ({ idUsuario, ultimoComentarioLeido: 0 }),
+    );
 
     let validacionServico = false;
-    if (this.userdata.id == this.idServicio || this.userdata.idRol == '2') {
+    if (this.esRolRegional || this.userdata.idRol == '2') {
       validacionServico = true;
     }
 
@@ -180,7 +198,7 @@ export class AgregarCompraDialogComponent implements OnInit {
       metodoPago: this.formMetodoPago,
       sucursales: this.getDistinctSucursalIds(articulosdata),
       regiones: this.obtenerDistintasRegiones(articulosdata),
-      validado: this.userdata.idRol == '2' ? (this.userdata.id == this.idServicio ? 1 : 0) : 1,
+      validado: this.userdata.idRol == '2' ? (this.esRolRegional ? 1 : 0) : 1,
       idSucursalSolicitante: this.userdata.idRol == '2' ? this.userdata.idSucursal : null,
       validacionServico: validacionServico,
     };

@@ -32,9 +32,6 @@ export const environment = {
     url: 'https://localhost:7264',
     apiKey: 'QG15czNjcjN0QXAxazN5LXJ3LWN1cDBuMzUtMjAyNkA='
   },
-  idAdministracion: "QvSLmxLZjJnaGPPsA7zi",
-  idServicio: "hHqyRWm306Zmb5XADbbR",
-  idDireccion: "Mcaolq7LySn81CSX4n5L",
   vapidKey: "BG3IDd16xNfinwPfKlYWKRJSIpdql9Cjt5B5Ke-nPn4q2pC9ScQLf1BCkUGcemmHMuVOKaOVjoMAQGPHP9pmdsU",
   grupoWAGerencias: "120363418254079903@g.us"
 };
