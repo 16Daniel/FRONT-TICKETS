@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ChangeDetectorRef, Component, type OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnDestroy, type OnInit } from '@angular/core';
 import { DialogModule } from 'primeng/dialog';
 import Swal from 'sweetalert2';
 import { MessagesModule } from 'primeng/messages';
@@ -12,7 +12,6 @@ import { CalendarModule } from 'primeng/calendar';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import * as XLSX from 'xlsx';
 
-import { environment } from '../../../../environments/environments';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { Area } from '../../../areas/models/area.model';
 import { ShoppingService } from '../../services/shopping.service';
@@ -51,7 +50,7 @@ type NewType = AdministracionCompra;
   styleUrl: './compras-tab.component.scss'
 })
 
-export class ComprasTabComponent implements OnInit {
+export class ComprasTabComponent implements OnInit, OnDestroy {
   public visible: boolean = false;
   public catTipoCompra: any[] = [];
   public catProveedores: Proveedor[] = [];
@@ -73,9 +72,9 @@ export class ComprasTabComponent implements OnInit {
   public modalArchivos: boolean = false;
   public modalChat: boolean = false;
   public usuario: Usuario;
-  public idAdmin: string = environment.idAdministracion;
-  public idServicio: string = environment.idServicio;
-  public idDireccion: string = environment.idDireccion;
+  public readonly idAreaAdministracion: string = '13';
+  public readonly idAreaDireccion: string = '9';
+  public readonly idRolRegional: string = '8';
   public filtroFechaIni: Date | undefined = this.getFirstDayOfMonth();
   public filtroFechaFin: Date | undefined = new Date();
   public filtroStatus: string = "-1";
@@ -93,34 +92,50 @@ export class ComprasTabComponent implements OnInit {
   public messages: any[] = [{ severity: 'error', detail: 'Tiene facturas pendientes por subir con más de 7 días posteriores a la fecha de pago. Favor de cargar los documentos para poder generar nuevas solicitudes' }];
   public verServicio: boolean = false;
   public verGrafica: boolean = false;
+  private graficaTimeout?: ReturnType<typeof setTimeout>;
 
   constructor(
     private shopServ: ShoppingService,
     private cdr: ChangeDetectorRef,
+    private ngZone: NgZone,
     private branchesService: SucursalesService,
     private areasService: AreasService,
     private userServ: UsuariosService
   ) { this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!); }
 
-  ngOnInit(): void {
-    this.actualizarInfoUsuario();
+  get esAreaAdministracion(): boolean {
+    return String(this.usuario?.idArea ?? '').trim() === this.idAreaAdministracion;
+  }
+
+  get esAreaDireccion(): boolean {
+    return String(this.usuario?.idArea ?? '').trim() === this.idAreaDireccion;
+  }
+
+  get esRolRegional(): boolean {
+    return String(this.usuario?.idRol ?? '').trim() === this.idRolRegional;
+  }
+
+  async ngOnInit(): Promise<void> {
+    await this.actualizarInfoUsuario();
     this.areasService.areas$.subscribe({
       next: (data) => {
-        this.catareas = data;
-        this.cdr.detectChanges();
+        this.ngZone.run(() => {
+          this.catareas = data;
+          this.cdr.detectChanges();
+        });
       },
       error: (error) => {
         console.log(error);
       },
     });
-    this.obtenerFacturasPendientes()
+    this.obtenerFacturasPendientes();
     this.obtenerTipoCompras();
     this.obtenerProveedores();
     this.obtenerSucursales();
-    if (this.usuario.id == this.idAdmin) {
+    if (this.esAreaAdministracion) {
       this.obtenerCompras();
     } else {
-      if (this.usuario.id == this.idServicio) {
+      if (this.esRolRegional) {
         this.obtenerComprasServicio();
       } else {
         this.obtenerComprasUsuario();
@@ -128,14 +143,22 @@ export class ComprasTabComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    if (this.graficaTimeout) {
+      clearTimeout(this.graficaTimeout);
+    }
+  }
+
   obtenerCompras() {
     this.verGrafica = false;
     this.shopServ.getCompras().subscribe({
       next: (data) => {
-        this.regcompras = data;
-        this.regcomprasTodo = data;
-        this.mostrarGrafica();
-        this.cdr.detectChanges();
+        this.ngZone.run(() => {
+          this.regcompras = data;
+          this.regcomprasTodo = data;
+          this.mostrarGrafica();
+          this.cdr.detectChanges();
+        });
       },
       error: (error) => {
         console.log(error);
@@ -147,10 +170,12 @@ export class ComprasTabComponent implements OnInit {
     this.verGrafica = false;
     this.shopServ.getComprasServicio().subscribe({
       next: (data) => {
-        this.regcompras = data;
-        this.regcomprasTodo = data;
-        this.mostrarGrafica();
-        this.cdr.detectChanges();
+        this.ngZone.run(() => {
+          this.regcompras = data;
+          this.regcomprasTodo = data;
+          this.mostrarGrafica();
+          this.cdr.detectChanges();
+        });
       },
       error: (error) => {
         console.log(error);
@@ -189,10 +214,12 @@ export class ComprasTabComponent implements OnInit {
     this.verGrafica = false;
     this.shopServ.getComprasUsuario(this.usuario.id).subscribe({
       next: (data) => {
-        this.regcompras = data;
-        this.regcomprasTodo = data;
-        this.mostrarGrafica();
-        this.cdr.detectChanges();
+        this.ngZone.run(() => {
+          this.regcompras = data;
+          this.regcomprasTodo = data;
+          this.mostrarGrafica();
+          this.cdr.detectChanges();
+        });
       },
       error: (error) => {
         console.log(error);
@@ -206,12 +233,12 @@ export class ComprasTabComponent implements OnInit {
     Swal.showLoading();
     this.cdr.detectChanges();
     let idArea = '-1';
-    if ((this.usuario.idRol == '1' || this.usuario.idRol == '5') && this.usuario.id != this.idAdmin) {
+    if ((this.usuario.idRol == '1' || this.usuario.idRol == '5') && !this.esAreaAdministracion) {
       idArea = this.usuario.idArea;
     }
     let idsuc = this.filtroSucursal == undefined ? '' : this.filtroSucursal.id;
-    let idusuario = this.usuario.id == this.idAdmin ? '' : this.usuario.id;
-    if (this.usuario.idRol == '1' || this.usuario.idRol == '5' || this.usuario.id == this.idServicio) {
+    let idusuario = this.esAreaAdministracion ? '' : this.usuario.id;
+    if (this.usuario.idRol == '1' || this.usuario.idRol == '5' || this.esRolRegional) {
       idusuario = '';
     }
 
@@ -224,16 +251,18 @@ export class ComprasTabComponent implements OnInit {
       idArea = this.filtroArea.id;
     }
 
-    let esServicio = this.usuario.id == this.idServicio ? true : false;
+    let esServicio = this.esRolRegional;
     if (this.verServicio) { esServicio = true; }
     this.shopServ.getComprasFiltro(this.filtroFechaIni, this.filtroFechaFin, this.filtroStatus, this.filtroStatusPago,
       idsuc, idusuario, this.filtroTipo, this.filtroRegion, idArea, sucursalesids, esServicio, this.filtroRazonSocial, this.filtroMetodoPago).subscribe({
         next: (data) => {
-          this.regcompras = data;
-          this.regcomprasTodo = data;
-          Swal.close();
-          this.mostrarGrafica();
-          this.cdr.detectChanges();
+          this.ngZone.run(() => {
+            this.regcompras = data;
+            this.regcomprasTodo = data;
+            Swal.close();
+            this.mostrarGrafica();
+            this.cdr.detectChanges();
+          });
         },
         error: (error) => {
           Swal.close();
@@ -275,8 +304,10 @@ export class ComprasTabComponent implements OnInit {
   obtenerSucursales() {
     this.branchesService.get().subscribe({
       next: (data) => {
-        this.sucursales = data;
-        this.cdr.detectChanges();
+        this.ngZone.run(() => {
+          this.sucursales = data;
+          this.cdr.detectChanges();
+        });
       },
       error: (error) => {
         console.log(error);
@@ -469,9 +500,15 @@ export class ComprasTabComponent implements OnInit {
   }
 
   mostrarGrafica() {
-    setTimeout(() => {
-      this.verGrafica = true;
-    }, 200);
+    if (this.graficaTimeout) {
+      clearTimeout(this.graficaTimeout);
+    }
+    this.graficaTimeout = setTimeout(() => {
+      this.ngZone.run(() => {
+        this.verGrafica = true;
+        this.cdr.detectChanges();
+      });
+    }, 100);
   }
 
   filtrarSolicitante() {
@@ -480,6 +517,7 @@ export class ComprasTabComponent implements OnInit {
     } else {
       this.regcompras = this.regcomprasTodo.filter(x => x.solicitante.toLocaleLowerCase().includes(this.filtroSolicitante.toLocaleLowerCase()));
     }
+    this.cdr.detectChanges();
   }
 
 }

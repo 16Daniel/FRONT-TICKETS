@@ -34,7 +34,6 @@ import { ShoppingService } from '../../services/shopping.service';
 })
 export class DetalleCompraDialogComponent implements OnInit {
   @Input() visible: boolean = false;
-  @Input() idAdmin: string = '';
   @Input() itemReg: AdministracionCompra | undefined;
   @Output() closeEvent = new EventEmitter<boolean>();
   @Input() catStatus: any[] = [];
@@ -50,6 +49,7 @@ export class DetalleCompraDialogComponent implements OnInit {
   public formMetodoPago: string = '';
   public loading: boolean = false;
   public usuario: Usuario;
+  public readonly idAreaAdministracion: string = '13';
 
   public modalFactura: boolean = false;
   public tipoDoc: number = 1;
@@ -60,6 +60,10 @@ export class DetalleCompraDialogComponent implements OnInit {
     private confirmationService: ConfirmationService,
   ) {
     this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!);
+  }
+
+  get esAreaAdministracion(): boolean {
+    return String(this.usuario?.idArea ?? '').trim() === this.idAreaAdministracion;
   }
 
   ngOnInit(): void {

@@ -1,5 +1,5 @@
 <div class="rw-chart-card mb-4">
-  <div class="row g-3" *ngIf="usuario.id != idAdmin">
+  <div class="row g-3" *ngIf="!esAreaAdministracion">
     <div class="col-12" style="height: 220px;">
       <ngx-charts-advanced-pie-chart
         [scheme]="colorScheme"
@@ -9,7 +9,7 @@
     </div>
   </div>
 
-  <div class="row g-3" *ngIf="usuario.id == idAdmin">
+  <div class="row g-3" *ngIf="esAreaAdministracion">
     <div class="col-12 col-lg-6" style="height: 270px;">
       <p class="rw-chart-title">CLIENTE</p>
       <ngx-charts-advanced-pie-chart

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, type OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input, NgZone, OnChanges, SimpleChanges, type OnInit } from '@angular/core';
 import { NgxChartsModule } from '@swimlane/ngx-charts';
 
 import { Sucursal } from '../../../sucursales/models/sucursal.model';
@@ -13,11 +13,11 @@ import { Usuario } from '../../../usuarios/models/usuario.model';
   templateUrl: './grafica-admin-compras.component.html',
   styleUrl: './grafica-admin-compras.component.scss',
 })
-export class GraficaAdminComprasComponent implements OnInit {
+export class GraficaAdminComprasComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() sucursales: Sucursal[] = [];
   @Input() registros: AdministracionCompra[] = [];
   @Input() catAreas: Area[] = [];
-  @Input() idAdmin: string = '';
+  public readonly idAreaAdministracion: string = '13';
   public single: any[] = [];
   public gproveedor: any[] = [];
   // options
@@ -41,67 +41,98 @@ export class GraficaAdminComprasComponent implements OnInit {
     ]
   };
   public usuario: Usuario;
+  private ultimaFirmaDatos: string = '';
+
   constructor(
     private cdr: ChangeDetectorRef,
+    private ngZone: NgZone,
   ) { this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!); }
 
+  get esAreaAdministracion(): boolean {
+    return String(this.usuario?.idArea ?? '').trim() === this.idAreaAdministracion;
+  }
+
   ngOnInit(): void {
-    this.registros = this.registros.filter(x => x.statuscompra != '0');
+    this.construirDatosGrafica();
+  }
 
-    for (let idsuc of this.getDistinctSucursalIds()) {
+  ngOnChanges(_changes: SimpleChanges): void {
+    this.construirDatosGrafica();
+  }
+
+  private construirDatosGrafica(): void {
+    const registrosActivos = (this.registros || []).filter(x => x.statuscompra != '0');
+    const firma = `${registrosActivos.length}|${registrosActivos.map(r => r.id ?? '').join(',')}|${(this.sucursales || []).length}|${(this.catAreas || []).length}`;
+    if (firma === this.ultimaFirmaDatos) {
+      return;
+    }
+    this.ultimaFirmaDatos = firma;
+
+    const nuevoSingle: { name: string; value: number }[] = [];
+    const nuevoProveedor: { name: string; value: number }[] = [];
+
+    for (const idsuc of this.getDistinctSucursalIds(registrosActivos)) {
       let total = 0;
-      for (let item of this.registros) {
-        for (let art of item.articulos.filter(x => x.idsucursal == idsuc)) {
+      for (const item of registrosActivos) {
+        for (const art of item.articulos.filter(x => x.idsucursal == idsuc)) {
+          total = total + (art.precio * art.uds);
+        }
+      }
+      nuevoSingle.push({ name: this.obtenerNombreSucursal(idsuc), value: total });
+    }
+
+    for (const ida of this.getAreasDisitintas(registrosActivos)) {
+      const data = registrosActivos.filter(x => x.idArea == ida);
+      let total = 0;
+      for (const item of data) {
+        for (const art of item.articulos) {
           total = total + (art.precio * art.uds);
         }
       }
 
-      this.single.push({ name: this.obtenerNombreSucursal(idsuc), value: total })
-    }
-
-    for (let ida of this.getAreasDisitintas()) {
-      let data = this.registros.filter(x => x.idArea == ida);
-      let total = 0;
-      for (let item of data) {
-        for (let art of item.articulos) {
-          total = total + (art.precio * art.uds);
-        }
-      }
-
-      if (this.obtenerNombreArea(ida!) == '') {
-
-      } else {
-        this.gproveedor.push({ name: this.obtenerNombreArea(ida!), value: total })
+      const nombreArea = this.obtenerNombreArea(ida!);
+      if (nombreArea !== '') {
+        nuevoProveedor.push({ name: nombreArea, value: total });
       }
     }
 
-    this.single.sort((a, b) => b.value - a.value);
-    this.gproveedor.sort((a, b) => b.value - a.value);
+    nuevoSingle.sort((a, b) => b.value - a.value);
+    nuevoProveedor.sort((a, b) => b.value - a.value);
 
+    this.ngZone.run(() => {
+      this.single = nuevoSingle;
+      this.gproveedor = nuevoProveedor;
+      this.cdr.detectChanges();
+    });
   }
 
   ngAfterViewInit(): void {
-    this.cdr.detectChanges();
+    this.ngZone.run(() => {
+      this.cdr.detectChanges();
+      setTimeout(() => {
+        window.dispatchEvent(new Event('resize'));
+        this.cdr.detectChanges();
+      }, 0);
+    });
   }
 
-  getDistinctSucursalIds(): string[] {
+  getDistinctSucursalIds(registrosBase: AdministracionCompra[] = this.registros): string[] {
     const sucursalIds: string[] = [];
 
-    this.registros.forEach(registro => {
+    registrosBase.forEach(registro => {
       registro.articulos.forEach(articulo => {
         if (articulo.idsucursal !== null) {
           sucursalIds.push(articulo.idsucursal);
         }
       });
     });
-    let data = Array.from(new Set(sucursalIds))
-    return data;
+    return Array.from(new Set(sucursalIds));
   }
 
-  getAreasDisitintas(): (string | null)[] {
+  getAreasDisitintas(registrosBase: AdministracionCompra[] = this.registros): (string | null)[] {
     const distinctIds = Array.from(
       new Set(
-        this.registros
+        registrosBase
           .filter(registro => registro.idArea !== null && registro.idArea !== undefined)
           .map(registro => registro.idArea)
       )

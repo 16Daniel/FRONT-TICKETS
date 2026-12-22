@@ -7,7 +7,6 @@ import * as XLSX from 'xlsx';
 
 import { PagoAdicional } from '../../interfaces/AdministracionCompra';
 import { Usuario } from '../../../usuarios/models/usuario.model';
-import { environment } from '../../../../environments/environments';
 import { ShoppingService } from '../../services/shopping.service';
 
 @Component({
@@ -27,7 +26,7 @@ export class FiltroPagosAdicionalesComponent implements OnInit {
   public filtroBeneficiario: string = "";
   public usuario: Usuario;
   public dataPagos: PagoAdicional[] = [];
-  public idAdmin: string = environment.idAdministracion;
+  public readonly idAreaAdministracion: string = '13';
 
   constructor(
     private shopServ: ShoppingService,
@@ -35,8 +34,12 @@ export class FiltroPagosAdicionalesComponent implements OnInit {
   ) { this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!); }
 
 
+  get esAreaAdministracion(): boolean {
+    return String(this.usuario?.idArea ?? '').trim() === this.idAreaAdministracion;
+  }
+
   ngOnInit(): void {
-    if (this.usuario.id == this.idAdmin) {
+    if (this.esAreaAdministracion) {
       this.obtenerPagosPendientes();
     } else {
       if (this.usuario.idRol == "1" || this.usuario.idRol == "5") {
@@ -96,11 +99,10 @@ export class FiltroPagosAdicionalesComponent implements OnInit {
   }
 
   filtrar() {
-    debugger
     Swal.showLoading();
     let idArea: string = "";
-    let idUsuario = this.usuario.id == this.idAdmin ? '' : this.usuario.id;
-    if ((this.usuario.idRol == '1' || this.usuario.idRol == '5') && this.usuario.id != this.idAdmin) {
+    let idUsuario = this.esAreaAdministracion ? '' : this.usuario.id;
+    if ((this.usuario.idRol == '1' || this.usuario.idRol == '5') && !this.esAreaAdministracion) {
       idArea = this.usuario.idArea;
       idUsuario = "";
     }
