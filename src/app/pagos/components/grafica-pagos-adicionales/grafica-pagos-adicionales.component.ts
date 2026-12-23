@@ -1,5 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, type OnInit } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  Input,
+  NgZone,
+  OnChanges,
+  SimpleChanges,
+  type OnInit,
+} from '@angular/core';
 import { NgxChartsModule } from '@swimlane/ngx-charts';
 import { PagoAdicional } from '../../interfaces/AdministracionCompra';
 
@@ -10,7 +19,7 @@ import { PagoAdicional } from '../../interfaces/AdministracionCompra';
   templateUrl: './grafica-pagos-adicionales.component.html',
   styleUrl: './grafica-pagos-adicionales.component.scss',
 })
-export class GraficaPagosAdicionalesComponent implements OnInit {
+export class GraficaPagosAdicionalesComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() registros: PagoAdicional[] = [];
   public single: any[] = [];
   public single2: any[] = [];
@@ -30,24 +39,66 @@ export class GraficaPagosAdicionalesComponent implements OnInit {
     ]
   };
 
+  private ultimaFirmaDatos: string = '';
+
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone,
+  ) {}
+
   ngOnInit(): void {
-    let solicitantes = new Set(this.registros.map(x => x.solicitante));
-    for (let item of solicitantes) {
-      let total = this.registros.filter(x => x.solicitante == item && x.status != "0").reduce((acc: any, item: PagoAdicional) => acc + item.monto, 0);
-      if (total > 0) {
-        this.single.push({ name: item, value: total })
-      }
-
-    }
-
-    let beneficiarios = new Set(this.registros.map(x => x.beneficiario));
-    for (let item of beneficiarios) {
-      let total = this.registros.filter(x => x.beneficiario == item && x.status != "0").reduce((acc: any, item: PagoAdicional) => acc + item.monto, 0);
-
-      if (total > 0) {
-        this.single2.push({ name: item, value: total })
-      }
-    }
+    this.construirDatosGrafica();
   }
 
+  ngOnChanges(_changes: SimpleChanges): void {
+    this.construirDatosGrafica();
+  }
+
+  ngAfterViewInit(): void {
+    this.ngZone.run(() => {
+      this.cdr.detectChanges();
+      setTimeout(() => {
+        window.dispatchEvent(new Event('resize'));
+        this.cdr.detectChanges();
+      }, 0);
+    });
+  }
+
+  private construirDatosGrafica(): void {
+    const lista = this.registros || [];
+    const firma = `${lista.length}|${lista.map(r => `${r.id ?? ''}:${r.monto}:${r.status}`).join(',')}`;
+    if (firma === this.ultimaFirmaDatos) {
+      return;
+    }
+    this.ultimaFirmaDatos = firma;
+
+    const nuevoSingle: { name: string; value: number }[] = [];
+    const nuevoSingle2: { name: string; value: number }[] = [];
+
+    const solicitantes = new Set(lista.map(x => x.solicitante));
+    for (const item of solicitantes) {
+      const total = lista
+        .filter(x => x.solicitante == item && x.status != '0')
+        .reduce((acc: number, reg: PagoAdicional) => acc + (Number(reg.monto) || 0), 0);
+      if (total > 0) {
+        nuevoSingle.push({ name: item, value: total });
+      }
+    }
+
+    const beneficiarios = new Set(lista.map(x => x.beneficiario));
+    for (const item of beneficiarios) {
+      const total = lista
+        .filter(x => x.beneficiario == item && x.status != '0')
+        .reduce((acc: number, reg: PagoAdicional) => acc + (Number(reg.monto) || 0), 0);
+      if (total > 0) {
+        nuevoSingle2.push({ name: item, value: total });
+      }
+    }
+
+    this.ngZone.run(() => {
+      this.single = nuevoSingle;
+      this.single2 = nuevoSingle2;
+      this.cdr.detectChanges();
+    });
+  }
 }

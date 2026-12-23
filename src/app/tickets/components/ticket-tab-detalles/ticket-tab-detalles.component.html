@@ -166,11 +166,11 @@
       <span class="info-value">{{ obtenerNombreProveedor(ticket.codProveedor) }}</span>
     </div>
 
-    <!-- Row 4: Junta de Desbloqueo (Visible para todos; editable solo Roles 1, 3 y 5) -->
+    <!-- Row 4: Junta de Desbloqueo (Editable para cualquier usuario) -->
     <div class="info-item" style="grid-column: 1 / -1;">
       <span class="info-label"><i class="bx bx-check-shield"></i> Junta de Desbloqueo</span>
       <div class="mt-1">
-        <label *ngIf="esAdmin" class="desbloqueo-check-pill" [class.checked]="ticket.revisionDesbloqueo">
+        <label class="desbloqueo-check-pill" [class.checked]="ticket.revisionDesbloqueo">
           <input
             type="checkbox"
             class="form-check-input m-0"
@@ -178,11 +178,6 @@
             (change)="actualizarRevisionDesbloqueo()" />
           <span>¿Se revisó en junta desbloqueo?</span>
         </label>
-
-        <div *ngIf="!esAdmin" class="status-pill desbloqueo-readonly-pill" [class.checked]="ticket.revisionDesbloqueo">
-          <i class="bx" [ngClass]="ticket.revisionDesbloqueo ? 'bx-check-circle' : 'bx-minus-circle'"></i>
-          <span>{{ ticket.revisionDesbloqueo ? 'Revisado en junta de desbloqueo' : 'Sin revisión en junta de desbloqueo' }}</span>
-        </div>
       </div>
     </div>
   </div>
