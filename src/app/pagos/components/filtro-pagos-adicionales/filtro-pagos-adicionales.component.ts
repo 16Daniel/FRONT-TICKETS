@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, Output, type OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, NgZone, Output, type OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CalendarModule } from 'primeng/calendar';
 import Swal from 'sweetalert2';
@@ -31,6 +31,7 @@ export class FiltroPagosAdicionalesComponent implements OnInit {
   constructor(
     private shopServ: ShoppingService,
     private cdr: ChangeDetectorRef,
+    private ngZone: NgZone,
   ) { this.usuario = JSON.parse(localStorage.getItem('rwuserdatatk')!); }
 
 
@@ -54,10 +55,12 @@ export class FiltroPagosAdicionalesComponent implements OnInit {
     Swal.showLoading();
     this.shopServ.getPagos(this.tipoPago).subscribe({
       next: (data) => {
-        this.dataPagos = data;
-        this.result.emit(this.dataPagos);
-        Swal.close();
-        this.cdr.detectChanges();
+        this.ngZone.run(() => {
+          this.dataPagos = data;
+          this.result.emit(this.dataPagos);
+          Swal.close();
+          this.cdr.detectChanges();
+        });
       },
       error: (error) => {
         Swal.close();
@@ -70,10 +73,12 @@ export class FiltroPagosAdicionalesComponent implements OnInit {
     Swal.showLoading();
     this.shopServ.getPagosUsuario(this.tipoPago, this.usuario.id).subscribe({
       next: (data) => {
-        this.dataPagos = data;
-        this.result.emit(this.dataPagos);
-        Swal.close();
-        this.cdr.detectChanges();
+        this.ngZone.run(() => {
+          this.dataPagos = data;
+          this.result.emit(this.dataPagos);
+          Swal.close();
+          this.cdr.detectChanges();
+        });
       },
       error: (error) => {
         Swal.close();
@@ -86,10 +91,12 @@ export class FiltroPagosAdicionalesComponent implements OnInit {
     Swal.showLoading();
     this.shopServ.getPagosArea(this.tipoPago, this.usuario.idArea).subscribe({
       next: (data) => {
-        this.dataPagos = data;
-        this.result.emit(this.dataPagos);
-        Swal.close();
-        this.cdr.detectChanges();
+        this.ngZone.run(() => {
+          this.dataPagos = data;
+          this.result.emit(this.dataPagos);
+          Swal.close();
+          this.cdr.detectChanges();
+        });
       },
       error: (error) => {
         Swal.close();
@@ -109,10 +116,12 @@ export class FiltroPagosAdicionalesComponent implements OnInit {
 
     this.shopServ.getPagosfiltro(this.tipoPago, this.filtroFechaIni, this.filtroFechaFin, this.filtroEstatus, idUsuario, idArea).subscribe({
       next: (data) => {
-        this.dataPagos = data;
-        this.result.emit(this.dataPagos);
-        Swal.close();
-        this.cdr.detectChanges();
+        this.ngZone.run(() => {
+          this.dataPagos = data;
+          this.result.emit(this.dataPagos);
+          Swal.close();
+          this.cdr.detectChanges();
+        });
       },
       error: (error) => {
         Swal.close();
