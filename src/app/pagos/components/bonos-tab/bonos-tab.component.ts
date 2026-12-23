@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnDestroy } from '@angular/core';
 
 import { AgregarPagoDialogComponent } from '../../dialogs/agregar-pago-dialog/agregar-pago-dialog.component';
 import { AdminPagosAdicionalesTableComponent } from '../admin-pagos-adicionales-table/admin-pagos-adicionales-table.component';
@@ -20,23 +20,46 @@ import { PagoAdicional } from '../../interfaces/AdministracionCompra';
   templateUrl: './bonos-tab.component.html',
   styleUrl: './bonos-tab.component.scss',
 })
-export class BonosTabComponent {
+export class BonosTabComponent implements OnDestroy {
   public modalAgregar: boolean = false;
   public data: PagoAdicional[] = [];
   public vergrafica: boolean = false;
+  private graficaTimeout?: ReturnType<typeof setTimeout>;
+
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone,
+  ) {}
+
+  ngOnDestroy(): void {
+    if (this.graficaTimeout) {
+      clearTimeout(this.graficaTimeout);
+    }
+  }
 
   abrirModalAgregar() {
     this.modalAgregar = true;
   }
 
   onResultReceived(datos: PagoAdicional[]) {
-    this.vergrafica = false;
-    this.data = datos;
-    if (this.data.length > 0) {
-      setTimeout(() => {
-        this.vergrafica = true;
-      }, 500);
+    if (this.graficaTimeout) {
+      clearTimeout(this.graficaTimeout);
     }
+
+    this.ngZone.run(() => {
+      this.vergrafica = false;
+      this.data = datos;
+      this.cdr.detectChanges();
+
+      if (this.data.length > 0) {
+        this.graficaTimeout = setTimeout(() => {
+          this.ngZone.run(() => {
+            this.vergrafica = true;
+            this.cdr.detectChanges();
+          });
+        }, 100);
+      }
+    });
   }
 
 }

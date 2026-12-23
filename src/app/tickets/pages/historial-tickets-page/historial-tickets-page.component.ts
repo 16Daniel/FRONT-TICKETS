@@ -110,7 +110,7 @@ export default class HistorialTicketsPageComponent implements OnDestroy, OnInit 
 
   get esAdministrador(): boolean {
     const rol = String(this.usuario?.idRol || '').trim();
-    return rol === '1' || rol === '5' || rol === '9';
+    return ['1', '3', '5', '9'].includes(rol);
   }
 
   ngOnInit(): void {
