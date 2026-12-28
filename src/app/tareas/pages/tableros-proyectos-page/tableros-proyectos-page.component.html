@@ -1,12 +1,12 @@
-<div class="tableros-tareas-page-wrapper">
+<div class="tableros-proyectos-page-wrapper">
   <div class="tareas-content-container">
     <!-- Encabezado de Página Reutilizable -->
     <app-page-header
       subtitle="ORGANIZACIÓN Y PRODUCTIVIDAD"
-      title="Tableros y Tareas">
+      title="Tableros de Proyectos">
     </app-page-header>
 
-    <!-- Switch superior: Mis Tableros | Mis Tareas -->
+    <!-- Switch superior: Mis Proyectos | Mis Tareas -->
     <div class="top-nav-row mb-4">
       <div class="rw-segmented-control">
         <button
@@ -15,7 +15,7 @@
           [class.active]="modoPrincipal === 'TABLEROS'"
           (click)="cambiarModoPrincipal('TABLEROS')">
           <i class="bx bx-columns"></i>
-          <span>Mis Tableros</span>
+          <span>Mis Proyectos</span>
           <span class="seg-badge">{{ tablerosActivosParaSelector.length }}</span>
         </button>
 
@@ -36,7 +36,7 @@
           class="btn-rw-cta"
           (click)="abrirModalCrearTablero()">
           <i class="bx bx-plus"></i>
-          <span>NUEVO TABLERO</span>
+          <span>NUEVO PROYECTO</span>
         </button>
 
         <button
@@ -51,7 +51,7 @@
     </div>
 
     <!-- ================================================================ -->
-    <!-- MODO A: GRID DE TABLEROS (clic navega a /main/tableros-tareas/:idTablero) -->
+    <!-- MODO A: GRID DE PROYECTOS (clic navega a /main/tableros-proyectos/:idTablero) -->
     <!-- ================================================================ -->
     <ng-container *ngIf="modoPrincipal === 'TABLEROS'">
       <!-- KPIs Semánticos -->
@@ -59,7 +59,7 @@
         <div class="kpi-card kpi-info">
           <div class="kpi-icon"><i class="bx bx-columns"></i></div>
           <div class="kpi-meta">
-            <span class="kpi-label">Tableros Activos</span>
+            <span class="kpi-label">Proyectos Activos</span>
             <span class="kpi-value">{{ kpiTableros.tableros }}</span>
           </div>
         </div>
@@ -89,14 +89,14 @@
         </div>
       </div>
 
-      <!-- Barra de búsqueda de tableros -->
+      <!-- Barra de búsqueda de proyectos -->
       <div class="toolbar-row mb-4">
         <div class="search-input-wrapper">
           <i class="bx bx-search search-icon"></i>
           <input
             type="text"
             [(ngModel)]="busquedaTableros"
-            placeholder="Buscar tablero por nombre o descripción..."
+            placeholder="Buscar proyecto por nombre o descripción..."
             class="rw-search-input" />
           <button
             *ngIf="busquedaTableros"
@@ -112,7 +112,7 @@
             type="checkbox"
             class="form-check-input m-0"
             [(ngModel)]="mostrarTablerosArchivados" />
-          <span>Mostrar tableros archivados</span>
+          <span>Mostrar proyectos archivados</span>
         </label>
       </div>
 
@@ -143,7 +143,7 @@
                   type="button"
                   class="btn-board-config"
                   (click)="abrirModalEditarTablero(tab, $event)"
-                  pTooltip="Configurar tablero y miembros"
+                  pTooltip="Configurar proyecto y miembros"
                   tooltipPosition="top">
                   <i class="bx bx-cog"></i>
                 </button>
@@ -205,7 +205,7 @@
           <div class="create-icon-circle">
             <i class="bx bx-plus"></i>
           </div>
-          <span class="create-title">Crear nuevo tablero</span>
+          <span class="create-title">Crear nuevo proyecto</span>
           <span class="create-sub">Organiza tareas y asigna responsables</span>
         </button>
       </div>
@@ -311,7 +311,7 @@
 
         <div class="filters-grid mt-3">
           <div class="filter-field">
-            <label class="rw-form-label">Tablero</label>
+            <label class="rw-form-label">Proyecto</label>
             <p-dropdown
               [options]="tablerosActivosParaSelector"
               [(ngModel)]="filtroTableroMisTareasId"
@@ -320,7 +320,7 @@
               optionValue="id"
               [filter]="true"
               [showClear]="true"
-              placeholder="Todos los tableros..."
+              placeholder="Todos los proyectos..."
               appendTo="body"
               styleClass="rw-dropdown-h42 w-100"
               [style]="{ width: '100%' }">

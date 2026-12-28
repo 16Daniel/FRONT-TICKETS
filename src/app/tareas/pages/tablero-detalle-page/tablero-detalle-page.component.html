@@ -2,24 +2,24 @@
   <div class="tareas-content-container">
     <!-- Encabezado de Página Reutilizable -->
     <app-page-header
-      subtitle="TABLERO DE TAREAS"
-      [title]="tablero ? tablero.nombre : (cargandoTablero ? 'Cargando tablero...' : 'Tablero no encontrado')">
+      subtitle="TABLERO DE PROYECTOS"
+      [title]="tablero ? tablero.nombre : (cargandoTablero ? 'Cargando proyecto...' : 'Proyecto no encontrado')">
     </app-page-header>
 
     <!-- Estado cargando -->
     <div *ngIf="cargandoTablero" class="state-card">
       <i class="bx bx-loader-alt bx-spin"></i>
-      <span>Cargando información del tablero...</span>
+      <span>Cargando información del proyecto...</span>
     </div>
 
     <!-- Estado no encontrado -->
     <div *ngIf="!cargandoTablero && !tablero" class="state-card">
       <i class="bx bx-error-circle text-danger"></i>
-      <h6>No se encontró el tablero solicitado</h6>
-      <p>Es posible que el tablero haya sido eliminado o no tengas acceso.</p>
+      <h6>No se encontró el proyecto solicitado</h6>
+      <p>Es posible que el proyecto haya sido eliminado o no tengas acceso.</p>
       <button type="button" class="btn-rw-cta mt-2" (click)="volverATableros()">
         <i class="bx bx-arrow-back"></i>
-        <span>VOLVER A TABLEROS</span>
+        <span>VOLVER A PROYECTOS</span>
       </button>
     </div>
 
@@ -30,7 +30,7 @@
         <div class="ws-left">
           <button type="button" class="btn-back-boards" (click)="volverATableros()">
             <i class="bx bx-arrow-back"></i>
-            <span>Tableros</span>
+            <span>Proyectos</span>
           </button>
 
           <div class="ws-board-switcher">

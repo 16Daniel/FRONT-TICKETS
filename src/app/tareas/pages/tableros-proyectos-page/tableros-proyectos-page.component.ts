@@ -44,7 +44,7 @@ import { TableroDialogComponent } from '../../dialogs/tablero-dialog/tablero-dia
 import { TareaDialogComponent } from '../../dialogs/tarea-dialog/tarea-dialog.component';
 
 @Component({
-  selector: 'app-tableros-tableros-tareas-page',
+  selector: 'app-tableros-proyectos-page',
   standalone: true,
   imports: [
     CommonModule,
@@ -61,10 +61,10 @@ import { TareaDialogComponent } from '../../dialogs/tarea-dialog/tarea-dialog.co
     TareaDialogComponent,
   ],
   providers: [MessageService],
-  templateUrl: './tableros-tareas-page.component.html',
-  styleUrl: './tableros-tareas-page.component.scss',
+  templateUrl: './tableros-proyectos-page.component.html',
+  styleUrl: './tableros-proyectos-page.component.scss',
 })
-export class TablerosTareasPageComponent implements OnInit, OnDestroy {
+export class TablerosProyectosPageComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private tablerosService = inject(TablerosService);
   private tareasService = inject(TareasService);
@@ -271,7 +271,7 @@ export class TablerosTareasPageComponent implements OnInit, OnDestroy {
 
   abrirTablero(tablero: Tablero): void {
     if (!tablero.id) return;
-    this.router.navigate(['/main/tableros-tareas', tablero.id]);
+    this.router.navigate(['/main/tableros-proyectos', tablero.id]);
   }
 
   cambiarModoPrincipal(modo: 'TABLEROS' | 'MIS_TAREAS'): void {
@@ -536,13 +536,13 @@ export class TablerosTareasPageComponent implements OnInit, OnDestroy {
 
   onTableroGuardado(ev: { accion: string; id?: string }): void {
     if (ev.accion === 'creado') {
-      this.mostrarToast('success', 'Tablero creado', 'El nuevo tablero ya está disponible');
+      this.mostrarToast('success', 'Proyecto creado', 'El nuevo proyecto ya está disponible');
     } else if (ev.accion === 'actualizado') {
-      this.mostrarToast('success', 'Tablero actualizado', 'Cambios guardados correctamente');
+      this.mostrarToast('success', 'Proyecto actualizado', 'Cambios guardados correctamente');
     } else if (ev.accion === 'archivado') {
-      this.mostrarToast('info', 'Estado actualizado', 'Se actualizó el archivo del tablero');
+      this.mostrarToast('info', 'Estado actualizado', 'Se actualizó el archivo del proyecto');
     } else if (ev.accion === 'eliminado') {
-      this.mostrarToast('warn', 'Tablero eliminado', 'El tablero fue eliminado');
+      this.mostrarToast('warn', 'Proyecto eliminado', 'El proyecto fue eliminado');
     }
   }
 
@@ -550,8 +550,8 @@ export class TablerosTareasPageComponent implements OnInit, OnDestroy {
     if (this.tablerosActivosParaSelector.length === 0) {
       this.mostrarToast(
         'warn',
-        'Crea un tablero primero',
-        'Necesitas al menos un tablero para crear tareas'
+        'Crea un proyecto primero',
+        'Necesitas al menos un proyecto para crear tareas'
       );
       this.abrirModalCrearTablero();
       return;
