@@ -8,6 +8,7 @@ export interface ElementoTablero {
   orden: number;
   titulo: string;
   porcentaje: number;
+  horasEstimadas?: number | null;
   idEisenhower: string;
   urgente: string;
   importante: string;
@@ -40,6 +41,7 @@ export function tareaAElemento(tarea: Tarea): ElementoTablero {
     orden: tarea.orden ?? 0,
     titulo: tarea.titulo || '',
     porcentaje: tarea.porcentaje ?? 0,
+    horasEstimadas: tarea.horasEstimadas ?? null,
     idEisenhower: tarea.idEisenhower || '',
     urgente: tarea.urgente || '',
     importante: tarea.importante || '',

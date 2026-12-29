@@ -1,0 +1,99 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '36rem', maxWidth: '95vw' }"
+  [draggable]="false"
+  (onHide)="closeEvent.emit()">
+  <ng-template pTemplate="header">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bx bx-folder-open text-danger fs-4"></i>
+      <h5 class="m-0 fw-bold">
+        {{ esEdicion ? 'Editar Proyecto / Plataforma' : 'Nuevo Proyecto en Catálogo' }}
+      </h5>
+    </div>
+  </ng-template>
+
+  <form #form="ngForm" (ngSubmit)="guardar(form)" class="d-flex flex-column gap-3 pt-2">
+    <div>
+      <label class="form-label fw-bold small text-secondary">NOMBRE DEL PROYECTO / PLATAFORMA *</label>
+      <input
+        type="text"
+        class="form-control"
+        name="nombre"
+        [(ngModel)]="modelo.nombre"
+        required
+        minlength="2"
+        maxlength="100"
+        placeholder="Ej. Portal de Tickets, App Operaciones, ERP..." />
+    </div>
+
+    <div>
+      <label class="form-label fw-bold small text-secondary">DESCRIPCIÓN</label>
+      <textarea
+        class="form-control"
+        rows="3"
+        name="descripcion"
+        [(ngModel)]="modelo.descripcion"
+        placeholder="Alcance general o propósito de esta plataforma..."></textarea>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <label class="form-label fw-bold small text-secondary">COLOR IDENTIFICADOR</label>
+        <div class="d-flex flex-wrap gap-2">
+          <button
+            *ngFor="let c of coloresPreset"
+            type="button"
+            class="color-dot"
+            [style.background]="c"
+            [class.selected]="modelo.color === c"
+            (click)="modelo.color = c">
+          </button>
+        </div>
+      </div>
+
+      <div class="col-sm-6">
+        <label class="form-label fw-bold small text-secondary">ÍCONO</label>
+        <div class="d-flex flex-wrap gap-2">
+          <button
+            *ngFor="let ic of iconosPreset"
+            type="button"
+            class="icon-dot"
+            [class.selected]="modelo.icono === ic"
+            (click)="modelo.icono = ic">
+            <i class="bx" [ngClass]="ic"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-check form-switch mt-1">
+      <input
+        id="activoSwitch"
+        class="form-check-input"
+        type="checkbox"
+        name="activo"
+        [(ngModel)]="modelo.activo" />
+      <label class="form-check-label fw-semibold small" for="activoSwitch">
+        Visible como opción activa en el formulario de solicitudes
+      </label>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+      <button
+        type="button"
+        class="btn btn-light border fw-semibold"
+        [disabled]="guardando"
+        (click)="closeEvent.emit()">
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="btn btn-danger fw-bold px-4"
+        [disabled]="guardando || form.invalid">
+        <i class="bx me-1" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : 'bx-save'"></i>
+        {{ esEdicion ? 'Guardar cambios' : 'Crear proyecto' }}
+      </button>
+    </div>
+  </form>
+</p-dialog>

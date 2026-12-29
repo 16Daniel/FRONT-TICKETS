@@ -1,0 +1,172 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '48rem', maxWidth: '95vw' }"
+  [draggable]="false"
+  (onHide)="closeEvent.emit()">
+  <ng-template pTemplate="header">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bx bx-file-find text-danger fs-4"></i>
+      <div>
+        <h5 class="m-0 fw-bold">Registrar Solicitud de Desarrollo</h5>
+        <small class="text-muted">Formulario oficial para mejoras o módulos nuevos a Sistemas y TI</small>
+      </div>
+    </div>
+  </ng-template>
+
+  <form #form="ngForm" (ngSubmit)="enviar(form)" class="d-flex flex-column gap-3 pt-1">
+    <div>
+      <label class="form-label fw-bold small text-secondary">TÍTULO BREVE DEL REQUERIMIENTO *</label>
+      <input
+        type="text"
+        class="form-control"
+        name="titulo"
+        [(ngModel)]="titulo"
+        required
+        minlength="4"
+        maxlength="140"
+        placeholder="Ej. Automatización de conciliación de mermas por región" />
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-5">
+        <label class="form-label fw-bold small text-secondary">TIPO DE SOLICITUD *</label>
+        <div class="tipo-selector">
+          <button
+            type="button"
+            class="tipo-opt"
+            [class.active]="tipoSolicitud === 'MEJORA'"
+            (click)="tipoSolicitud = 'MEJORA'">
+            <i class="bx bx-trending-up"></i>
+            <span>Mejora</span>
+          </button>
+          <button
+            type="button"
+            class="tipo-opt"
+            [class.active]="tipoSolicitud === 'MODULO_NUEVO'"
+            (click)="tipoSolicitud = 'MODULO_NUEVO'">
+            <i class="bx bx-layer-plus"></i>
+            <span>Módulo nuevo</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="col-md-7">
+        <label class="form-label fw-bold small text-secondary">ORIGEN DE LA PLATAFORMA *</label>
+        <div class="tipo-selector">
+          <button
+            type="button"
+            class="tipo-opt"
+            [class.active]="!esProyectoNuevoPropuesto"
+            (click)="esProyectoNuevoPropuesto = false">
+            <i class="bx bx-folder-open"></i>
+            <span>Proyecto existente</span>
+          </button>
+          <button
+            type="button"
+            class="tipo-opt"
+            [class.active]="esProyectoNuevoPropuesto"
+            (click)="esProyectoNuevoPropuesto = true">
+            <i class="bx bx-bulb"></i>
+            <span>Proyecto nuevo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Selección desde Catálogo de Proyectos (NO consulta tableros) -->
+    <div *ngIf="!esProyectoNuevoPropuesto">
+      <label class="form-label fw-bold small text-secondary">
+        PLATAFORMA / PROYECTO EXISTENTE QUE SE IMPACTA *
+      </label>
+      <p-dropdown
+        [options]="proyectosCatalogo"
+        [(ngModel)]="idProyectoSugerido"
+        name="idProyectoSugerido"
+        optionLabel="nombre"
+        optionValue="id"
+        [filter]="true"
+        filterBy="nombre,descripcion"
+        placeholder="Selecciona del catálogo de proyectos de TI..."
+        appendTo="body"
+        [style]="{ width: '100%' }">
+      </p-dropdown>
+      <small *ngIf="!proyectosCatalogo.length" class="text-warning d-block mt-1">
+        Aún no hay proyectos activos en el catálogo. Puedes marcar "Proyecto nuevo" mientras TI carga el catálogo.
+      </small>
+    </div>
+
+    <div *ngIf="esProyectoNuevoPropuesto" class="small text-muted px-2 py-2 rounded border bg-light">
+      <i class="bx bx-info-circle me-1"></i>
+      Al aprobarse la solicitud, Jefatura de Sistemas y TI definirá si se integra en una plataforma existente o se da de alta como proyecto nuevo.
+    </div>
+
+    <div>
+      <label class="form-label fw-bold small text-secondary">INEFICIENCIA QUE ATACA *</label>
+      <textarea
+        class="form-control"
+        rows="3"
+        name="ineficiencia"
+        [(ngModel)]="ineficiencia"
+        required
+        minlength="10"
+        placeholder="Describe el problema actual, retrabajo, tiempos perdidos o riesgo operativo que ocurre hoy..."></textarea>
+    </div>
+
+    <div>
+      <label class="form-label fw-bold small text-secondary">BENEFICIO ESPERADO *</label>
+      <textarea
+        class="form-control"
+        rows="3"
+        name="beneficioEsperado"
+        [(ngModel)]="beneficioEsperado"
+        required
+        minlength="10"
+        placeholder="¿Qué ahorro de tiempo, control, visibilidad o impacto de negocio se obtendrá?"></textarea>
+    </div>
+
+    <!-- Evidencias opcionales -->
+    <div>
+      <label class="form-label fw-bold small text-secondary">
+        EVIDENCIAS Y DOCUMENTOS DE APOYO <span class="fw-normal text-muted">(Opcional)</span>
+      </label>
+      <div class="upload-box">
+        <input
+          #fileInput
+          type="file"
+          multiple
+          class="d-none"
+          (change)="onArchivosSeleccionados($event)" />
+        <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold" (click)="fileInput.click()">
+          <i class="bx bx-upload me-1"></i>
+          Adjuntar archivos
+        </button>
+        <span class="small text-muted ms-2">Capturas, flujos, formatos Excel o PDFs de referencia</span>
+
+        <div class="file-chips mt-2" *ngIf="archivosPendientes.length">
+          <span class="file-chip" *ngFor="let f of archivosPendientes; let i = index">
+            <i class="bx bx-file"></i>
+            <span class="text-truncate" style="max-width: 200px;">{{ f.name }}</span>
+            <button type="button" class="btn-remove-file" (click)="quitarArchivo(i)">
+              <i class="bx bx-x"></i>
+            </button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+      <button
+        type="button"
+        class="btn btn-light border fw-semibold"
+        [disabled]="guardando"
+        (click)="closeEvent.emit()">
+        Cancelar
+      </button>
+      <button type="submit" class="btn btn-danger fw-bold px-4" [disabled]="guardando">
+        <i class="bx me-1" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : 'bx-send'"></i>
+        {{ guardando ? 'Registrando...' : 'Enviar solicitud' }}
+      </button>
+    </div>
+  </form>
+</p-dialog>

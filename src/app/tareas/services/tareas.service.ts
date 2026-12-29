@@ -97,6 +97,11 @@ export class TareasService {
     return updateDoc(documentRef, { porcentaje });
   }
 
+  async actualizarHorasEstimadas(idTarea: string, horasEstimadas: number | null): Promise<void> {
+    const documentRef = doc(this.firestore, `${this.pathName}/${idTarea}`);
+    return updateDoc(documentRef, { horasEstimadas: horasEstimadas ?? null });
+  }
+
   async actualizarResponsablePrincipal(
     idTarea: string,
     idResponsable: string | null,
@@ -295,9 +300,16 @@ export class TareasService {
     const responsable =
       t.idResponsable ?? t.idResponsablePrincipal ?? legacyInvolucrados[0] ?? null;
 
+    const horasRaw = t.horasEstimadas;
+    const horasParsed =
+      horasRaw !== null && horasRaw !== undefined && horasRaw !== ''
+        ? Number(horasRaw)
+        : null;
+
     return new Tarea({
       ...t,
       idTablero: t.idTablero ?? '',
+      horasEstimadas: horasParsed !== null && !isNaN(horasParsed) ? horasParsed : null,
       fechaCreacion: this.normalizarFecha(t.fechaCreacion ?? t.fecha) ?? new Date(),
       fechaInicio: this.normalizarFecha(t.fechaInicio),
       fechaFin: this.normalizarFecha(t.fechaFin),

@@ -147,11 +147,15 @@ export class TablerosProyectosPageComponent implements OnInit, OnDestroy {
 
     this.subs.add(
       this.tablerosService.tableros$.subscribe((tableros) => {
-        this.tablerosTodos = tableros;
+        const generales = tableros.filter((t) => (t.ambito || 'GENERAL') === 'GENERAL');
+        this.tablerosTodos = generales;
         this.tablerosMap.clear();
-        tableros.forEach((t) => {
+        generales.forEach((t) => {
           if (t.id) this.tablerosMap.set(t.id, t);
         });
+        if (this.modoPrincipal === 'MIS_TAREAS') {
+          this.distribuirColumnas();
+        }
         this.cdr.detectChanges();
       })
     );
@@ -299,6 +303,7 @@ export class TablerosProyectosPageComponent implements OnInit, OnDestroy {
     if (!idResp) return [];
 
     const base = this.todasTareasTableros.filter((t) => {
+      if (!this.tablerosMap.has(t.idTablero)) return false;
       const enTarea = obtenerTodosParticipantesElemento(t).includes(idResp);
       const enSubtarea = (t.subtareas || []).some(
         (st) =>
@@ -333,6 +338,7 @@ export class TablerosProyectosPageComponent implements OnInit, OnDestroy {
 
     if (idResp) {
       for (const tarea of this.todasTareasTableros) {
+        if (!this.tablerosMap.has(tarea.idTablero)) continue;
         if (obtenerTodosParticipantesElemento(tarea).includes(idResp)) {
           base.push(tareaAElemento(tarea));
         }

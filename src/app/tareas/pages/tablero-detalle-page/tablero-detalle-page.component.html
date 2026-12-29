@@ -2,8 +2,8 @@
   <div class="tareas-content-container">
     <!-- Encabezado de Página Reutilizable -->
     <app-page-header
-      subtitle="TABLERO DE PROYECTOS"
-      [title]="tablero ? tablero.nombre : (cargandoTablero ? 'Cargando proyecto...' : 'Proyecto no encontrado')">
+      [subtitle]="esTableroDesarrollo ? 'DESARROLLOS TI • TABLERO DE DESARROLLO' : 'TABLERO DE PROYECTOS'"
+      [title]="tablero ? tablero.nombre : (cargandoTablero ? 'Cargando tablero...' : 'Tablero no encontrado')">
     </app-page-header>
 
     <!-- Estado cargando -->
@@ -19,7 +19,7 @@
       <p>Es posible que el proyecto haya sido eliminado o no tengas acceso.</p>
       <button type="button" class="btn-rw-cta mt-2" (click)="volverATableros()">
         <i class="bx bx-arrow-back"></i>
-        <span>VOLVER A PROYECTOS</span>
+        <span>{{ esTableroDesarrollo ? 'VOLVER A TABLEROS DE DESARROLLO' : 'VOLVER A PROYECTOS' }}</span>
       </button>
     </div>
 
@@ -27,10 +27,10 @@
     <ng-container *ngIf="!cargandoTablero && tablero as tab">
       <!-- Barra superior del tablero -->
       <div class="board-workspace-header mb-4" [style.--board-color]="tab.color || '#0F62FE'">
-        <div class="ws-left">
+        <div class="ws-left flex-wrap">
           <button type="button" class="btn-back-boards" (click)="volverATableros()">
             <i class="bx bx-arrow-back"></i>
-            <span>Proyectos</span>
+            <span>{{ esTableroDesarrollo ? 'Tableros TI' : 'Proyectos' }}</span>
           </button>
 
           <div class="ws-board-switcher">
@@ -49,6 +49,34 @@
           <span class="vis-pill" [class.is-public]="tab.visibleGlobal">
             <i class="bx" [ngClass]="tab.visibleGlobal ? 'bx-globe' : 'bx-lock-alt'"></i>
             {{ tab.visibleGlobal ? 'Público' : 'Privado' }}
+          </span>
+
+          <span
+            *ngIf="proyectoVinculado as proy"
+            class="vis-pill"
+            style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">
+            <i class="bx bx-folder-open"></i>
+            {{ proy.nombre }}
+          </span>
+
+          <span
+            *ngIf="solicitudVinculada as sol"
+            class="vis-pill"
+            style="background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe;"
+            [pTooltip]="sol.titulo"
+            tooltipPosition="top">
+            <i class="bx bx-file-find"></i>
+            {{ sol.folio }}
+          </span>
+
+          <span
+            *ngIf="esTableroDesarrollo || totalHorasEstimadasTablero > 0"
+            class="vis-pill"
+            style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;"
+            pTooltip="Suma de horas estimadas de las tareas activas del tablero"
+            tooltipPosition="top">
+            <i class="bx bx-timer"></i>
+            {{ totalHorasEstimadasTablero }} h estimadas
           </span>
         </div>
 
@@ -275,6 +303,7 @@
   *ngIf="mostrarModalTablero && tablero"
   [visible]="mostrarModalTablero"
   [tableroEditar]="tablero"
+  [ambitoDefault]="esTableroDesarrollo ? 'DESARROLLO' : 'GENERAL'"
   [responsables]="responsablesTodos"
   [sucursalesMap]="sucursalesMap"
   [responsableActual]="responsableActual"

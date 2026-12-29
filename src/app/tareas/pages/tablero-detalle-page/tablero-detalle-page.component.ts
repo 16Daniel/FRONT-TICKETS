@@ -18,6 +18,7 @@ import {
   Tarea,
   contarActividades,
   contarSubtareas,
+  sumarHorasEstimadasTareas,
 } from '../../models/tarea.model';
 import {
   ElementoTablero,
@@ -33,6 +34,10 @@ import { TareaHistorialService } from '../../services/tarea-historial.service';
 import { StatusTaskService } from '../../services/status-task.service';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
 import { SucursalesService } from '../../../sucursales/services/sucursales.service';
+import { ProyectosDesarrolloService } from '../../../desarrollos/services/proyectos-desarrollo.service';
+import { SolicitudesDesarrolloService } from '../../../desarrollos/services/solicitudes-desarrollo.service';
+import { ProyectoDesarrollo } from '../../../desarrollos/models/proyecto-desarrollo.model';
+import { SolicitudDesarrollo } from '../../../desarrollos/models/solicitud-desarrollo.model';
 
 import { TableroKanbanComponent } from '../../components/tablero-kanban/tablero-kanban.component';
 import { VistaGanttComponent } from '../../components/vista-gantt/vista-gantt.component';
@@ -75,6 +80,8 @@ export class TableroDetallePageComponent implements OnInit, OnDestroy {
   private statusTaskService = inject(StatusTaskService);
   private responsablesService = inject(ResponsablesService);
   private sucursalesService = inject(SucursalesService);
+  private proyectosDesarrolloService = inject(ProyectosDesarrolloService);
+  private solicitudesDesarrolloService = inject(SolicitudesDesarrolloService);
   private messageService = inject(MessageService);
   private cdr = inject(ChangeDetectorRef);
 
@@ -95,6 +102,8 @@ export class TableroDetallePageComponent implements OnInit, OnDestroy {
   responsablesMap = new Map<string, Responsable>();
   estatusTareas: EstatusTarea[] = [];
   sucursalesMap = new Map<string, string>();
+  proyectosDesarrolloMap = new Map<string, ProyectoDesarrollo>();
+  solicitudesDesarrolloMap = new Map<string, SolicitudDesarrollo>();
 
   // Vista y filtros
   vistaActiva: 'KANBAN' | 'GANTT' | 'EISENHOWER' = 'KANBAN';
@@ -189,6 +198,26 @@ export class TableroDetallePageComponent implements OnInit, OnDestroy {
       })
     );
 
+    this.subs.add(
+      this.proyectosDesarrolloService.proyectos$.subscribe((proyectos) => {
+        this.proyectosDesarrolloMap.clear();
+        proyectos.forEach((p) => {
+          if (p.id) this.proyectosDesarrolloMap.set(p.id, p);
+        });
+        this.cdr.detectChanges();
+      })
+    );
+
+    this.subs.add(
+      this.solicitudesDesarrolloService.solicitudes$.subscribe((solicitudes) => {
+        this.solicitudesDesarrolloMap.clear();
+        solicitudes.forEach((s) => {
+          if (s.id) this.solicitudesDesarrolloMap.set(s.id, s);
+        });
+        this.cdr.detectChanges();
+      })
+    );
+
     // Suscribirse al parámetro de ruta :idTablero
     this.subs.add(
       this.route.paramMap.subscribe((params) => {
@@ -243,20 +272,47 @@ export class TableroDetallePageComponent implements OnInit, OnDestroy {
 
   // ==================== NAVEGACIÓN ====================
 
+  get esTableroDesarrollo(): boolean {
+    if (this.tablero?.ambito === 'DESARROLLO') return true;
+    return this.route.snapshot.data?.['ambito'] === 'DESARROLLO';
+  }
+
+  get rutaBaseTableros(): string {
+    return this.esTableroDesarrollo
+      ? '/main/desarrollos/tableros'
+      : '/main/tableros-proyectos';
+  }
+
+  get proyectoVinculado(): ProyectoDesarrollo | undefined {
+    const idProy = this.tablero?.idProyectoDesarrollo;
+    return idProy ? this.proyectosDesarrolloMap.get(idProy) : undefined;
+  }
+
+  get solicitudVinculada(): SolicitudDesarrollo | undefined {
+    const idSol = this.tablero?.idSolicitudDesarrollo;
+    return idSol ? this.solicitudesDesarrolloMap.get(idSol) : undefined;
+  }
+
+  get totalHorasEstimadasTablero(): number {
+    return Math.round(sumarHorasEstimadasTareas(this.tareasActivas) * 100) / 100;
+  }
+
   volverATableros(): void {
-    this.router.navigate(['/main/tableros-proyectos']);
+    this.router.navigate([this.rutaBaseTableros]);
   }
 
   onCambiarTableroDesdeSelector(idTablero: string): void {
     if (!idTablero || idTablero === this.idTableroActual) return;
-    this.router.navigate(['/main/tableros-proyectos', idTablero]);
+    this.router.navigate([this.rutaBaseTableros, idTablero]);
   }
 
   // ==================== GETTERS Y FILTROS ====================
 
   get tablerosActivosParaSelector(): Tablero[] {
     const idResp = this.responsableActual?.id || '';
+    const ambitoActual = this.esTableroDesarrollo ? 'DESARROLLO' : 'GENERAL';
     return this.tablerosTodos.filter((t) => {
+      if ((t.ambito || 'GENERAL') !== ambitoActual) return false;
       if (t.archivado && t.id !== this.idTableroActual) return false;
       if (t.visibleGlobal) return true;
       if (!idResp) return true;

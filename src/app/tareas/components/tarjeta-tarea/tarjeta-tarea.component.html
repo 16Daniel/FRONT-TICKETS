@@ -76,7 +76,7 @@
 
   <!-- Pie de tarjeta: Deadline + Avatares + Archivar (solo tareas) -->
   <div class="card-footer-row">
-    <div class="footer-left">
+    <div class="footer-left d-flex align-items-center gap-1 flex-wrap">
       <span
         *ngIf="deadlineInfo as dl"
         class="deadline-pill"
@@ -85,6 +85,15 @@
         tooltipPosition="top">
         <i class="bx bx-time-five"></i>
         {{ dl.texto }}
+      </span>
+      <span
+        *ngIf="!esSubtarea && (elemento.horasEstimadas ?? 0) > 0"
+        class="deadline-pill"
+        style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;"
+        pTooltip="Horas estimadas de la tarea"
+        tooltipPosition="top">
+        <i class="bx bx-timer"></i>
+        {{ elemento.horasEstimadas }} h
       </span>
     </div>
 

@@ -1,0 +1,362 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '86rem', maxWidth: '96vw' }"
+  [breakpoints]="{ '1199px': '95vw', '768px': '100vw' }"
+  [maximizable]="true"
+  [draggable]="false"
+  styleClass="solicitud-detalle-dialog rw-dialog-mobile-fullscreen"
+  (onHide)="closeEvent.emit()">
+
+  <ng-template pTemplate="header">
+    <div class="d-flex align-items-center justify-content-between w-100 pe-3 flex-wrap gap-2" *ngIf="solicitud as sol">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="folio-header-chip">{{ sol.folio }}</span>
+        <h5 class="m-0 fw-bold text-dark">{{ sol.titulo }}</h5>
+      </div>
+      <app-estatus-solicitud-badge [estatus]="sol.estatus"></app-estatus-solicitud-badge>
+    </div>
+  </ng-template>
+
+  <ng-container *ngIf="solicitud as sol">
+    <div class="row g-3 m-0">
+      <!-- Columna Izquierda: Acciones + Tabs del Expediente -->
+      <div class="col-lg-7 p-0 pe-lg-3 main-scroll-col">
+        <div class="d-flex flex-column gap-3">
+          <!-- Barra de acciones contextuales del flujo BPMN -->
+          <div
+            class="workflow-actions-bar"
+            *ngIf="
+              (puedeClasificar && sol.estatus === 'PENDIENTE_CLASIFICACION') ||
+              (puedeAutorizarDireccion && sol.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION') ||
+              (puedeGestionarBacklog && (sol.estatus === 'AUTORIZADA_AJUSTE_MENOR' || sol.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF'))
+            ">
+            <div class="small fw-semibold text-secondary">
+              <i class="bx bx-git-branch me-1"></i>
+              Acciones disponibles en esta etapa:
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <button
+                *ngIf="puedeClasificar && sol.estatus === 'PENDIENTE_CLASIFICACION'"
+                type="button"
+                class="btn btn-sm btn-warning fw-bold"
+                (click)="clasificarClick.emit(sol)">
+                <i class="bx bx-slider-alt me-1"></i>
+                Clasificar horas (Menor / Mayor)
+              </button>
+
+              <button
+                *ngIf="puedeAutorizarDireccion && sol.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION'"
+                type="button"
+                class="btn btn-sm btn-primary fw-bold"
+                (click)="evaluarDireccionClick.emit(sol)">
+                <i class="bx bx-check-shield me-1"></i>
+                Evaluar iniciativa (Dirección)
+              </button>
+
+              <button
+                *ngIf="puedeGestionarBacklog && (sol.estatus === 'AUTORIZADA_AJUSTE_MENOR' || sol.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF')"
+                type="button"
+                class="btn btn-sm btn-dark fw-bold"
+                (click)="integrarTableroClick.emit(sol)">
+                <i class="bx bx-git-repo-forked me-1"></i>
+                {{ sol.idTableroDestino ? 'Cambiar proyecto / tablero' : 'Definir proyecto y crear tablero' }}
+              </button>
+            </div>
+          </div>
+
+          <p-tabView [(activeIndex)]="activeTabIndex" styleClass="rw-solicitud-tabs">
+            <!-- TAB 1: Expediente y Flujo -->
+            <p-tabPanel header="Expediente" leftIcon="bx bx-file-find">
+              <div class="d-flex flex-column gap-3">
+                <div class="info-card">
+                  <div class="info-card-title">
+                    <i class="bx bx-edit"></i>
+                    <span>DATOS DEL FORMULARIO OFICIAL</span>
+                  </div>
+
+                  <div class="meta-grid mb-3">
+                    <div>
+                      <span class="meta-label">Tipo de solicitud</span>
+                      <div class="fw-bold">
+                        {{ sol.tipoSolicitud === 'MODULO_NUEVO' ? 'Módulo nuevo' : 'Mejora' }}
+                      </div>
+                    </div>
+                    <div>
+                      <span class="meta-label">Plataforma sugerida</span>
+                      <div class="fw-bold">{{ nombreProyectoSugerido }}</div>
+                    </div>
+                    <div>
+                      <span class="meta-label">Solicitante</span>
+                      <div class="fw-bold">{{ sol.nombreSolicitante }}</div>
+                    </div>
+                    <div>
+                      <span class="meta-label">Área / Fecha</span>
+                      <div class="fw-semibold">
+                        {{ nombreAreaSolicitante }} • {{ sol.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <span class="meta-label">Ineficiencia que ataca</span>
+                    <div class="text-box">{{ sol.ineficiencia }}</div>
+                  </div>
+
+                  <div>
+                    <span class="meta-label">Beneficio esperado</span>
+                    <div class="text-box">{{ sol.beneficioEsperado }}</div>
+                  </div>
+
+                  <div class="mt-3" *ngIf="sol.evidencias?.length">
+                    <span class="meta-label">Evidencias adjuntas ({{ sol.evidencias.length }})</span>
+                    <div class="d-flex flex-wrap gap-2 mt-1">
+                      <a
+                        *ngFor="let ev of sol.evidencias"
+                        [href]="ev.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="evidencia-link">
+                        <i class="bx bx-paperclip"></i>
+                        <span>{{ ev.nombre }}</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row g-3">
+                  <!-- Clasificación TI -->
+                  <div class="col-md-6">
+                    <div class="info-card h-100">
+                      <div class="info-card-title">
+                        <i class="bx bx-slider-alt"></i>
+                        <span>CLASIFICACIÓN TI</span>
+                      </div>
+                      <ng-container *ngIf="sol.tipoAjuste; else pendienteClasif">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                          <span class="fw-bold">
+                            {{ sol.tipoAjuste === 'MAYOR' ? 'Ajuste mayor (> 8 h)' : 'Ajuste menor (≤ 8 h)' }}
+                          </span>
+                          <span class="badge bg-dark fs-6">{{ sol.horasEstimadasInicial }} h</span>
+                        </div>
+                        <div class="small text-secondary" *ngIf="sol.comentariosClasificacion">
+                          {{ sol.comentariosClasificacion }}
+                        </div>
+                        <div class="small text-muted mt-1" *ngIf="sol.nombreClasificador">
+                          Clasificó: {{ sol.nombreClasificador }} ({{ sol.fechaClasificacion | date:'dd/MM/yyyy' }})
+                        </div>
+                      </ng-container>
+                      <ng-template #pendienteClasif>
+                        <div class="text-muted small">Pendiente de clasificación por Jefatura de Sistemas y TI.</div>
+                      </ng-template>
+                    </div>
+                  </div>
+
+                  <!-- Integración y Tablero de Desarrollo -->
+                  <div class="col-md-6">
+                    <div class="info-card h-100">
+                      <div class="info-card-title">
+                        <i class="bx bx-columns"></i>
+                        <span>INTEGRACIÓN Y TABLERO</span>
+                      </div>
+
+                      <div class="mb-2">
+                        <span class="meta-label">Proyecto confirmado en catálogo</span>
+                        <div class="fw-bold">
+                          {{ proyectoDestino?.nombre || 'Aún no confirmado' }}
+                        </div>
+                      </div>
+
+                      <div>
+                        <span class="meta-label">Tablero de ejecución</span>
+                        <ng-container *ngIf="tableroVinculado as tab; else sinTabVinculado">
+                          <div class="board-box mt-1">
+                            <div>
+                              <div class="fw-bold text-dark">{{ tab.nombre }}</div>
+                              <div class="small text-secondary">
+                                Horas est. en tareas: <strong>{{ horasTareasTablero }} h</strong>
+                              </div>
+                            </div>
+                            <button
+                              *ngIf="puedeVerTableros"
+                              type="button"
+                              class="btn btn-sm btn-danger fw-bold"
+                              (click)="abrirTableroClick.emit(tab.id!)">
+                              Abrir
+                            </button>
+                          </div>
+                        </ng-container>
+                        <ng-template #sinTabVinculado>
+                          <div class="text-muted small">Sin tablero creado todavía.</div>
+                        </ng-template>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Evaluación Dirección General -->
+                <div class="info-card" *ngIf="sol.tipoAjuste === 'MAYOR' || sol.decisionDireccion">
+                  <div class="info-card-title">
+                    <i class="bx bx-check-shield"></i>
+                    <span>EVALUACIÓN DIRECCIÓN GENERAL</span>
+                  </div>
+                  <ng-container *ngIf="sol.decisionDireccion as dec; else pendienteDir">
+                    <div
+                      class="p-2 rounded-2 fw-bold small mb-2"
+                      [ngClass]="dec.autorizada ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'">
+                      {{ dec.autorizada ? 'Iniciativa autorizada' : 'Iniciativa descartada' }}
+                      por {{ dec.nombreUsuario }} ({{ dec.fecha | date:'dd/MM/yyyy' }})
+                    </div>
+                    <div *ngIf="dec.motivoDescarte" class="small text-danger mb-1">
+                      <strong>Motivo del descarte:</strong> {{ dec.motivoDescarte }}
+                    </div>
+                    <div *ngIf="dec.comentarios" class="small text-secondary">
+                      <strong>Comentarios:</strong> {{ dec.comentarios }}
+                    </div>
+                  </ng-container>
+                  <ng-template #pendienteDir>
+                    <div class="text-muted small">En espera de evaluación por Dirección General.</div>
+                  </ng-template>
+                </div>
+              </div>
+            </p-tabPanel>
+
+            <!-- TAB 2: Kick-off técnico con Cultura -->
+            <p-tabPanel header="Kick-off y Cultura" leftIcon="bx bx-conversation">
+              <div class="info-card">
+                <div class="info-card-title">
+                  <i class="bx bx-conversation"></i>
+                  <span>JUNTA DE KICK-OFF TÉCNICO (LÍDER FUNCIONAL + TI + CULTURA)</span>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-5">
+                    <label class="form-label small fw-bold text-secondary">FECHA DE KICK-OFF</label>
+                    <input
+                      type="date"
+                      class="form-control"
+                      [(ngModel)]="fechaKickoffStr"
+                      [disabled]="!puedeGestionarBacklog" />
+                  </div>
+
+                  <div class="col-md-7 d-flex flex-column justify-content-end gap-2">
+                    <div class="form-check">
+                      <input
+                        id="chkCom"
+                        type="checkbox"
+                        class="form-check-input"
+                        [(ngModel)]="kickoffForm.requiereComunicacion"
+                        [disabled]="!puedeGestionarBacklog" />
+                      <label for="chkCom" class="form-check-label fw-semibold small">
+                        Requiere comunicar el cambio (Cultura)
+                      </label>
+                    </div>
+
+                    <div class="form-check">
+                      <input
+                        id="chkCap"
+                        type="checkbox"
+                        class="form-check-input"
+                        [(ngModel)]="kickoffForm.requiereCapacitacion"
+                        [disabled]="!puedeGestionarBacklog" />
+                      <label for="chkCap" class="form-check-label fw-semibold small">
+                        Requiere capacitación a usuarios
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold text-secondary">REGLAS DE NEGOCIO</label>
+                    <textarea
+                      class="form-control"
+                      rows="3"
+                      [(ngModel)]="kickoffForm.reglas"
+                      [disabled]="!puedeGestionarBacklog"
+                      placeholder="Reglas principales acordadas..."></textarea>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold text-secondary">EXCEPCIONES</label>
+                    <textarea
+                      class="form-control"
+                      rows="3"
+                      [(ngModel)]="kickoffForm.excepciones"
+                      [disabled]="!puedeGestionarBacklog"
+                      placeholder="Casos borde o exclusiones de alcance..."></textarea>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold text-secondary">CRITERIOS DE ACEPTACIÓN</label>
+                    <textarea
+                      class="form-control"
+                      rows="3"
+                      [(ngModel)]="kickoffForm.criteriosAceptacion"
+                      [disabled]="!puedeGestionarBacklog"
+                      placeholder="Condiciones verificables para dar por aceptado el entregable..."></textarea>
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold text-secondary">INTEGRACIÓN EN LA PLATAFORMA / NOTAS CULTURA</label>
+                    <textarea
+                      class="form-control"
+                      rows="3"
+                      [(ngModel)]="kickoffForm.integracionPlataforma"
+                      [disabled]="!puedeGestionarBacklog"
+                      placeholder="Cómo se integra en el sistema y acuerdos con Cultura..."></textarea>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-3" *ngIf="puedeGestionarBacklog">
+                  <button
+                    type="button"
+                    class="btn btn-danger fw-bold px-4"
+                    [disabled]="guardandoKickoff"
+                    (click)="guardarKickoff()">
+                    <i class="bx me-1" [ngClass]="guardandoKickoff ? 'bx-loader-alt bx-spin' : 'bx-save'"></i>
+                    Guardar acuerdos de kick-off
+                  </button>
+                </div>
+              </div>
+            </p-tabPanel>
+
+            <!-- TAB 3: Historial de auditoría -->
+            <p-tabPanel [header]="'Historial (' + historialMovimientos.length + ')'" leftIcon="bx bx-history">
+              <div class="info-card">
+                <div *ngIf="!historialMovimientos.length" class="text-muted small p-3 text-center">
+                  Aún no hay movimientos registrados.
+                </div>
+
+                <div class="history-list" *ngIf="historialMovimientos.length">
+                  <div class="history-item" *ngFor="let mov of historialMovimientos">
+                    <div class="history-dot"></div>
+                    <div class="flex-grow-1">
+                      <div class="small" [innerHTML]="mov.contenido"></div>
+                      <div class="history-meta">
+                        {{ mov.autor.nombre || 'Sistema' }} •
+                        {{ convertirFechaBitacora(mov.fechaCreacion) | date:'dd/MM/yyyy HH:mm' }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </p-tabPanel>
+          </p-tabView>
+        </div>
+      </div>
+
+      <!-- Columna Derecha Lateral: Bitácora de Comentarios (homologado con tarea-dialog) -->
+      <div *ngIf="sol.id" class="col-lg-5 p-0 bitacora-col">
+        <app-bitacora
+          class="d-flex flex-column h-100"
+          modulo="DESARROLLOS"
+          [referenciaId]="sol.id"
+          tipo="COMENTARIO"
+          [usuariosEtiquetables]="responsables"
+          [usuarioActual]="usuarioBitacoraFallback"
+          (usuariosEtiquetadosChange)="onUsuariosEtiquetados($event)">
+        </app-bitacora>
+      </div>
+    </div>
+  </ng-container>
+</p-dialog>

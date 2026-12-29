@@ -105,6 +105,7 @@ export class TareaDialogComponent implements OnInit {
   private ultimosInvolucradosGuardados: string[] = [];
   private ultimaFechaInicioGuardada: string = '';
   private ultimaDeathlineGuardada: string = '';
+  private ultimasHorasEstimadasGuardadas: number | null = null;
   private idsParticipantesOriginales: string[] = [];
 
   // Modal anidado para abrir/crear una Subtarea tipo Jira
@@ -296,6 +297,10 @@ export class TareaDialogComponent implements OnInit {
     this.ultimosInvolucradosGuardados = [...(this.tarea.idInvolucrados || [])];
     this.ultimaFechaInicioGuardada = this.fechaInicioStr;
     this.ultimaDeathlineGuardada = this.deathlineStr;
+    this.ultimasHorasEstimadasGuardadas =
+      this.tarea.horasEstimadas !== null && this.tarea.horasEstimadas !== undefined
+        ? Number(this.tarea.horasEstimadas)
+        : null;
   }
 
   onHide(): void {
@@ -338,6 +343,26 @@ export class TareaDialogComponent implements OnInit {
     await this.registrarHistorial(
       `Título actualizado de <b>${this.escapeHtml(anterior)}</b> a <b>${this.escapeHtml(nuevo)}</b>`
     );
+  }
+
+  async guardarHorasEstimadasSiCambio(): Promise<void> {
+    const raw = this.tarea.horasEstimadas as any;
+    const normalizado =
+      raw === null || raw === undefined || raw === ''
+        ? null
+        : Math.max(0, Math.round(Number(raw) * 100) / 100);
+
+    this.tarea.horasEstimadas = normalizado !== null && !isNaN(normalizado) ? normalizado : null;
+
+    if (this.esSubtarea || !this.esEdicion || !this.tarea.id) return;
+    if (this.tarea.horasEstimadas === this.ultimasHorasEstimadasGuardadas) return;
+
+    this.ultimasHorasEstimadasGuardadas = this.tarea.horasEstimadas;
+    await this.tareasService.actualizarHorasEstimadas(this.tarea.id, this.tarea.horasEstimadas);
+
+    const textoHoras =
+      this.tarea.horasEstimadas !== null ? `${this.tarea.horasEstimadas} h` : 'Sin estimación';
+    await this.registrarHistorial(`Horas estimadas actualizadas a <b>${textoHoras}</b>`);
   }
 
   async guardarDescripcion(): Promise<void> {

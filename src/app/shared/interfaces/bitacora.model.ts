@@ -1,4 +1,4 @@
-export type ModuloBitacora = 'TICKETS' | 'TAREAS';
+export type ModuloBitacora = 'TICKETS' | 'TAREAS' | 'DESARROLLOS';
 export type TipoBitacora = 'COMENTARIO' | 'SISTEMA' | 'MITIGACION' | 'COMITE';
 
 export interface Bitacora {

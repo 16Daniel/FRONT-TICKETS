@@ -7,7 +7,7 @@ import { AvatarModule } from 'ngx-avatars';
 import { TooltipModule } from 'primeng/tooltip';
 import Swal from 'sweetalert2';
 
-import { Tablero } from '../../models/tablero.model';
+import { AmbitoTablero, Tablero } from '../../models/tablero.model';
 import { TablerosService } from '../../services/tableros.service';
 import { Responsable } from '../../../usuarios/models/responsable.model';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
@@ -32,6 +32,8 @@ export class TableroDialogComponent implements OnInit {
   @Input() responsables: Responsable[] = [];
   @Input() sucursalesMap = new Map<string, string>();
   @Input() responsableActual: Responsable | null = null;
+  @Input() ambitoDefault: AmbitoTablero = 'GENERAL';
+  @Input() idProyectoDesarrolloDefault: string | null = null;
 
   @Output() closeEvent = new EventEmitter<void>();
   @Output() guardado = new EventEmitter<{ accion: 'creado' | 'actualizado' | 'eliminado' | 'archivado'; id?: string }>();
@@ -89,6 +91,8 @@ export class TableroDialogComponent implements OnInit {
         idResponsableCreador: idCreador,
         idsResponsables: idCreador ? [idCreador] : [],
         visibleGlobal: false,
+        ambito: this.ambitoDefault,
+        idProyectoDesarrollo: this.idProyectoDesarrolloDefault,
       });
     }
   }

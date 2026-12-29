@@ -13,7 +13,7 @@ import {
   where,
 } from '@angular/fire/firestore';
 import { BehaviorSubject, map, Observable } from 'rxjs';
-import { Tablero } from '../models/tablero.model';
+import { AmbitoTablero, Tablero } from '../models/tablero.model';
 
 @Injectable({
   providedIn: 'root',
@@ -67,6 +67,9 @@ export class TablerosService {
       ...tablero,
       fechaCreacion: tablero.fechaCreacion ?? new Date(),
       fechaActualizacion: new Date(),
+      ambito: tablero.ambito === 'DESARROLLO' ? 'DESARROLLO' : 'GENERAL',
+      idProyectoDesarrollo: tablero.idProyectoDesarrollo ?? null,
+      idSolicitudDesarrollo: tablero.idSolicitudDesarrollo ?? null,
       archivado: tablero.archivado ?? false,
       eliminado: false,
     };
@@ -125,9 +128,11 @@ export class TablerosService {
 
   public obtenerTablerosVisibles(
     idResponsable: string,
-    incluirArchivados: boolean = false
+    incluirArchivados: boolean = false,
+    ambito: AmbitoTablero = 'GENERAL'
   ): Tablero[] {
     return this._tableros.filter((t) => {
+      if ((t.ambito || 'GENERAL') !== ambito) return false;
       if (!incluirArchivados && t.archivado) return false;
       if (t.visibleGlobal) return true;
       if (t.idResponsableCreador === idResponsable) return true;
@@ -146,6 +151,9 @@ export class TablerosService {
   private normalizarTablero(t: any): Tablero {
     return new Tablero({
       ...t,
+      ambito: t?.ambito === 'DESARROLLO' ? 'DESARROLLO' : 'GENERAL',
+      idProyectoDesarrollo: t?.idProyectoDesarrollo ?? null,
+      idSolicitudDesarrollo: t?.idSolicitudDesarrollo ?? null,
       idsResponsables: Array.isArray(t?.idsResponsables) ? t.idsResponsables : [],
       fechaCreacion: t?.fechaCreacion?.toDate ? t.fechaCreacion.toDate() : t?.fechaCreacion,
       fechaActualizacion: t?.fechaActualizacion?.toDate

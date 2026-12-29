@@ -205,9 +205,10 @@ export class BitacoraComponent implements OnInit, OnChanges, OnDestroy {
 
     try {
       if (tieneArchivos) {
-        // Usamos el servicio de Firebase Storage para subir y obtener las URLs
-        // (Reutilizamos cargarArchivosTicket, que los guarda en tickets/evidencias)
-        const archivosSubidos = await this.firebaseStorage.cargarArchivosTicket(this.archivosSeleccionados);
+        const archivosSubidos =
+          this.modulo === 'DESARROLLOS'
+            ? await this.firebaseStorage.cargarArchivosDesarrollos(this.archivosSeleccionados)
+            : await this.firebaseStorage.cargarArchivosTicket(this.archivosSeleccionados);
         nuevaBitacora.archivos = archivosSubidos;
       }
 

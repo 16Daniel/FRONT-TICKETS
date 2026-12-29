@@ -1,0 +1,173 @@
+<div class="dev-table-card">
+  <div *ngIf="!solicitudes.length" class="empty-state">
+    <i class="bx bx-inbox"></i>
+    <h6>Sin solicitudes</h6>
+    <p>{{ mensajeVacio }}</p>
+  </div>
+
+  <div *ngIf="solicitudes.length" class="table-responsive">
+    <table class="dev-table">
+      <thead>
+        <tr>
+          <th>Folio</th>
+          <th>Solicitud</th>
+          <th>Proyecto / Plataforma</th>
+          <th>Solicitante</th>
+          <th>Clasificación TI</th>
+          <th>Estatus</th>
+          <th>Tablero TI</th>
+          <th class="text-end">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          *ngFor="let sol of solicitudes"
+          class="clickable-row"
+          (click)="verDetalle.emit(sol)">
+
+          <td>
+            <span class="folio-chip">{{ sol.folio || 'SIN-FOLIO' }}</span>
+            <div class="fecha-sub">
+              {{ sol.fechaCreacion | date:'dd/MM/yyyy' }}
+            </div>
+          </td>
+
+          <td>
+            <div class="sol-title">{{ sol.titulo }}</div>
+            <div class="d-flex align-items-center gap-1 mt-1 flex-wrap">
+              <span
+                class="tipo-pill"
+                [class.is-nuevo]="sol.tipoSolicitud === 'MODULO_NUEVO'">
+                {{ sol.tipoSolicitud === 'MODULO_NUEVO' ? 'Módulo nuevo' : 'Mejora' }}
+              </span>
+              <span *ngIf="sol.evidencias?.length" class="attach-pill">
+                <i class="bx bx-paperclip"></i>
+                {{ sol.evidencias.length }}
+              </span>
+              <span
+                *ngIf="sol.kickoff"
+                class="attach-pill kickoff-done"
+                pTooltip="Kick-off técnico documentado"
+                tooltipPosition="top">
+                <i class="bx bx-conversation"></i>
+                Kick-off
+              </span>
+            </div>
+          </td>
+
+          <td>
+            <ng-container *ngIf="obtenerNombreProyecto(sol) as proy">
+              <div class="proy-cell">
+                <i
+                  class="bx"
+                  [ngClass]="proy.esPropuesta ? 'bx-bulb text-warning' : (proy.confirmado ? 'bx-check-circle text-success' : 'bx-folder-open text-primary')">
+                </i>
+                <div>
+                  <div class="proy-name">{{ proy.nombre }}</div>
+                  <small class="proy-hint">
+                    {{ proy.confirmado ? 'Confirmado TI' : (proy.esPropuesta ? 'Propuesta nueva' : 'Sugerido por gerencia') }}
+                  </small>
+                </div>
+              </div>
+            </ng-container>
+          </td>
+
+          <td>
+            <div class="solicitante-name">{{ sol.nombreSolicitante || 'Usuario' }}</div>
+            <small class="area-hint" *ngIf="obtenerNombreArea(sol.idAreaSolicitante) as area">
+              {{ area }}
+            </small>
+          </td>
+
+          <td>
+            <ng-container *ngIf="sol.tipoAjuste; else sinClasificar">
+              <span
+                class="ajuste-pill"
+                [class.is-mayor]="sol.tipoAjuste === 'MAYOR'"
+                [class.is-menor]="sol.tipoAjuste === 'MENOR'">
+                {{ sol.tipoAjuste === 'MAYOR' ? 'Mayor (> 8 h)' : 'Menor (≤ 8 h)' }}
+              </span>
+              <div class="horas-hint" *ngIf="sol.horasEstimadasInicial">
+                Est. inicial: <strong>{{ sol.horasEstimadasInicial }} h</strong>
+              </div>
+            </ng-container>
+            <ng-template #sinClasificar>
+              <span class="text-muted small">Sin clasificar</span>
+            </ng-template>
+          </td>
+
+          <td>
+            <app-estatus-solicitud-badge [estatus]="sol.estatus"></app-estatus-solicitud-badge>
+          </td>
+
+          <td>
+            <ng-container *ngIf="obtenerTablero(sol) as tab; else sinTablero">
+              <button
+                type="button"
+                class="btn-board-link"
+                [disabled]="!puedeVerTableros"
+                (click)="onAbrirTablero(tab.id, $event)"
+                [pTooltip]="puedeVerTableros ? 'Abrir tablero de desarrollo' : tab.nombre"
+                tooltipPosition="top">
+                <i class="bx" [ngClass]="tab.icono || 'bx-columns'"></i>
+                <span class="text-truncate" style="max-width: 130px;">{{ tab.nombre }}</span>
+              </button>
+              <div class="horas-hint" *ngIf="obtenerHorasTablero(tab.id) as hTab">
+                Tareas: <strong>{{ hTab }} h</strong>
+              </div>
+            </ng-container>
+            <ng-template #sinTablero>
+              <span class="text-muted small">Pendiente</span>
+            </ng-template>
+          </td>
+
+          <td class="text-end">
+            <div class="actions-cell">
+              <button
+                *ngIf="puedeClasificar && sol.estatus === 'PENDIENTE_CLASIFICACION'"
+                type="button"
+                class="btn-action btn-action-warn"
+                pTooltip="Clasificar horas (Menor / Mayor)"
+                tooltipPosition="top"
+                (click)="onClasificar(sol, $event)">
+                <i class="bx bx-slider-alt"></i>
+                <span>Clasificar</span>
+              </button>
+
+              <button
+                *ngIf="puedeAutorizarDireccion && sol.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION'"
+                type="button"
+                class="btn-action btn-action-primary"
+                pTooltip="Autorizar o descartar iniciativa"
+                tooltipPosition="top"
+                (click)="onEvaluar(sol, $event)">
+                <i class="bx bx-check-shield"></i>
+                <span>Evaluar</span>
+              </button>
+
+              <button
+                *ngIf="puedeIntegrar && (sol.estatus === 'AUTORIZADA_AJUSTE_MENOR' || sol.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF') && !sol.idTableroDestino"
+                type="button"
+                class="btn-action btn-action-success"
+                pTooltip="Definir proyecto destino y crear tablero de desarrollo"
+                tooltipPosition="top"
+                (click)="onIntegrar(sol, $event)">
+                <i class="bx bx-git-repo-forked"></i>
+                <span>Integrar</span>
+              </button>
+
+              <button
+                type="button"
+                class="btn-icon-only"
+                pTooltip="Ver expediente completo"
+                tooltipPosition="top"
+                (click)="onVerDetalle(sol, $event)">
+                <i class="bx bx-show"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

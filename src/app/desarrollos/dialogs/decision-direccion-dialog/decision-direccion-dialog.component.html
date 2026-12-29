@@ -1,0 +1,98 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '40rem', maxWidth: '95vw' }"
+  [draggable]="false"
+  (onHide)="closeEvent.emit()">
+  <ng-template pTemplate="header">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bx bx-check-shield text-danger fs-4"></i>
+      <div>
+        <h5 class="m-0 fw-bold">Evaluación de Dirección — {{ solicitud?.folio }}</h5>
+        <small class="text-muted">Solo ajustes mayores (&gt; 8 h): autorizar iniciativa o descartar</small>
+      </div>
+    </div>
+  </ng-template>
+
+  <div *ngIf="solicitud" class="d-flex flex-column gap-3 pt-1">
+    <!-- Resumen ejecutivo -->
+    <div class="p-3 rounded-3 border bg-light d-flex flex-column gap-2">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div class="fw-bold text-dark">{{ solicitud.titulo }}</div>
+        <span class="badge bg-dark">Est. TI: {{ solicitud.horasEstimadasInicial || 0 }} h</span>
+      </div>
+      <div class="small">
+        <strong class="text-secondary">Solicitante:</strong> {{ solicitud.nombreSolicitante }}
+      </div>
+      <div class="small">
+        <strong class="text-secondary">Ineficiencia que ataca:</strong> {{ solicitud.ineficiencia }}
+      </div>
+      <div class="small">
+        <strong class="text-secondary">Beneficio esperado:</strong> {{ solicitud.beneficioEsperado }}
+      </div>
+    </div>
+
+    <div>
+      <label class="form-label fw-bold small text-secondary">DECISIÓN DE DIRECCIÓN GENERAL *</label>
+      <div class="decision-grid">
+        <button
+          type="button"
+          class="dec-btn dec-approve"
+          [class.active]="autorizada === true"
+          (click)="autorizada = true">
+          <i class="bx bx-check-circle fs-5"></i>
+          <span>Autorizar iniciativa</span>
+        </button>
+        <button
+          type="button"
+          class="dec-btn dec-reject"
+          [class.active]="autorizada === false"
+          (click)="autorizada = false">
+          <i class="bx bx-x-circle fs-5"></i>
+          <span>Descartar iniciativa</span>
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="!autorizada">
+      <label class="form-label fw-bold small text-danger">
+        MOTIVO DEL DESCARTE * <span class="fw-normal text-muted">(Se conservará como historial)</span>
+      </label>
+      <textarea
+        class="form-control border-danger"
+        rows="3"
+        [(ngModel)]="motivoDescarte"
+        placeholder="Indica el motivo por el cual se descarta esta iniciativa..."></textarea>
+    </div>
+
+    <div>
+      <label class="form-label fw-bold small text-secondary">
+        COMENTARIOS / LINEAMIENTOS <span class="fw-normal text-muted">(Opcional)</span>
+      </label>
+      <textarea
+        class="form-control"
+        rows="2"
+        [(ngModel)]="comentarios"
+        placeholder="Observaciones adicionales para Jefatura TI o la gerencia solicitante..."></textarea>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+      <button
+        type="button"
+        class="btn btn-light border fw-semibold"
+        [disabled]="guardando"
+        (click)="closeEvent.emit()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn fw-bold px-4"
+        [ngClass]="autorizada ? 'btn-success' : 'btn-danger'"
+        [disabled]="guardando || (!autorizada && !motivoDescarte.trim())"
+        (click)="confirmar()">
+        <i class="bx me-1" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : (autorizada ? 'bx-check' : 'bx-block')"></i>
+        {{ autorizada ? 'Confirmar autorización' : 'Confirmar descarte' }}
+      </button>
+    </div>
+  </div>
+</p-dialog>

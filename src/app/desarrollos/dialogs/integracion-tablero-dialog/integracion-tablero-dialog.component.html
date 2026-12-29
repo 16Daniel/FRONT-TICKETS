@@ -1,0 +1,164 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '44rem', maxWidth: '95vw' }"
+  [draggable]="false"
+  (onHide)="closeEvent.emit()">
+  <ng-template pTemplate="header">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bx bx-git-repo-forked text-danger fs-4"></i>
+      <div>
+        <h5 class="m-0 fw-bold">Integración y Tablero — {{ solicitud?.folio }}</h5>
+        <small class="text-muted">Definir en qué proyecto se integra y crear su tablero de desarrollo</small>
+      </div>
+    </div>
+  </ng-template>
+
+  <div *ngIf="solicitud" class="d-flex flex-column gap-3 pt-1">
+    <!-- Criterio BPMN -->
+    <div class="criterio-box">
+      <i class="bx bx-shield-quarter fs-5"></i>
+      <div class="small">
+        <strong>Criterio del proceso:</strong> siempre se prioriza integrar como mejora o módulo de una plataforma existente para evitar la fragmentación. Un proyecto independiente es la excepción.
+        <div class="mt-1">
+          <span class="text-muted">Sugerido por solicitante:</span>
+          <strong class="ms-1">{{ textoSugerenciaSolicitante }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASO 1: Proyecto del catálogo -->
+    <div class="section-box">
+      <div class="fw-bold small text-secondary mb-2">1. PROYECTO DESTINO EN CATÁLOGO *</div>
+      <div class="mode-grid mb-2">
+        <button
+          type="button"
+          class="mode-btn"
+          [class.active]="modoProyecto === 'EXISTENTE'"
+          (click)="modoProyecto = 'EXISTENTE'">
+          <i class="bx bx-folder-open"></i>
+          <span>Usar proyecto existente</span>
+        </button>
+        <button
+          type="button"
+          class="mode-btn"
+          [class.active]="modoProyecto === 'NUEVO'"
+          (click)="modoProyecto = 'NUEVO'">
+          <i class="bx bx-folder-plus"></i>
+          <span>Dar de alta nuevo proyecto</span>
+        </button>
+      </div>
+
+      <div *ngIf="modoProyecto === 'EXISTENTE'">
+        <p-dropdown
+          [options]="proyectosCatalogo"
+          [(ngModel)]="idProyectoExistente"
+          optionLabel="nombre"
+          optionValue="id"
+          [filter]="true"
+          placeholder="Seleccionar proyecto del catálogo..."
+          appendTo="body"
+          [style]="{ width: '100%' }">
+        </p-dropdown>
+      </div>
+
+      <div *ngIf="modoProyecto === 'NUEVO'" class="d-flex flex-column gap-2">
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="nombreNuevoProyecto"
+          placeholder="Nombre oficial del nuevo proyecto en el catálogo *" />
+        <input
+          type="text"
+          class="form-control"
+          [(ngModel)]="descripcionNuevoProyecto"
+          placeholder="Descripción breve (opcional)" />
+      </div>
+    </div>
+
+    <!-- PASO 2: Tablero de Desarrollo (1 proyecto -> N tableros) -->
+    <div class="section-box">
+      <div class="fw-bold small text-secondary mb-2">
+        2. TABLERO DE DESARROLLO (ÁMBITO PROGRAMACIÓN)
+      </div>
+      <div class="mode-grid-3 mb-2">
+        <button
+          type="button"
+          class="mode-btn"
+          [class.active]="modoTablero === 'CREAR_NUEVO'"
+          (click)="modoTablero = 'CREAR_NUEVO'">
+          <i class="bx bx-plus-circle"></i>
+          <span>Crear tablero dedicado</span>
+        </button>
+        <button
+          type="button"
+          class="mode-btn"
+          [class.active]="modoTablero === 'EXISTENTE'"
+          (click)="modoTablero = 'EXISTENTE'">
+          <i class="bx bx-link"></i>
+          <span>Vincular existente</span>
+        </button>
+        <button
+          type="button"
+          class="mode-btn"
+          [class.active]="modoTablero === 'SIN_TABLERO'"
+          (click)="modoTablero = 'SIN_TABLERO'">
+          <i class="bx bx-time"></i>
+          <span>Crear más tarde</span>
+        </button>
+      </div>
+
+      <div *ngIf="modoTablero === 'CREAR_NUEVO'" class="d-flex flex-column gap-2">
+        <div>
+          <label class="form-label small fw-semibold mb-1">Nombre del tablero *</label>
+          <input
+            type="text"
+            class="form-control"
+            [(ngModel)]="nombreTablero"
+            placeholder="Ej. DEV-00001 — Mejora en..." />
+        </div>
+        <div>
+          <label class="form-label small fw-semibold mb-1">Equipo asignado al tablero</label>
+          <p-multiSelect
+            [options]="responsables"
+            [(ngModel)]="idsResponsablesTablero"
+            optionLabel="nombre"
+            optionValue="id"
+            [filter]="true"
+            placeholder="Seleccionar programadores / responsables..."
+            appendTo="body"
+            display="chip"
+            [style]="{ width: '100%' }">
+          </p-multiSelect>
+        </div>
+      </div>
+
+      <div *ngIf="modoTablero === 'EXISTENTE'">
+        <p-dropdown
+          [options]="tablerosDesarrolloDisponibles"
+          [(ngModel)]="idTableroExistente"
+          optionLabel="nombre"
+          optionValue="id"
+          [filter]="true"
+          placeholder="Seleccionar tablero de desarrollo existente..."
+          appendTo="body"
+          [style]="{ width: '100%' }">
+        </p-dropdown>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+      <button
+        type="button"
+        class="btn btn-light border fw-semibold"
+        [disabled]="guardando"
+        (click)="closeEvent.emit()">
+        Cancelar
+      </button>
+      <button type="button" class="btn btn-danger fw-bold px-4" [disabled]="guardando" (click)="guardar()">
+        <i class="bx me-1" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : 'bx-save'"></i>
+        Guardar integración
+      </button>
+    </div>
+  </div>
+</p-dialog>

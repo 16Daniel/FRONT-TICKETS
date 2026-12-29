@@ -26,6 +26,7 @@ export class Tarea {
   subtareas: Subtarea[] = [];
   actividades: ActividadTarea[] = [];
   porcentaje: number = 0;
+  horasEstimadas: number | null = null;
   idResponsable: string | null = null;
   idInvolucrados: string[] = [];
   usuariosEtiquetados: string[] = [];
@@ -53,6 +54,18 @@ export class Tarea {
           idResponsable: a.idResponsable ?? null,
         }));
       }
+      if (init.horasEstimadas !== undefined && init.horasEstimadas !== null) {
+        const parsed = Number(init.horasEstimadas);
+        this.horasEstimadas = isNaN(parsed) ? null : parsed;
+      }
     }
   }
+}
+
+export function sumarHorasEstimadasTareas(tareas: Tarea[] = []): number {
+  return (tareas || []).reduce((acc, t) => {
+    if (t?.eliminado) return acc;
+    const h = Number(t?.horasEstimadas);
+    return acc + (!isNaN(h) && h > 0 ? h : 0);
+  }, 0);
 }

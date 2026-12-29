@@ -61,6 +61,11 @@ export const routes: Routes = [
         loadChildren: () => import('./tareas/tareas.routes').then(m => m.TAREAS_MAIN_ROUTES)
       },
       {
+        path: 'desarrollos',
+        loadChildren: () =>
+          import('./desarrollos/desarrollos.routes').then(m => m.DESARROLLOS_MAIN_ROUTES),
+      },
+      {
         path: '',
         loadChildren: () => import('./pagos/pagos.routes').then(m => m.PAGOS_MAIN_ROUTES),
       },
