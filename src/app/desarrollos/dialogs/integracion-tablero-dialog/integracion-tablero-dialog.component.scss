@@ -22,12 +22,6 @@
   gap: 0.5rem;
 }
 
-.mode-grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-}
-
 .mode-btn {
   display: inline-flex;
   align-items: center;
@@ -47,4 +41,33 @@
     border-color: #d3152a;
     color: #d3152a;
   }
+}
+
+.members-count-pill {
+  padding: 0.16rem 0.6rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #0f62fe;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+:host ::ng-deep .rw-multiselect {
+  min-height: 42px;
+  border-radius: 10px !important;
+  border: 1px solid #cbd5e1 !important;
+
+  &:hover,
+  &.p-focus {
+    border-color: #d3152a !important;
+  }
+}
+
+.badge-global-pill {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #0f62fe;
+  font-size: 0.66rem;
+  font-weight: 800;
 }

@@ -4,7 +4,7 @@ import { Bitacora } from '../../shared/interfaces/bitacora.model';
 import { BitacoraService } from '../../shared/services/bitacora.service';
 import { Responsable } from '../../usuarios/models/responsable.model';
 import { obtenerMetaEstatusSolicitud } from '../constants/estatus-solicitud.constants';
-import { EstatusSolicitudDesarrollo } from '../interfaces/estatus-solicitud-desarrollo.type';
+import { EstatusSolicitudDesarrollo } from '../constants/estatus-solicitud-desarrollo.type';
 
 @Injectable({
   providedIn: 'root',

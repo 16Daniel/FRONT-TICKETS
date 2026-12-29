@@ -1,0 +1,316 @@
+<div class="dev-page-wrapper">
+  <div class="dev-container">
+    <app-page-header
+      subtitle="PORTAFOLIO GENERAL • DESARROLLOS TI"
+      title="Backlog de Desarrollos">
+    </app-page-header>
+
+    <div class="dev-kpi-grid mb-4">
+      <div class="kpi-card kpi-info">
+        <div class="kpi-icon"><i class="bx bx-layer"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Total solicitudes</span>
+          <span class="kpi-value">{{ solicitudesTodas.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-success">
+        <div class="kpi-icon"><i class="bx bx-list-ol"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Autorizadas en fila</span>
+          <span class="kpi-value">{{ colaAutorizada.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-warning">
+        <div class="kpi-icon"><i class="bx bx-time-five"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">En revisión (TI / Dirección)</span>
+          <span class="kpi-value">{{ enRevisionList.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-admin">
+        <div class="kpi-icon"><i class="bx bx-timer"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Horas est. en tareas</span>
+          <span class="kpi-value">{{ cargaHorasFila }} h</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-nav-row mb-3">
+      <div class="rw-segmented-control">
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="filtroSegmento === 'TODAS'"
+          (click)="filtroSegmento = 'TODAS'">
+          <i class="bx bx-layer"></i>
+          <span>Todas las Solicitudes</span>
+          <span class="seg-badge">{{ solicitudesTodas.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="filtroSegmento === 'AUTORIZADAS'"
+          (click)="filtroSegmento = 'AUTORIZADAS'">
+          <i class="bx bx-list-ol"></i>
+          <span>Autorizadas (En Fila)</span>
+          <span class="seg-badge">{{ colaAutorizada.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="filtroSegmento === 'EN_REVISION'"
+          (click)="filtroSegmento = 'EN_REVISION'">
+          <i class="bx bx-time-five"></i>
+          <span>En Revisión</span>
+          <span class="seg-badge">{{ enRevisionList.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="filtroSegmento === 'DESCARTADAS'"
+          (click)="filtroSegmento = 'DESCARTADAS'">
+          <i class="bx bx-x-circle"></i>
+          <span>Descartadas</span>
+          <span class="seg-badge">{{ descartadasList.length }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="toolbar-card mb-4">
+      <div class="search-input-wrapper">
+        <i class="bx bx-search search-icon"></i>
+        <input
+          type="text"
+          class="rw-search-input"
+          [(ngModel)]="busqueda"
+          placeholder="Buscar por folio, título, proyecto o solicitante..." />
+        <button *ngIf="busqueda" type="button" class="search-clear-btn" (click)="busqueda = ''">
+          <i class="bx bx-x"></i>
+        </button>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <p-dropdown
+          [options]="opcionesEstatus"
+          [(ngModel)]="filtroEstatus"
+          optionLabel="etiqueta"
+          optionValue="codigo"
+          [showClear]="true"
+          placeholder="Todos los estatus"
+          appendTo="body"
+          [style]="{ minWidth: '215px' }">
+        </p-dropdown>
+
+        <p-dropdown
+          [options]="opcionesTipoAjuste"
+          [(ngModel)]="filtroTipoAjuste"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="true"
+          placeholder="Tipo de ajuste"
+          appendTo="body"
+          [style]="{ minWidth: '180px' }">
+        </p-dropdown>
+
+        <p-dropdown
+          [options]="proyectosTodos"
+          [(ngModel)]="filtroProyectoId"
+          optionLabel="nombre"
+          optionValue="id"
+          [showClear]="true"
+          [filter]="true"
+          placeholder="Filtrar por proyecto..."
+          appendTo="body"
+          [style]="{ minWidth: '215px' }">
+        </p-dropdown>
+      </div>
+    </div>
+
+    <!-- Tabla General del Backlog -->
+    <div class="backlog-card">
+      <div *ngIf="!solicitudesVisibles.length" class="empty-backlog">
+        <i class="bx bx-list-check"></i>
+        <h6>Sin solicitudes para mostrar</h6>
+        <p>No se encontraron solicitudes con los filtros seleccionados.</p>
+      </div>
+
+      <div *ngIf="solicitudesVisibles.length" class="table-responsive">
+        <table class="backlog-table">
+          <thead>
+            <tr>
+              <th style="width: 90px;">Fila</th>
+              <th>Folio</th>
+              <th>Solicitud</th>
+              <th>Proyecto</th>
+              <th>Clasificación</th>
+              <th>Avance / Tablero</th>
+              <th>Estatus</th>
+              <th class="text-end">Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let sol of solicitudesVisibles"
+              class="backlog-row"
+              (click)="abrirDetalle(sol)">
+
+              <td>
+                <div class="rank-cell" *ngIf="esAutorizada(sol); else fueraDeFila">
+                  <span class="rank-badge">#{{ obtenerPosicionGlobal(sol) }}</span>
+                  <div class="rank-arrows" *ngIf="puedeGestionarTI">
+                    <button
+                      type="button"
+                      class="arrow-btn"
+                      [disabled]="reordenando || esPrimeroGlobal(sol)"
+                      pTooltip="Subir prioridad en la fila"
+                      tooltipPosition="top"
+                      (click)="moverEnFila(sol, -1, $event)">
+                      <i class="bx bx-chevron-up"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="arrow-btn"
+                      [disabled]="reordenando || esUltimoGlobal(sol)"
+                      pTooltip="Bajar prioridad en la fila"
+                      tooltipPosition="top"
+                      (click)="moverEnFila(sol, 1, $event)">
+                      <i class="bx bx-chevron-down"></i>
+                    </button>
+                  </div>
+                </div>
+                <ng-template #fueraDeFila>
+                  <span class="sub-text">—</span>
+                </ng-template>
+              </td>
+
+              <td>
+                <span class="folio-chip">{{ sol.folio }}</span>
+                <div class="sub-text">
+                  {{ sol.fechaCreacion | date:'dd/MM/yyyy' }}
+                </div>
+              </td>
+
+              <td>
+                <div class="init-title">{{ sol.titulo }}</div>
+                <div class="d-flex align-items-center gap-1 mt-1 flex-wrap">
+                  <span
+                    class="tipo-chip"
+                    [class.is-nuevo]="sol.tipoSolicitud === 'MODULO_NUEVO'"
+                    [class.is-proyecto]="sol.tipoSolicitud === 'PROYECTO_NUEVO'">
+                    {{ obtenerEtiquetaTipo(sol.tipoSolicitud) }}
+                  </span>
+                  <span class="sub-text">• {{ sol.nombreSolicitante }}</span>
+                  <span class="sub-text" *ngIf="obtenerNombreArea(sol.idAreaSolicitante) as area">
+                    ({{ area }})
+                  </span>
+                </div>
+              </td>
+
+              <td>
+                <div class="fw-semibold text-dark">{{ obtenerNombreProyecto(sol) }}</div>
+                <small class="sub-text">
+                  {{ sol.idProyectoDestino ? 'Proyecto confirmado' : 'Sugerido' }}
+                </small>
+              </td>
+
+              <td>
+                <ng-container *ngIf="sol.tipoAjuste; else sinClasificar">
+                  <span
+                    class="scope-pill"
+                    [class.is-mayor]="sol.tipoAjuste === 'MAYOR'"
+                    [class.is-menor]="sol.tipoAjuste === 'MENOR'">
+                    {{ sol.tipoAjuste === 'MAYOR' ? 'Mayor (> 8 h)' : 'Menor (≤ 8 h)' }}
+                  </span>
+                  <div class="sub-text mt-1" *ngIf="obtenerHorasTablero(sol.idTableroDestino) as hTab">
+                    Tareas: <strong>{{ hTab }} h</strong>
+                  </div>
+                </ng-container>
+                <ng-template #sinClasificar>
+                  <span class="sub-text">Sin clasificar</span>
+                </ng-template>
+              </td>
+
+              <td>
+                <ng-container *ngIf="obtenerTablero(sol) as tab; else pendienteTablero">
+                  <button
+                    type="button"
+                    class="board-link-btn"
+                    [disabled]="!puedeVerTableros"
+                    (click)="navegarATablero(tab.id, $event)">
+                    <i class="bx" [ngClass]="tab.icono || 'bx-columns'"></i>
+                    <span class="text-truncate" style="max-width: 145px;">{{ tab.nombre }}</span>
+                  </button>
+
+                  <ng-container *ngIf="obtenerProgresoTablero(tab.id) as prog">
+                    <div class="prog-row mt-1">
+                      <div class="prog-track">
+                        <div class="prog-fill" [style.width.%]="prog.porcentaje"></div>
+                      </div>
+                      <span class="prog-pct">{{ prog.porcentaje }}%</span>
+                    </div>
+                  </ng-container>
+                </ng-container>
+
+                <ng-template #pendienteTablero>
+                  <span class="sub-text">
+                    {{ sol.estatus === 'DESCARTADA' ? 'No aplica' : 'Sin tablero aún' }}
+                  </span>
+                </ng-template>
+              </td>
+
+              <td>
+                <app-estatus-solicitud-badge [estatus]="sol.estatus"></app-estatus-solicitud-badge>
+              </td>
+
+              <td class="text-end">
+                <button
+                  type="button"
+                  class="btn-detail"
+                  pTooltip="Ver expediente"
+                  tooltipPosition="top"
+                  (click)="abrirDetalle(sol, $event)">
+                  <i class="bx bx-show"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-solicitud-detalle-dialog
+  *ngIf="mostrarDetalle && solicitudActiva"
+  [visible]="mostrarDetalle"
+  [solicitud]="solicitudActiva"
+  [proyectosMap]="proyectosMap"
+  [areasMap]="areasMap"
+  [tablerosMap]="tablerosMap"
+  [horasPorTableroMap]="horasPorTableroMap"
+  [responsables]="responsablesTodos"
+  [responsableActual]="responsableActual"
+  [puedeGestionarBacklog]="puedeGestionarTI"
+  [puedeVerTableros]="puedeVerTableros"
+  (closeEvent)="mostrarDetalle = false"
+  (integrarTableroClick)="abrirIntegracion($event)"
+  (abrirTableroClick)="navegarATablero($event)">
+</app-solicitud-detalle-dialog>
+
+<app-integracion-tablero-dialog
+  *ngIf="mostrarIntegracion && solicitudActiva"
+  [visible]="mostrarIntegracion"
+  [solicitud]="solicitudActiva"
+  [proyectosCatalogo]="proyectosActivos"
+  [tablerosDesarrollo]="tablerosDesarrollo"
+  [responsables]="responsablesTodos"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarIntegracion = false">
+</app-integracion-tablero-dialog>

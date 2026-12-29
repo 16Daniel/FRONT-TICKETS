@@ -8,7 +8,7 @@ import { FirebaseStorageService } from '../../../shared/services/firebase-storag
 import { Responsable } from '../../../usuarios/models/responsable.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { ArchivoEvidenciaDesarrollo } from '../../interfaces/archivo-evidencia-desarrollo.interface';
-import { TipoSolicitudDesarrollo } from '../../interfaces/tipo-solicitud-desarrollo.type';
+import { TipoSolicitudDesarrollo } from '../../constants/tipo-solicitud-desarrollo.type';
 import { ProyectoDesarrollo } from '../../models/proyecto-desarrollo.model';
 import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarrollo.service';
 
@@ -33,12 +33,22 @@ export class NuevaSolicitudDialogComponent {
 
   titulo = '';
   tipoSolicitud: TipoSolicitudDesarrollo = 'MEJORA';
-  esProyectoNuevoPropuesto = false;
   idProyectoSugerido: string | null = null;
   ineficiencia = '';
   beneficioEsperado = '';
   archivosPendientes: File[] = [];
   guardando = false;
+
+  get esSobreProyectoExistente(): boolean {
+    return this.tipoSolicitud !== 'PROYECTO_NUEVO';
+  }
+
+  seleccionarTipo(tipo: TipoSolicitudDesarrollo): void {
+    this.tipoSolicitud = tipo;
+    if (tipo === 'PROYECTO_NUEVO') {
+      this.idProyectoSugerido = null;
+    }
+  }
 
   onArchivosSeleccionados(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -66,11 +76,11 @@ export class NuevaSolicitudDialogComponent {
       return;
     }
 
-    if (!this.esProyectoNuevoPropuesto && !this.idProyectoSugerido) {
+    if (this.esSobreProyectoExistente && !this.idProyectoSugerido) {
       Swal.fire({
         icon: 'warning',
         title: 'Selecciona el proyecto',
-        text: 'Elige la plataforma/proyecto del catálogo que se impacta o marca "Proyecto nuevo".',
+        text: 'Elige la plataforma/proyecto del catálogo que se impacta o selecciona "Proyecto nuevo".',
         customClass: { container: 'swal-topmost' },
       });
       return;
@@ -96,8 +106,7 @@ export class NuevaSolicitudDialogComponent {
         {
           titulo: this.titulo,
           tipoSolicitud: this.tipoSolicitud,
-          esProyectoNuevoPropuesto: this.esProyectoNuevoPropuesto,
-          idProyectoSugerido: this.esProyectoNuevoPropuesto ? null : this.idProyectoSugerido,
+          idProyectoSugerido: this.esSobreProyectoExistente ? this.idProyectoSugerido : null,
           ineficiencia: this.ineficiencia,
           beneficioEsperado: this.beneficioEsperado,
           evidencias,

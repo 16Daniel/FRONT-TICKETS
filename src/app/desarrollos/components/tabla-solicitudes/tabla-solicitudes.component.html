@@ -37,8 +37,9 @@
             <div class="d-flex align-items-center gap-1 mt-1 flex-wrap">
               <span
                 class="tipo-pill"
-                [class.is-nuevo]="sol.tipoSolicitud === 'MODULO_NUEVO'">
-                {{ sol.tipoSolicitud === 'MODULO_NUEVO' ? 'Módulo nuevo' : 'Mejora' }}
+                [class.is-nuevo]="sol.tipoSolicitud === 'MODULO_NUEVO'"
+                [class.is-proyecto]="sol.tipoSolicitud === 'PROYECTO_NUEVO'">
+                {{ obtenerEtiquetaTipo(sol.tipoSolicitud) }}
               </span>
               <span *ngIf="sol.evidencias?.length" class="attach-pill">
                 <i class="bx bx-paperclip"></i>
@@ -87,9 +88,6 @@
                 [class.is-menor]="sol.tipoAjuste === 'MENOR'">
                 {{ sol.tipoAjuste === 'MAYOR' ? 'Mayor (> 8 h)' : 'Menor (≤ 8 h)' }}
               </span>
-              <div class="horas-hint" *ngIf="sol.horasEstimadasInicial">
-                Est. inicial: <strong>{{ sol.horasEstimadasInicial }} h</strong>
-              </div>
             </ng-container>
             <ng-template #sinClasificar>
               <span class="text-muted small">Sin clasificar</span>

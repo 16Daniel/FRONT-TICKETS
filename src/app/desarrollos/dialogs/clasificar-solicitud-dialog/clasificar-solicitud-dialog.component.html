@@ -1,7 +1,7 @@
 <p-dialog
   [(visible)]="visible"
   [modal]="true"
-  [style]="{ width: '36rem', maxWidth: '95vw' }"
+  [style]="{ width: '38rem', maxWidth: '95vw' }"
   [draggable]="false"
   (onHide)="closeEvent.emit()">
   <ng-template pTemplate="header">
@@ -9,7 +9,7 @@
       <i class="bx bx-slider-alt text-danger fs-4"></i>
       <div>
         <h5 class="m-0 fw-bold">Clasificar Solicitud {{ solicitud?.folio }}</h5>
-        <small class="text-muted">Jefatura de Sistemas y TI — Estimación inicial de horas</small>
+        <small class="text-muted">Jefatura de Sistemas y TI — Definir tipo de ajuste</small>
       </div>
     </div>
   </ng-template>
@@ -22,33 +22,45 @@
 
     <div>
       <label class="form-label fw-bold small text-secondary">
-        ESTIMACIÓN INICIAL DE HORAS *
+        TIPO DE AJUSTE *
       </label>
-      <input
-        type="number"
-        class="form-control form-control-lg fw-bold"
-        min="0.5"
-        step="0.5"
-        [(ngModel)]="horasEstimadas"
-        placeholder="Ej. 4, 8, 24..." />
+      <div class="ajuste-grid">
+        <button
+          type="button"
+          class="ajuste-card opt-menor"
+          [class.active]="tipoAjuste === 'MENOR'"
+          (click)="tipoAjuste = 'MENOR'">
+          <div class="d-flex align-items-center gap-2 fw-bold">
+            <i class="bx bx-bolt-circle fs-4"></i>
+            <span>Ajuste menor</span>
+          </div>
+          <small>8 h o menos • Autoriza directo TI</small>
+        </button>
+
+        <button
+          type="button"
+          class="ajuste-card opt-mayor"
+          [class.active]="tipoAjuste === 'MAYOR'"
+          (click)="tipoAjuste = 'MAYOR'">
+          <div class="d-flex align-items-center gap-2 fw-bold">
+            <i class="bx bx-check-shield fs-4"></i>
+            <span>Ajuste mayor</span>
+          </div>
+          <small>Más de 8 h • Requiere aval de Dirección</small>
+        </button>
+      </div>
     </div>
 
     <!-- Vista previa en vivo de la compuerta del BPMN -->
     <div
-      *ngIf="horasValida"
+      *ngIf="tipoAjuste"
       class="preview-box"
       [class.is-menor]="esMenor"
       [class.is-mayor]="!esMenor">
-      <div class="d-flex align-items-center gap-2 fw-bold">
-        <i class="bx fs-5" [ngClass]="esMenor ? 'bx-bolt-circle' : 'bx-check-shield'"></i>
-        <span>
-          {{ esMenor ? 'Ajuste menor (8 h o menos)' : 'Ajuste mayor (más de 8 h)' }}
-        </span>
-      </div>
-      <div class="small mt-1">
+      <div class="small">
         <ng-container *ngIf="esMenor">
           Lo autoriza Jefatura TI directamente sin pasar por Dirección General. Pasará a estatus
-          <strong>Autorizada como ajuste menor</strong>.
+          <strong>Autorizada como ajuste menor</strong> y entrará al Backlog.
         </ng-container>
         <ng-container *ngIf="!esMenor">
           Se enviará a Dirección General con estatus
@@ -65,7 +77,7 @@
         class="form-control"
         rows="3"
         [(ngModel)]="comentarios"
-        placeholder="Supuestos considerados para la estimación inicial..."></textarea>
+        placeholder="Observaciones o criterio técnico considerado..."></textarea>
     </div>
 
     <div class="d-flex justify-content-end gap-2 pt-2 border-top">
@@ -79,10 +91,10 @@
       <button
         type="button"
         class="btn btn-danger fw-bold px-4"
-        [disabled]="guardando || !horasValida"
+        [disabled]="guardando || !tipoAjuste"
         (click)="confirmar()">
         <i class="bx me-1" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : 'bx-check'"></i>
-        {{ esMenor ? 'Autorizar ajuste menor' : 'Enviar a Dirección' }}
+        {{ !tipoAjuste ? 'Confirmar clasificación' : (esMenor ? 'Autorizar ajuste menor' : 'Enviar a Dirección') }}
       </button>
     </div>
   </div>

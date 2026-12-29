@@ -50,10 +50,10 @@ import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarro
           </div>
 
           <div class="kpi-card kpi-info">
-            <div class="kpi-icon"><i class="bx bx-timer"></i></div>
+            <div class="kpi-icon"><i class="bx bx-layer"></i></div>
             <div class="kpi-meta">
-              <span class="kpi-label">Horas en evaluación</span>
-              <span class="kpi-value">{{ horasEnEvaluacion }} h</span>
+              <span class="kpi-label">Total evaluadas</span>
+              <span class="kpi-value">{{ autorizadas.length + descartadas.length }}</span>
             </div>
           </div>
 
@@ -201,7 +201,7 @@ export class AutorizacionesDireccionPageComponent implements OnInit, OnDestroy {
   }
 
   get puedeGestionarBacklog(): boolean {
-    return this.accessControl.can('desarrollos.backlog.ver');
+    return this.accessControl.can('desarrollos.gestion_ti.ver');
   }
 
   get solicitudActiva(): SolicitudDesarrollo | null {
@@ -221,10 +221,6 @@ export class AutorizacionesDireccionPageComponent implements OnInit, OnDestroy {
 
   get descartadas(): SolicitudDesarrollo[] {
     return this.solicitudesTodas.filter((s) => s.estatus === 'DESCARTADA');
-  }
-
-  get horasEnEvaluacion(): number {
-    return this.pendientes.reduce((acc, s) => acc + (Number(s.horasEstimadasInicial) || 0), 0);
   }
 
   get solicitudesVisibles(): SolicitudDesarrollo[] {

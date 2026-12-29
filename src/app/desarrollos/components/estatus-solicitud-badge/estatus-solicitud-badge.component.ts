@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { obtenerMetaEstatusSolicitud } from '../../constants/estatus-solicitud.constants';
-import { EstatusSolicitudDesarrollo } from '../../interfaces/estatus-solicitud-desarrollo.type';
+import { EstatusSolicitudDesarrollo } from '../../constants/estatus-solicitud-desarrollo.type';
 import { EstatusSolicitudMeta } from '../../interfaces/estatus-solicitud-meta.interface';
 
 @Component({

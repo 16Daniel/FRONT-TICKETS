@@ -80,7 +80,7 @@
                     <div>
                       <span class="meta-label">Tipo de solicitud</span>
                       <div class="fw-bold">
-                        {{ sol.tipoSolicitud === 'MODULO_NUEVO' ? 'Módulo nuevo' : 'Mejora' }}
+                        {{ obtenerEtiquetaTipo(sol.tipoSolicitud) }}
                       </div>
                     </div>
                     <div>
@@ -134,11 +134,8 @@
                         <span>CLASIFICACIÓN TI</span>
                       </div>
                       <ng-container *ngIf="sol.tipoAjuste; else pendienteClasif">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                          <span class="fw-bold">
-                            {{ sol.tipoAjuste === 'MAYOR' ? 'Ajuste mayor (> 8 h)' : 'Ajuste menor (≤ 8 h)' }}
-                          </span>
-                          <span class="badge bg-dark fs-6">{{ sol.horasEstimadasInicial }} h</span>
+                        <div class="fw-bold mb-2">
+                          {{ sol.tipoAjuste === 'MAYOR' ? 'Ajuste mayor (> 8 h)' : 'Ajuste menor (≤ 8 h)' }}
                         </div>
                         <div class="small text-secondary" *ngIf="sol.comentariosClasificacion">
                           {{ sol.comentariosClasificacion }}

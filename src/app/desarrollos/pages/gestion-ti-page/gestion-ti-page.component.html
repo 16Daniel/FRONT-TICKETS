@@ -1,0 +1,203 @@
+<div class="dev-page-wrapper">
+  <div class="dev-container">
+    <app-page-header
+      subtitle="JEFATURA DE SISTEMAS Y TI • OPERACIÓN INTERNA"
+      title="Gestión TI de Solicitudes">
+    </app-page-header>
+
+    <div class="dev-kpi-grid mb-4">
+      <div class="kpi-card kpi-warning">
+        <div class="kpi-icon"><i class="bx bx-slider-alt"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Por clasificar</span>
+          <span class="kpi-value">{{ porClasificar.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-info">
+        <div class="kpi-icon"><i class="bx bx-check-shield"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">En Dirección (&gt; 8 h)</span>
+          <span class="kpi-value">{{ enDireccion.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-admin">
+        <div class="kpi-icon"><i class="bx bx-git-repo-forked"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Sin tablero asignado</span>
+          <span class="kpi-value">{{ pendientesDeTableroCount }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-success">
+        <div class="kpi-icon"><i class="bx bx-check-double"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Autorizadas totales</span>
+          <span class="kpi-value">{{ autorizadasParaIntegrar.length }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-nav-row mb-3">
+      <div class="rw-segmented-control">
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="embudoActivo === 'POR_CLASIFICAR'"
+          (click)="embudoActivo = 'POR_CLASIFICAR'">
+          <i class="bx bx-time-five"></i>
+          <span>Por Clasificar</span>
+          <span class="seg-badge">{{ porClasificar.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="embudoActivo === 'BACKLOG_AUTORIZADO'"
+          (click)="embudoActivo = 'BACKLOG_AUTORIZADO'">
+          <i class="bx bx-git-repo-forked"></i>
+          <span>Integración y Kick-off</span>
+          <span class="seg-badge">{{ autorizadasParaIntegrar.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="embudoActivo === 'EN_DIRECCION'"
+          (click)="embudoActivo = 'EN_DIRECCION'">
+          <i class="bx bx-check-shield"></i>
+          <span>En Dirección</span>
+          <span class="seg-badge">{{ enDireccion.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="embudoActivo === 'DESCARTADAS'"
+          (click)="embudoActivo = 'DESCARTADAS'">
+          <i class="bx bx-x-circle"></i>
+          <span>Descartadas</span>
+          <span class="seg-badge">{{ descartadas.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="embudoActivo === 'TODAS'"
+          (click)="embudoActivo = 'TODAS'">
+          <i class="bx bx-layer"></i>
+          <span>Todas</span>
+          <span class="seg-badge">{{ solicitudesTodas.length }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="toolbar-card mb-4">
+      <div class="search-input-wrapper">
+        <i class="bx bx-search search-icon"></i>
+        <input
+          type="text"
+          class="rw-search-input"
+          [(ngModel)]="busqueda"
+          placeholder="Buscar por folio, título o solicitante..." />
+        <button *ngIf="busqueda" type="button" class="search-clear-btn" (click)="busqueda = ''">
+          <i class="bx bx-x"></i>
+        </button>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <p-dropdown
+          [options]="opcionesTipoAjuste"
+          [(ngModel)]="filtroTipoAjuste"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="true"
+          placeholder="Tipo de ajuste"
+          appendTo="body"
+          [style]="{ minWidth: '185px' }">
+        </p-dropdown>
+
+        <p-dropdown
+          [options]="proyectosTodos"
+          [(ngModel)]="filtroProyectoId"
+          optionLabel="nombre"
+          optionValue="id"
+          [showClear]="true"
+          [filter]="true"
+          placeholder="Filtrar por proyecto"
+          appendTo="body"
+          [style]="{ minWidth: '220px' }">
+        </p-dropdown>
+      </div>
+    </div>
+
+    <app-tabla-solicitudes
+      [solicitudes]="solicitudesFiltradas"
+      [proyectosMap]="proyectosMap"
+      [areasMap]="areasMap"
+      [tablerosMap]="tablerosMap"
+      [horasPorTableroMap]="horasPorTableroMap"
+      [puedeClasificar]="true"
+      [puedeAutorizarDireccion]="puedeAutorizarDireccion"
+      [puedeIntegrar]="true"
+      [puedeVerTableros]="puedeVerTableros"
+      mensajeVacio="No hay solicitudes en esta etapa del embudo de Gestión TI."
+      (verDetalle)="abrirDetalle($event)"
+      (clasificar)="abrirClasificar($event)"
+      (evaluarDireccion)="abrirEvaluacionDireccion($event)"
+      (integrarTablero)="abrirIntegracion($event)"
+      (abrirTablero)="navegarATablero($event)">
+    </app-tabla-solicitudes>
+  </div>
+</div>
+
+<app-clasificar-solicitud-dialog
+  *ngIf="mostrarClasificar && solicitudActiva"
+  [visible]="mostrarClasificar"
+  [solicitud]="solicitudActiva"
+  [usuarioActual]="usuarioActual"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarClasificar = false">
+</app-clasificar-solicitud-dialog>
+
+<app-decision-direccion-dialog
+  *ngIf="mostrarEvaluacionDir && solicitudActiva"
+  [visible]="mostrarEvaluacionDir"
+  [solicitud]="solicitudActiva"
+  [usuarioActual]="usuarioActual"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarEvaluacionDir = false">
+</app-decision-direccion-dialog>
+
+<app-integracion-tablero-dialog
+  *ngIf="mostrarIntegracion && solicitudActiva"
+  [visible]="mostrarIntegracion"
+  [solicitud]="solicitudActiva"
+  [proyectosCatalogo]="proyectosActivos"
+  [tablerosDesarrollo]="tablerosDesarrollo"
+  [responsables]="responsablesTodos"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarIntegracion = false">
+</app-integracion-tablero-dialog>
+
+<app-solicitud-detalle-dialog
+  *ngIf="mostrarDetalle && solicitudActiva"
+  [visible]="mostrarDetalle"
+  [solicitud]="solicitudActiva"
+  [proyectosMap]="proyectosMap"
+  [areasMap]="areasMap"
+  [tablerosMap]="tablerosMap"
+  [horasPorTableroMap]="horasPorTableroMap"
+  [responsables]="responsablesTodos"
+  [responsableActual]="responsableActual"
+  [puedeClasificar]="true"
+  [puedeAutorizarDireccion]="puedeAutorizarDireccion"
+  [puedeGestionarBacklog]="true"
+  [puedeVerTableros]="puedeVerTableros"
+  (closeEvent)="mostrarDetalle = false"
+  (clasificarClick)="abrirClasificar($event)"
+  (evaluarDireccionClick)="abrirEvaluacionDireccion($event)"
+  (integrarTableroClick)="abrirIntegracion($event)"
+  (abrirTableroClick)="navegarATablero($event)">
+</app-solicitud-detalle-dialog>

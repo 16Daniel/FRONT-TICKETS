@@ -3,6 +3,7 @@ import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angula
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DropdownModule } from 'primeng/dropdown';
+import { TooltipModule } from 'primeng/tooltip';
 import { Subscription } from 'rxjs';
 import { AreasService } from '../../../areas/services/areas.service';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
@@ -13,13 +14,11 @@ import { TablerosService } from '../../../tareas/services/tableros.service';
 import { TareasService } from '../../../tareas/services/tareas.service';
 import { Responsable } from '../../../usuarios/models/responsable.model';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
-import { Usuario } from '../../../usuarios/models/usuario.model';
-import { TablaSolicitudesComponent } from '../../components/tabla-solicitudes/tabla-solicitudes.component';
-import { ClasificarSolicitudDialogComponent } from '../../dialogs/clasificar-solicitud-dialog/clasificar-solicitud-dialog.component';
-import { DecisionDireccionDialogComponent } from '../../dialogs/decision-direccion-dialog/decision-direccion-dialog.component';
+import { EstatusSolicitudBadgeComponent } from '../../components/estatus-solicitud-badge/estatus-solicitud-badge.component';
+import { CATALOGO_ESTATUS_SOLICITUD } from '../../constants/estatus-solicitud.constants';
+import { obtenerEtiquetaTipoSolicitud } from '../../constants/tipo-solicitud-desarrollo.type';
 import { IntegracionTableroDialogComponent } from '../../dialogs/integracion-tablero-dialog/integracion-tablero-dialog.component';
 import { SolicitudDetalleDialogComponent } from '../../dialogs/solicitud-detalle-dialog/solicitud-detalle-dialog.component';
-import { FiltroEmbudoBacklog } from '../../interfaces/filtro-embudo-backlog.type';
 import { ProyectoDesarrollo } from '../../models/proyecto-desarrollo.model';
 import { SolicitudDesarrollo } from '../../models/solicitud-desarrollo.model';
 import { ProyectosDesarrolloService } from '../../services/proyectos-desarrollo.service';
@@ -32,223 +31,14 @@ import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarro
     CommonModule,
     FormsModule,
     DropdownModule,
+    TooltipModule,
     PageHeaderComponent,
-    TablaSolicitudesComponent,
-    ClasificarSolicitudDialogComponent,
-    DecisionDireccionDialogComponent,
+    EstatusSolicitudBadgeComponent,
     IntegracionTableroDialogComponent,
     SolicitudDetalleDialogComponent,
   ],
-  template: `
-    <div class="dev-page-wrapper">
-      <div class="dev-container">
-        <app-page-header
-          subtitle="JEFATURA DE SISTEMAS Y TI • GESTIÓN DE EMBUDO"
-          title="Backlog y Clasificación de Desarrollos">
-        </app-page-header>
-
-        <div class="dev-kpi-grid mb-4">
-          <div class="kpi-card kpi-warning">
-            <div class="kpi-icon"><i class="bx bx-slider-alt"></i></div>
-            <div class="kpi-meta">
-              <span class="kpi-label">Por clasificar</span>
-              <span class="kpi-value">{{ porClasificar.length }}</span>
-            </div>
-          </div>
-
-          <div class="kpi-card kpi-info">
-            <div class="kpi-icon"><i class="bx bx-check-shield"></i></div>
-            <div class="kpi-meta">
-              <span class="kpi-label">En Dirección (&gt; 8 h)</span>
-              <span class="kpi-value">{{ enDireccion.length }}</span>
-            </div>
-          </div>
-
-          <div class="kpi-card kpi-success">
-            <div class="kpi-icon"><i class="bx bx-list-check"></i></div>
-            <div class="kpi-meta">
-              <span class="kpi-label">Backlog autorizado</span>
-              <span class="kpi-value">{{ backlogAutorizado.length }}</span>
-            </div>
-          </div>
-
-          <div class="kpi-card kpi-admin">
-            <div class="kpi-icon"><i class="bx bx-columns"></i></div>
-            <div class="kpi-meta">
-              <span class="kpi-label">Con tablero vinculado</span>
-              <span class="kpi-value">{{ conTableroVinculado }}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="top-nav-row mb-3">
-          <div class="rw-segmented-control">
-            <button
-              type="button"
-              class="seg-btn"
-              [class.active]="embudoActivo === 'POR_CLASIFICAR'"
-              (click)="embudoActivo = 'POR_CLASIFICAR'">
-              <i class="bx bx-time-five"></i>
-              <span>Por Clasificar</span>
-              <span class="seg-badge">{{ porClasificar.length }}</span>
-            </button>
-
-            <button
-              type="button"
-              class="seg-btn"
-              [class.active]="embudoActivo === 'BACKLOG_AUTORIZADO'"
-              (click)="embudoActivo = 'BACKLOG_AUTORIZADO'">
-              <i class="bx bx-rocket"></i>
-              <span>Backlog Autorizado</span>
-              <span class="seg-badge">{{ backlogAutorizado.length }}</span>
-            </button>
-
-            <button
-              type="button"
-              class="seg-btn"
-              [class.active]="embudoActivo === 'EN_DIRECCION'"
-              (click)="embudoActivo = 'EN_DIRECCION'">
-              <i class="bx bx-check-shield"></i>
-              <span>En Dirección</span>
-              <span class="seg-badge">{{ enDireccion.length }}</span>
-            </button>
-
-            <button
-              type="button"
-              class="seg-btn"
-              [class.active]="embudoActivo === 'DESCARTADAS'"
-              (click)="embudoActivo = 'DESCARTADAS'">
-              <i class="bx bx-x-circle"></i>
-              <span>Descartadas</span>
-              <span class="seg-badge">{{ descartadas.length }}</span>
-            </button>
-
-            <button
-              type="button"
-              class="seg-btn"
-              [class.active]="embudoActivo === 'TODAS'"
-              (click)="embudoActivo = 'TODAS'">
-              <i class="bx bx-layer"></i>
-              <span>Todas</span>
-              <span class="seg-badge">{{ solicitudesTodas.length }}</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="toolbar-card mb-4">
-          <div class="search-input-wrapper">
-            <i class="bx bx-search search-icon"></i>
-            <input
-              type="text"
-              class="rw-search-input"
-              [(ngModel)]="busqueda"
-              placeholder="Buscar por folio, título, solicitante o plataforma..." />
-            <button *ngIf="busqueda" type="button" class="search-clear-btn" (click)="busqueda = ''">
-              <i class="bx bx-x"></i>
-            </button>
-          </div>
-
-          <div class="d-flex align-items-center gap-2 flex-wrap">
-            <p-dropdown
-              [options]="opcionesTipoAjuste"
-              [(ngModel)]="filtroTipoAjuste"
-              optionLabel="label"
-              optionValue="value"
-              [showClear]="true"
-              placeholder="Tipo de ajuste"
-              appendTo="body"
-              [style]="{ minWidth: '185px' }">
-            </p-dropdown>
-
-            <p-dropdown
-              [options]="proyectosTodos"
-              [(ngModel)]="filtroProyectoId"
-              optionLabel="nombre"
-              optionValue="id"
-              [showClear]="true"
-              [filter]="true"
-              placeholder="Filtrar por proyecto"
-              appendTo="body"
-              [style]="{ minWidth: '220px' }">
-            </p-dropdown>
-          </div>
-        </div>
-
-        <app-tabla-solicitudes
-          [solicitudes]="solicitudesFiltradas"
-          [proyectosMap]="proyectosMap"
-          [areasMap]="areasMap"
-          [tablerosMap]="tablerosMap"
-          [horasPorTableroMap]="horasPorTableroMap"
-          [puedeClasificar]="true"
-          [puedeAutorizarDireccion]="puedeAutorizarDireccion"
-          [puedeIntegrar]="true"
-          [puedeVerTableros]="puedeVerTableros"
-          mensajeVacio="No hay solicitudes en esta etapa del embudo."
-          (verDetalle)="abrirDetalle($event)"
-          (clasificar)="abrirClasificar($event)"
-          (evaluarDireccion)="abrirEvaluacionDireccion($event)"
-          (integrarTablero)="abrirIntegracion($event)"
-          (abrirTablero)="navegarATablero($event)">
-        </app-tabla-solicitudes>
-      </div>
-    </div>
-
-    <app-clasificar-solicitud-dialog
-      *ngIf="mostrarClasificar && solicitudActiva"
-      [visible]="mostrarClasificar"
-      [solicitud]="solicitudActiva"
-      [usuarioActual]="usuarioActual"
-      [responsableActual]="responsableActual"
-      (closeEvent)="mostrarClasificar = false">
-    </app-clasificar-solicitud-dialog>
-
-    <app-decision-direccion-dialog
-      *ngIf="mostrarEvaluacionDir && solicitudActiva"
-      [visible]="mostrarEvaluacionDir"
-      [solicitud]="solicitudActiva"
-      [usuarioActual]="usuarioActual"
-      [responsableActual]="responsableActual"
-      (closeEvent)="mostrarEvaluacionDir = false">
-    </app-decision-direccion-dialog>
-
-    <app-integracion-tablero-dialog
-      *ngIf="mostrarIntegracion && solicitudActiva"
-      [visible]="mostrarIntegracion"
-      [solicitud]="solicitudActiva"
-      [proyectosCatalogo]="proyectosActivos"
-      [tablerosDesarrollo]="tablerosDesarrollo"
-      [responsables]="responsablesTodos"
-      [responsableActual]="responsableActual"
-      (closeEvent)="mostrarIntegracion = false">
-    </app-integracion-tablero-dialog>
-
-    <app-solicitud-detalle-dialog
-      *ngIf="mostrarDetalle && solicitudActiva"
-      [visible]="mostrarDetalle"
-      [solicitud]="solicitudActiva"
-      [proyectosMap]="proyectosMap"
-      [areasMap]="areasMap"
-      [tablerosMap]="tablerosMap"
-      [horasPorTableroMap]="horasPorTableroMap"
-      [responsables]="responsablesTodos"
-      [responsableActual]="responsableActual"
-      [puedeClasificar]="true"
-      [puedeAutorizarDireccion]="puedeAutorizarDireccion"
-      [puedeGestionarBacklog]="true"
-      [puedeVerTableros]="puedeVerTableros"
-      (closeEvent)="mostrarDetalle = false"
-      (clasificarClick)="abrirClasificar($event)"
-      (evaluarDireccionClick)="abrirEvaluacionDireccion($event)"
-      (integrarTableroClick)="abrirIntegracion($event)"
-      (abrirTableroClick)="navegarATablero($event)">
-    </app-solicitud-detalle-dialog>
-  `,
-  styles: [
-    `
-      @use '../../styles/desarrollos-shared.scss';
-    `,
-  ],
+  templateUrl: './backlog-desarrollos-page.component.html',
+  styleUrl: './backlog-desarrollos-page.component.scss',
 })
 export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
   private solicitudesService = inject(SolicitudesDesarrolloService);
@@ -263,7 +53,6 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
 
   private subs = new Subscription();
 
-  usuarioActual: Usuario | null = null;
   responsableActual: Responsable | null = null;
 
   solicitudesTodas: SolicitudDesarrollo[] = [];
@@ -274,26 +63,33 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
   tablerosDesarrollo: Tablero[] = [];
   tablerosMap = new Map<string, Tablero>();
   horasPorTableroMap = new Map<string, number>();
+  progresoPorTableroMap = new Map<
+    string,
+    { total: number; completadas: number; porcentaje: number }
+  >();
   responsablesTodos: Responsable[] = [];
 
-  embudoActivo: FiltroEmbudoBacklog = 'POR_CLASIFICAR';
-  busqueda = '';
+  readonly opcionesEstatus = CATALOGO_ESTATUS_SOLICITUD;
+  readonly obtenerEtiquetaTipo = obtenerEtiquetaTipoSolicitud;
+
+  filtroSegmento: 'TODAS' | 'AUTORIZADAS' | 'EN_REVISION' | 'DESCARTADAS' = 'TODAS';
+  filtroEstatus: string | null = null;
   filtroTipoAjuste: 'MENOR' | 'MAYOR' | null = null;
+  busqueda = '';
   filtroProyectoId: string | null = null;
+  reordenando = false;
 
   readonly opcionesTipoAjuste = [
     { label: 'Ajuste menor (≤ 8 h)', value: 'MENOR' },
     { label: 'Ajuste mayor (> 8 h)', value: 'MAYOR' },
   ];
 
-  mostrarClasificar = false;
-  mostrarEvaluacionDir = false;
-  mostrarIntegracion = false;
   mostrarDetalle = false;
+  mostrarIntegracion = false;
   solicitudActivaId: string | null = null;
 
-  get puedeAutorizarDireccion(): boolean {
-    return this.accessControl.can('desarrollos.autorizaciones.ver');
+  get puedeGestionarTI(): boolean {
+    return this.accessControl.can('desarrollos.gestion_ti.ver');
   }
 
   get puedeVerTableros(): boolean {
@@ -305,46 +101,77 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
     return this.solicitudesTodas.find((s) => s.id === this.solicitudActivaId) || null;
   }
 
-  get porClasificar(): SolicitudDesarrollo[] {
-    return this.solicitudesTodas.filter((s) => s.estatus === 'PENDIENTE_CLASIFICACION');
-  }
-
-  get enDireccion(): SolicitudDesarrollo[] {
-    return this.solicitudesTodas.filter(
-      (s) => s.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION'
+  esAutorizada(sol: SolicitudDesarrollo): boolean {
+    return (
+      sol.estatus === 'AUTORIZADA_AJUSTE_MENOR' ||
+      sol.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF'
     );
   }
 
-  get backlogAutorizado(): SolicitudDesarrollo[] {
+  get colaAutorizada(): SolicitudDesarrollo[] {
+    return this.solicitudesTodas
+      .filter((s) => this.esAutorizada(s))
+      .sort((a, b) => {
+        const oa = typeof a.ordenBacklog === 'number' ? a.ordenBacklog : Number.MAX_SAFE_INTEGER;
+        const ob = typeof b.ordenBacklog === 'number' ? b.ordenBacklog : Number.MAX_SAFE_INTEGER;
+        if (oa !== ob) return oa - ob;
+        const fa = a.fechaClasificacion
+          ? new Date(a.fechaClasificacion).getTime()
+          : new Date(a.fechaCreacion).getTime();
+        const fb = b.fechaClasificacion
+          ? new Date(b.fechaClasificacion).getTime()
+          : new Date(b.fechaCreacion).getTime();
+        return fa - fb;
+      });
+  }
+
+  get enRevisionList(): SolicitudDesarrollo[] {
     return this.solicitudesTodas.filter(
       (s) =>
-        s.estatus === 'AUTORIZADA_AJUSTE_MENOR' ||
-        s.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF'
+        s.estatus === 'PENDIENTE_CLASIFICACION' ||
+        s.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION'
     );
   }
 
-  get descartadas(): SolicitudDesarrollo[] {
+  get descartadasList(): SolicitudDesarrollo[] {
     return this.solicitudesTodas.filter((s) => s.estatus === 'DESCARTADA');
   }
 
-  get conTableroVinculado(): number {
-    return this.solicitudesTodas.filter((s) => Boolean(s.idTableroDestino)).length;
+  /**
+   * Todas las solicitudes en el Backlog: primero la fila priorizada de autorizadas,
+   * seguida de las que están en revisión y al final las descartadas.
+   */
+  get todasOrdenadasBacklog(): SolicitudDesarrollo[] {
+    return [
+      ...this.colaAutorizada,
+      ...this.enRevisionList,
+      ...this.descartadasList,
+    ];
   }
 
-  get solicitudesFiltradas(): SolicitudDesarrollo[] {
+  get cargaHorasFila(): number {
+    const total = this.solicitudesTodas.reduce((acc, sol) => {
+      const horasTareas = sol.idTableroDestino
+        ? this.horasPorTableroMap.get(sol.idTableroDestino) || 0
+        : 0;
+      return acc + horasTareas;
+    }, 0);
+    return Math.round(total * 100) / 100;
+  }
+
+  get solicitudesVisibles(): SolicitudDesarrollo[] {
     const base =
-      this.embudoActivo === 'POR_CLASIFICAR'
-        ? this.porClasificar
-        : this.embudoActivo === 'BACKLOG_AUTORIZADO'
-          ? this.backlogAutorizado
-          : this.embudoActivo === 'EN_DIRECCION'
-            ? this.enDireccion
-            : this.embudoActivo === 'DESCARTADAS'
-              ? this.descartadas
-              : this.solicitudesTodas;
+      this.filtroSegmento === 'AUTORIZADAS'
+        ? this.colaAutorizada
+        : this.filtroSegmento === 'EN_REVISION'
+          ? this.enRevisionList
+          : this.filtroSegmento === 'DESCARTADAS'
+            ? this.descartadasList
+            : this.todasOrdenadasBacklog;
 
     const q = this.busqueda.trim().toLowerCase();
     return base.filter((s) => {
+      if (this.filtroEstatus && s.estatus !== this.filtroEstatus) return false;
       if (this.filtroTipoAjuste && s.tipoAjuste !== this.filtroTipoAjuste) return false;
       if (
         this.filtroProyectoId &&
@@ -354,10 +181,12 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
         return false;
       }
       if (q) {
+        const proy = this.obtenerNombreProyecto(s).toLowerCase();
         const match =
           s.folio?.toLowerCase().includes(q) ||
           s.titulo?.toLowerCase().includes(q) ||
-          s.nombreSolicitante?.toLowerCase().includes(q);
+          s.nombreSolicitante?.toLowerCase().includes(q) ||
+          proy.includes(q);
         if (!match) return false;
       }
       return true;
@@ -365,7 +194,6 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.usuarioActual = this.accessControl.obtenerUsuarioSesion();
     try {
       const rawResp = localStorage.getItem('responsable-tareas');
       this.responsableActual = rawResp ? JSON.parse(rawResp) : null;
@@ -373,16 +201,9 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
       this.responsableActual = null;
     }
 
-    let primeraCarga = true;
     this.subs.add(
       this.solicitudesService.solicitudes$.subscribe((lista) => {
         this.solicitudesTodas = lista;
-        if (primeraCarga && lista.length > 0) {
-          primeraCarga = false;
-          if (this.porClasificar.length === 0 && this.backlogAutorizado.length > 0) {
-            this.embudoActivo = 'BACKLOG_AUTORIZADO';
-          }
-        }
         this.cdr.detectChanges();
       })
     );
@@ -423,6 +244,8 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
     this.subs.add(
       this.tareasService.getTodasDeTablerosActivos().subscribe((tareas: Tarea[]) => {
         this.horasPorTableroMap.clear();
+        this.progresoPorTableroMap.clear();
+
         const agrupadas = new Map<string, Tarea[]>();
         for (const t of tareas) {
           if (!t.idTablero) continue;
@@ -430,11 +253,19 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
           arr.push(t);
           agrupadas.set(t.idTablero, arr);
         }
+
         agrupadas.forEach((lista, idTab) => {
           this.horasPorTableroMap.set(
             idTab,
             Math.round(sumarHorasEstimadasTareas(lista) * 100) / 100
           );
+          const completadas = lista.filter((t) => t.idEstatus === '4').length;
+          const porcentaje = lista.length > 0 ? Math.round((completadas / lista.length) * 100) : 0;
+          this.progresoPorTableroMap.set(idTab, {
+            total: lista.length,
+            completadas,
+            porcentaje,
+          });
         });
         this.cdr.detectChanges();
       })
@@ -451,27 +282,103 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
     this.subs.unsubscribe();
   }
 
-  abrirClasificar(sol: SolicitudDesarrollo): void {
-    this.solicitudActivaId = sol.id || null;
-    this.mostrarClasificar = true;
+  obtenerPosicionGlobal(sol: SolicitudDesarrollo): number {
+    const idx = this.colaAutorizada.findIndex((item) => item.id === sol.id);
+    return idx >= 0 ? idx + 1 : 0;
   }
 
-  abrirEvaluacionDireccion(sol: SolicitudDesarrollo): void {
-    this.solicitudActivaId = sol.id || null;
-    this.mostrarEvaluacionDir = true;
+  esPrimeroGlobal(sol: SolicitudDesarrollo): boolean {
+    return this.colaAutorizada[0]?.id === sol.id;
   }
 
-  abrirIntegracion(sol: SolicitudDesarrollo): void {
-    this.solicitudActivaId = sol.id || null;
-    this.mostrarIntegracion = true;
+  esUltimoGlobal(sol: SolicitudDesarrollo): boolean {
+    const cola = this.colaAutorizada;
+    return cola[cola.length - 1]?.id === sol.id;
   }
 
-  abrirDetalle(sol: SolicitudDesarrollo): void {
+  async moverEnFila(sol: SolicitudDesarrollo, direccion: -1 | 1, event: Event): Promise<void> {
+    event.stopPropagation();
+    if (!this.puedeGestionarTI || this.reordenando || !sol.id || !this.esAutorizada(sol)) return;
+
+    const cola = [...this.colaAutorizada];
+    const idx = cola.findIndex((item) => item.id === sol.id);
+    const destinoIdx = idx + direccion;
+    if (idx < 0 || destinoIdx < 0 || destinoIdx >= cola.length) return;
+
+    [cola[idx], cola[destinoIdx]] = [cola[destinoIdx], cola[idx]];
+
+    const cambios = cola
+      .filter((item): item is SolicitudDesarrollo & { id: string } => Boolean(item.id))
+      .map((item, index) => ({
+        id: item.id,
+        ordenBacklog: index + 1,
+      }));
+
+    this.reordenando = true;
+    try {
+      await this.solicitudesService.actualizarOrdenBacklogLote(cambios);
+    } finally {
+      this.reordenando = false;
+    }
+  }
+
+  obtenerNombreProyecto(sol: SolicitudDesarrollo): string {
+    if (sol.idProyectoDestino) {
+      return this.proyectosMap.get(sol.idProyectoDestino)?.nombre || 'Proyecto asignado';
+    }
+    if (sol.tipoSolicitud === 'PROYECTO_NUEVO') {
+      return 'Proyecto nuevo';
+    }
+    if (sol.idProyectoSugerido) {
+      return this.proyectosMap.get(sol.idProyectoSugerido)?.nombre || 'Proyecto existente';
+    }
+    return 'Por definir';
+  }
+
+  obtenerNombreArea(idArea?: string): string {
+    if (!idArea) return '';
+    return this.areasMap.get(String(idArea)) || '';
+  }
+
+  obtenerTablero(sol: SolicitudDesarrollo): Tablero | undefined {
+    if (!sol.idTableroDestino) return undefined;
+    return this.tablerosMap.get(sol.idTableroDestino);
+  }
+
+  obtenerProgresoTablero(idTablero?: string | null): {
+    total: number;
+    completadas: number;
+    porcentaje: number;
+  } {
+    if (!idTablero) return { total: 0, completadas: 0, porcentaje: 0 };
+    return (
+      this.progresoPorTableroMap.get(idTablero) || {
+        total: 0,
+        completadas: 0,
+        porcentaje: 0,
+      }
+    );
+  }
+
+  obtenerHorasTablero(idTablero?: string | null): number {
+    if (!idTablero) return 0;
+    return this.horasPorTableroMap.get(idTablero) || 0;
+  }
+
+  abrirDetalle(sol: SolicitudDesarrollo, event?: Event): void {
+    event?.stopPropagation();
     this.solicitudActivaId = sol.id || null;
     this.mostrarDetalle = true;
   }
 
-  navegarATablero(idTablero: string): void {
+  abrirIntegracion(sol: SolicitudDesarrollo, event?: Event): void {
+    event?.stopPropagation();
+    this.solicitudActivaId = sol.id || null;
+    this.mostrarIntegracion = true;
+  }
+
+  navegarATablero(idTablero: string | undefined, event?: Event): void {
+    event?.stopPropagation();
     if (!idTablero || !this.puedeVerTableros) return;
     this.mostrarDetalle = false;
     this.router.navigate(['/main/desarrollos/tableros', idTablero]);

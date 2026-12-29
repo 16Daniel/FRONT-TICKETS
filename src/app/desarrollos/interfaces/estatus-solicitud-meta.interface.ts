@@ -1,4 +1,4 @@
-import { EstatusSolicitudDesarrollo } from './estatus-solicitud-desarrollo.type';
+import { EstatusSolicitudDesarrollo } from '../constants/estatus-solicitud-desarrollo.type';
 
 export interface EstatusSolicitudMeta {
   codigo: EstatusSolicitudDesarrollo;

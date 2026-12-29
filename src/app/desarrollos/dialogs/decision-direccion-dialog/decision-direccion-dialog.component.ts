@@ -5,7 +5,7 @@ import { DialogModule } from 'primeng/dialog';
 import Swal from 'sweetalert2';
 import { Responsable } from '../../../usuarios/models/responsable.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
-import { EstatusSolicitudDesarrollo } from '../../interfaces/estatus-solicitud-desarrollo.type';
+import { EstatusSolicitudDesarrollo } from '../../constants/estatus-solicitud-desarrollo.type';
 import { SolicitudDesarrollo } from '../../models/solicitud-desarrollo.model';
 import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarrollo.service';
 

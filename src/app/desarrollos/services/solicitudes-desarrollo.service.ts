@@ -11,16 +11,17 @@ import {
   query,
   updateDoc,
   where,
+  writeBatch,
 } from '@angular/fire/firestore';
 import { BehaviorSubject, map, Observable } from 'rxjs';
 import { Tablero } from '../../tareas/models/tablero.model';
 import { TablerosService } from '../../tareas/services/tableros.service';
 import { Responsable } from '../../usuarios/models/responsable.model';
 import { DecisionDireccionDesarrollo } from '../interfaces/decision-direccion-desarrollo.interface';
-import { EstatusSolicitudDesarrollo } from '../interfaces/estatus-solicitud-desarrollo.type';
+import { EstatusSolicitudDesarrollo } from '../constants/estatus-solicitud-desarrollo.type';
 import { KickoffSolicitudDesarrollo } from '../interfaces/kickoff-solicitud-desarrollo.interface';
 import { OpcionesIntegracionTablero } from '../interfaces/opciones-integracion-tablero.interface';
-import { TipoAjusteDesarrollo } from '../interfaces/tipo-ajuste-desarrollo.type';
+import { TipoAjusteDesarrollo } from '../constants/tipo-ajuste-desarrollo.type';
 import { SolicitudDesarrollo } from '../models/solicitud-desarrollo.model';
 import { ProyectosDesarrolloService } from './proyectos-desarrollo.service';
 import { SolicitudHistorialService } from './solicitud-historial.service';
@@ -146,7 +147,7 @@ export class SolicitudesDesarrolloService {
   async clasificarSolicitud(
     solicitud: SolicitudDesarrollo,
     datos: {
-      horasEstimadasInicial: number;
+      tipoAjuste: TipoAjusteDesarrollo;
       comentariosClasificacion?: string;
       idUsuarioClasificador: string;
       nombreClasificador: string;
@@ -155,8 +156,7 @@ export class SolicitudesDesarrolloService {
   ): Promise<EstatusSolicitudDesarrollo> {
     if (!solicitud.id) throw new Error('Solicitud sin identificador.');
 
-    const horas = Math.max(0.5, Math.round(Number(datos.horasEstimadasInicial) * 100) / 100);
-    const tipoAjuste: TipoAjusteDesarrollo = horas <= 8 ? 'MENOR' : 'MAYOR';
+    const tipoAjuste: TipoAjusteDesarrollo = datos.tipoAjuste === 'MAYOR' ? 'MAYOR' : 'MENOR';
     const nuevoEstatus: EstatusSolicitudDesarrollo =
       tipoAjuste === 'MENOR'
         ? 'AUTORIZADA_AJUSTE_MENOR'
@@ -164,15 +164,19 @@ export class SolicitudesDesarrolloService {
 
     const ahora = new Date();
     const docRef = doc(this.firestore, `${this.pathName}/${solicitud.id}`);
+    const ordenBacklog =
+      tipoAjuste === 'MENOR'
+        ? (solicitud.ordenBacklog ?? this.obtenerSiguienteOrdenBacklog())
+        : solicitud.ordenBacklog;
 
     await updateDoc(docRef, {
-      horasEstimadasInicial: horas,
       tipoAjuste,
       comentariosClasificacion: (datos.comentariosClasificacion || '').trim(),
       idUsuarioClasificador: datos.idUsuarioClasificador || null,
       nombreClasificador: datos.nombreClasificador || '',
       fechaClasificacion: ahora,
       estatus: nuevoEstatus,
+      ordenBacklog,
       fechaActualizacion: ahora,
     });
 
@@ -181,7 +185,7 @@ export class SolicitudesDesarrolloService {
       solicitud.id,
       solicitud.estatus,
       nuevoEstatus,
-      `Clasificada como <b>${etiquetaTipo}</b> con estimación inicial de <b>${horas} h</b>`,
+      `Clasificada como <b>${etiquetaTipo}</b>`,
       responsableAutor
     );
 
@@ -218,10 +222,15 @@ export class SolicitudesDesarrolloService {
       ...(datos.comentarios ? { comentarios: datos.comentarios.trim() } : {}),
     };
 
+    const ordenBacklog = datos.autorizada
+      ? (solicitud.ordenBacklog ?? this.obtenerSiguienteOrdenBacklog())
+      : solicitud.ordenBacklog;
+
     const docRef = doc(this.firestore, `${this.pathName}/${solicitud.id}`);
     await updateDoc(docRef, {
       decisionDireccion: this.serializarParaFirestore(decision),
       estatus: nuevoEstatus,
+      ordenBacklog,
       fechaActualizacion: ahora,
     });
 
@@ -368,6 +377,35 @@ export class SolicitudesDesarrolloService {
     );
   }
 
+  async actualizarOrdenBacklogLote(
+    cambios: { id: string; ordenBacklog: number }[]
+  ): Promise<void> {
+    if (!cambios?.length) return;
+    const batch = writeBatch(this.firestore);
+    const ahora = new Date();
+    for (const item of cambios) {
+      const ref = doc(this.firestore, `${this.pathName}/${item.id}`);
+      batch.update(ref, {
+        ordenBacklog: item.ordenBacklog,
+        fechaActualizacion: ahora,
+      });
+    }
+    await batch.commit();
+  }
+
+  private obtenerSiguienteOrdenBacklog(): number {
+    const autorizadas = this._solicitudes.filter(
+      (s) =>
+        s.estatus === 'AUTORIZADA_AJUSTE_MENOR' ||
+        s.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF'
+    );
+    const maxOrden = autorizadas.reduce((max, s, idx) => {
+      const val = typeof s.ordenBacklog === 'number' ? s.ordenBacklog : idx + 1;
+      return val > max ? val : max;
+    }, 0);
+    return maxOrden + 1;
+  }
+
   async agregarUsuariosEtiquetados(idSolicitud: string, nuevosIds: string[]): Promise<void> {
     if (!idSolicitud || !nuevosIds?.length) return;
     const docRef = doc(this.firestore, `${this.pathName}/${idSolicitud}`);
@@ -424,12 +462,16 @@ export class SolicitudesDesarrolloService {
         }
       : null;
 
+    const tipoSolicitud =
+      raw.tipoSolicitud === 'PROYECTO_NUEVO' || raw.esProyectoNuevoPropuesto
+        ? 'PROYECTO_NUEVO'
+        : raw.tipoSolicitud === 'MODULO_NUEVO'
+          ? 'MODULO_NUEVO'
+          : 'MEJORA';
+
     return new SolicitudDesarrollo({
       ...raw,
-      horasEstimadasInicial:
-        raw.horasEstimadasInicial !== null && raw.horasEstimadasInicial !== undefined
-          ? Number(raw.horasEstimadasInicial)
-          : null,
+      tipoSolicitud,
       fechaCreacion: this.normalizarFecha(raw.fechaCreacion) ?? new Date(),
       fechaActualizacion: this.normalizarFecha(raw.fechaActualizacion),
       fechaClasificacion: this.normalizarFecha(raw.fechaClasificacion),

@@ -7,7 +7,7 @@ export interface OpcionesIntegracionTablero {
     color?: string;
     icono?: string;
   };
-  modoTablero: 'CREAR_NUEVO' | 'EXISTENTE' | 'SIN_TABLERO';
+  modoTablero: 'CREAR_NUEVO' | 'EXISTENTE';
   idTableroExistente?: string | null;
   nuevoTablero?: {
     nombre: string;

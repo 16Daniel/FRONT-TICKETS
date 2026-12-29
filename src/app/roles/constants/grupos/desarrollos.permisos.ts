@@ -4,7 +4,7 @@ export const GRUPO_PERMISOS_DESARROLLOS: GrupoMenuPermiso = {
   idGrupo: 'desarrollos',
   tituloGrupo: 'Desarrollos TI',
   iconoGrupo: 'bx bx-code-block',
-  descripcionGrupo: 'Solicitudes de desarrollo, autorizaciones, backlog, tableros y catálogo de proyectos TI',
+  descripcionGrupo: 'Solicitudes, gestión TI, autorizaciones, backlog de autorizados, tableros y catálogo de proyectos',
   menus: [
     {
       idMenu: 'desarrollos_solicitudes',
@@ -12,6 +12,13 @@ export const GRUPO_PERMISOS_DESARROLLOS: GrupoMenuPermiso = {
       ruta: '/main/desarrollos/solicitudes',
       icono: 'bx bx-file-find',
       permisoVista: 'desarrollos.solicitudes.ver',
+    },
+    {
+      idMenu: 'desarrollos_gestion_ti',
+      titulo: 'Gestión TI',
+      ruta: '/main/desarrollos/gestion-ti',
+      icono: 'bx bx-slider-alt',
+      permisoVista: 'desarrollos.gestion_ti.ver',
     },
     {
       idMenu: 'desarrollos_autorizaciones',
@@ -22,9 +29,9 @@ export const GRUPO_PERMISOS_DESARROLLOS: GrupoMenuPermiso = {
     },
     {
       idMenu: 'desarrollos_backlog',
-      titulo: 'Backlog y Gestión TI',
+      titulo: 'Backlog',
       ruta: '/main/desarrollos/backlog',
-      icono: 'bx bx-list-check',
+      icono: 'bx bx-list-ol',
       permisoVista: 'desarrollos.backlog.ver',
     },
     {

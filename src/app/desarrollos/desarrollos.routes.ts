@@ -17,6 +17,15 @@ export const DESARROLLOS_MAIN_ROUTES: Routes = [
       ),
   },
   {
+    path: 'gestion-ti',
+    title: 'Gestión TI - Desarrollos',
+    canActivate: [permissionGuard('desarrollos.gestion_ti.ver')],
+    loadComponent: () =>
+      import('./pages/gestion-ti-page/gestion-ti-page.component').then(
+        (m) => m.GestionTiPageComponent
+      ),
+  },
+  {
     path: 'autorizaciones',
     title: 'Autorizaciones Dirección',
     canActivate: [permissionGuard('desarrollos.autorizaciones.ver')],
@@ -27,7 +36,7 @@ export const DESARROLLOS_MAIN_ROUTES: Routes = [
   },
   {
     path: 'backlog',
-    title: 'Backlog y Gestión TI',
+    title: 'Backlog de Desarrollos',
     canActivate: [permissionGuard('desarrollos.backlog.ver')],
     loadComponent: () =>
       import('./pages/backlog-desarrollos-page/backlog-desarrollos-page.component').then(

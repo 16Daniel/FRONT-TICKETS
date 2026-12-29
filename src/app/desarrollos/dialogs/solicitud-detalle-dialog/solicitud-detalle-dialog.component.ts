@@ -22,6 +22,7 @@ import { BitacoraService } from '../../../shared/services/bitacora.service';
 import { Tablero } from '../../../tareas/models/tablero.model';
 import { Responsable } from '../../../usuarios/models/responsable.model';
 import { EstatusSolicitudBadgeComponent } from '../../components/estatus-solicitud-badge/estatus-solicitud-badge.component';
+import { obtenerEtiquetaTipoSolicitud } from '../../constants/tipo-solicitud-desarrollo.type';
 import { KickoffSolicitudDesarrollo } from '../../interfaces/kickoff-solicitud-desarrollo.interface';
 import { ProyectoDesarrollo } from '../../models/proyecto-desarrollo.model';
 import { SolicitudDesarrollo } from '../../models/solicitud-desarrollo.model';
@@ -74,6 +75,8 @@ export class SolicitudDetalleDialogComponent implements OnInit, OnChanges, OnDes
 
   kickoffForm: KickoffSolicitudDesarrollo = this.crearKickoffVacio();
   fechaKickoffStr = '';
+
+  readonly obtenerEtiquetaTipo = obtenerEtiquetaTipoSolicitud;
 
   ngOnInit(): void {
     this.sincronizarDesdeSolicitud();
@@ -128,7 +131,7 @@ export class SolicitudDetalleDialogComponent implements OnInit, OnChanges, OnDes
 
   get nombreProyectoSugerido(): string {
     if (!this.solicitud) return '';
-    if (this.solicitud.esProyectoNuevoPropuesto) {
+    if (this.solicitud.tipoSolicitud === 'PROYECTO_NUEVO') {
       return 'Proyecto / plataforma nueva';
     }
     return (

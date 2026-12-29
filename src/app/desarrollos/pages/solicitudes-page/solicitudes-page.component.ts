@@ -299,7 +299,7 @@ export class SolicitudesDesarrolloPageComponent implements OnInit, OnDestroy {
   solicitudActivaId: string | null = null;
 
   get puedeGestionarBacklog(): boolean {
-    return this.accessControl.can('desarrollos.backlog.ver');
+    return this.accessControl.can('desarrollos.gestion_ti.ver');
   }
 
   get puedeAutorizarDireccion(): boolean {

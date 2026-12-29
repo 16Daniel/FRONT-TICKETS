@@ -5,7 +5,8 @@ import { DialogModule } from 'primeng/dialog';
 import Swal from 'sweetalert2';
 import { Responsable } from '../../../usuarios/models/responsable.model';
 import { Usuario } from '../../../usuarios/models/usuario.model';
-import { EstatusSolicitudDesarrollo } from '../../interfaces/estatus-solicitud-desarrollo.type';
+import { EstatusSolicitudDesarrollo } from '../../constants/estatus-solicitud-desarrollo.type';
+import { TipoAjusteDesarrollo } from '../../constants/tipo-ajuste-desarrollo.type';
 import { SolicitudDesarrollo } from '../../models/solicitud-desarrollo.model';
 import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarrollo.service';
 
@@ -27,25 +28,21 @@ export class ClasificarSolicitudDialogComponent implements OnInit {
 
   private solicitudesService = inject(SolicitudesDesarrolloService);
 
-  horasEstimadas: number | null = null;
+  tipoAjuste: TipoAjusteDesarrollo | null = null;
   comentarios = '';
   guardando = false;
 
-  get horasValida(): boolean {
-    return this.horasEstimadas !== null && Number(this.horasEstimadas) > 0;
-  }
-
   get esMenor(): boolean {
-    return this.horasValida && Number(this.horasEstimadas) <= 8;
+    return this.tipoAjuste === 'MENOR';
   }
 
   ngOnInit(): void {
-    this.horasEstimadas = this.solicitud?.horasEstimadasInicial ?? null;
+    this.tipoAjuste = this.solicitud?.tipoAjuste ?? null;
     this.comentarios = this.solicitud?.comentariosClasificacion ?? '';
   }
 
   async confirmar(): Promise<void> {
-    if (!this.solicitud || !this.horasValida || this.guardando) return;
+    if (!this.solicitud || !this.tipoAjuste || this.guardando) return;
 
     this.guardando = true;
     try {
@@ -57,7 +54,7 @@ export class ClasificarSolicitudDialogComponent implements OnInit {
       const nuevoEstatus = await this.solicitudesService.clasificarSolicitud(
         this.solicitud,
         {
-          horasEstimadasInicial: Number(this.horasEstimadas),
+          tipoAjuste: this.tipoAjuste,
           comentariosClasificacion: this.comentarios,
           idUsuarioClasificador: String(this.usuarioActual?.id || this.responsableActual?.id || ''),
           nombreClasificador,

@@ -81,7 +81,7 @@
       <div class="fw-bold small text-secondary mb-2">
         2. TABLERO DE DESARROLLO (ÁMBITO PROGRAMACIÓN)
       </div>
-      <div class="mode-grid-3 mb-2">
+      <div class="mode-grid mb-2">
         <button
           type="button"
           class="mode-btn"
@@ -98,14 +98,6 @@
           <i class="bx bx-link"></i>
           <span>Vincular existente</span>
         </button>
-        <button
-          type="button"
-          class="mode-btn"
-          [class.active]="modoTablero === 'SIN_TABLERO'"
-          (click)="modoTablero = 'SIN_TABLERO'">
-          <i class="bx bx-time"></i>
-          <span>Crear más tarde</span>
-        </button>
       </div>
 
       <div *ngIf="modoTablero === 'CREAR_NUEVO'" class="d-flex flex-column gap-2">
@@ -118,17 +110,43 @@
             placeholder="Ej. DEV-00001 — Mejora en..." />
         </div>
         <div>
-          <label class="form-label small fw-semibold mb-1">Equipo asignado al tablero</label>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label small fw-semibold m-0">Responsables asociados al tablero</label>
+            <span class="members-count-pill">{{ idsResponsablesTablero.length }} miembro(s)</span>
+          </div>
           <p-multiSelect
-            [options]="responsables"
+            [options]="responsablesProgramadores"
             [(ngModel)]="idsResponsablesTablero"
             optionLabel="nombre"
             optionValue="id"
             [filter]="true"
-            placeholder="Seleccionar programadores / responsables..."
-            appendTo="body"
             display="chip"
+            placeholder="Seleccionar programadores que participan..."
+            appendTo="body"
+            styleClass="rw-multiselect w-100"
             [style]="{ width: '100%' }">
+            <ng-template pTemplate="item" let-item>
+              <div class="d-flex justify-content-between align-items-center w-100 gap-2">
+                <div class="d-flex align-items-center gap-2">
+                  <ngx-avatars
+                    [name]="item.nombre"
+                    [size]="28"
+                    [bgColor]="item.color || '#475569'"
+                    [round]="true">
+                  </ngx-avatars>
+                  <div class="d-flex flex-column">
+                    <span class="fw-semibold text-dark" style="font-size: 0.85rem;">{{ item.nombre }}</span>
+                    <small class="text-muted" style="font-size: 0.72rem;">
+                      {{ item.posicion || 'Responsable' }}
+                      <ng-container *ngIf="obtenerSucursalResponsable(item)">
+                        • {{ obtenerSucursalResponsable(item) }}
+                      </ng-container>
+                    </small>
+                  </div>
+                </div>
+                <span *ngIf="item.esGlobal" class="badge-global-pill">GLOBAL</span>
+              </div>
+            </ng-template>
           </p-multiSelect>
         </div>
       </div>

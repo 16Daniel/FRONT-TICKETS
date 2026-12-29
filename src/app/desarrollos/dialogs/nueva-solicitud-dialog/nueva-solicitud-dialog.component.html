@@ -1,7 +1,7 @@
 <p-dialog
   [(visible)]="visible"
   [modal]="true"
-  [style]="{ width: '48rem', maxWidth: '95vw' }"
+  [style]="{ width: '46rem', maxWidth: '95vw' }"
   [draggable]="false"
   (onHide)="closeEvent.emit()">
   <ng-template pTemplate="header">
@@ -9,7 +9,7 @@
       <i class="bx bx-file-find text-danger fs-4"></i>
       <div>
         <h5 class="m-0 fw-bold">Registrar Solicitud de Desarrollo</h5>
-        <small class="text-muted">Formulario oficial para mejoras o módulos nuevos a Sistemas y TI</small>
+        <small class="text-muted">Formulario oficial para mejoras, módulos nuevos o proyectos nuevos a Sistemas y TI</small>
       </div>
     </div>
   </ng-template>
@@ -28,54 +28,40 @@
         placeholder="Ej. Automatización de conciliación de mermas por región" />
     </div>
 
-    <div class="row g-3">
-      <div class="col-md-5">
-        <label class="form-label fw-bold small text-secondary">TIPO DE SOLICITUD *</label>
-        <div class="tipo-selector">
-          <button
-            type="button"
-            class="tipo-opt"
-            [class.active]="tipoSolicitud === 'MEJORA'"
-            (click)="tipoSolicitud = 'MEJORA'">
-            <i class="bx bx-trending-up"></i>
-            <span>Mejora</span>
-          </button>
-          <button
-            type="button"
-            class="tipo-opt"
-            [class.active]="tipoSolicitud === 'MODULO_NUEVO'"
-            (click)="tipoSolicitud = 'MODULO_NUEVO'">
-            <i class="bx bx-layer-plus"></i>
-            <span>Módulo nuevo</span>
-          </button>
-        </div>
-      </div>
+    <div>
+      <label class="form-label fw-bold small text-secondary">TIPO DE SOLICITUD *</label>
+      <div class="tipo-selector-3">
+        <button
+          type="button"
+          class="tipo-opt"
+          [class.active]="tipoSolicitud === 'MEJORA'"
+          (click)="seleccionarTipo('MEJORA')">
+          <i class="bx bx-trending-up"></i>
+          <span>Mejora</span>
+        </button>
 
-      <div class="col-md-7">
-        <label class="form-label fw-bold small text-secondary">ORIGEN DE LA PLATAFORMA *</label>
-        <div class="tipo-selector">
-          <button
-            type="button"
-            class="tipo-opt"
-            [class.active]="!esProyectoNuevoPropuesto"
-            (click)="esProyectoNuevoPropuesto = false">
-            <i class="bx bx-folder-open"></i>
-            <span>Proyecto existente</span>
-          </button>
-          <button
-            type="button"
-            class="tipo-opt"
-            [class.active]="esProyectoNuevoPropuesto"
-            (click)="esProyectoNuevoPropuesto = true">
-            <i class="bx bx-bulb"></i>
-            <span>Proyecto nuevo</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          class="tipo-opt"
+          [class.active]="tipoSolicitud === 'MODULO_NUEVO'"
+          (click)="seleccionarTipo('MODULO_NUEVO')">
+          <i class="bx bx-layer-plus"></i>
+          <span>Módulo nuevo</span>
+        </button>
+
+        <button
+          type="button"
+          class="tipo-opt"
+          [class.active]="tipoSolicitud === 'PROYECTO_NUEVO'"
+          (click)="seleccionarTipo('PROYECTO_NUEVO')">
+          <i class="bx bx-bulb"></i>
+          <span>Proyecto nuevo</span>
+        </button>
       </div>
     </div>
 
-    <!-- Selección desde Catálogo de Proyectos (NO consulta tableros) -->
-    <div *ngIf="!esProyectoNuevoPropuesto">
+    <!-- Selección desde Catálogo de Proyectos (solo para Mejora o Módulo nuevo) -->
+    <div *ngIf="esSobreProyectoExistente">
       <label class="form-label fw-bold small text-secondary">
         PLATAFORMA / PROYECTO EXISTENTE QUE SE IMPACTA *
       </label>
@@ -92,11 +78,11 @@
         [style]="{ width: '100%' }">
       </p-dropdown>
       <small *ngIf="!proyectosCatalogo.length" class="text-warning d-block mt-1">
-        Aún no hay proyectos activos en el catálogo. Puedes marcar "Proyecto nuevo" mientras TI carga el catálogo.
+        Aún no hay proyectos activos en el catálogo. Puedes seleccionar "Proyecto nuevo" mientras TI carga el catálogo.
       </small>
     </div>
 
-    <div *ngIf="esProyectoNuevoPropuesto" class="small text-muted px-2 py-2 rounded border bg-light">
+    <div *ngIf="!esSobreProyectoExistente" class="small text-muted px-3 py-2 rounded border bg-light">
       <i class="bx bx-info-circle me-1"></i>
       Al aprobarse la solicitud, Jefatura de Sistemas y TI definirá si se integra en una plataforma existente o se da de alta como proyecto nuevo.
     </div>

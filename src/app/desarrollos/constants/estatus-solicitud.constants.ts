@@ -1,4 +1,4 @@
-import { EstatusSolicitudDesarrollo } from '../interfaces/estatus-solicitud-desarrollo.type';
+import { EstatusSolicitudDesarrollo } from './estatus-solicitud-desarrollo.type';
 import { EstatusSolicitudMeta } from '../interfaces/estatus-solicitud-meta.interface';
 
 export const CATALOGO_ESTATUS_SOLICITUD: EstatusSolicitudMeta[] = [

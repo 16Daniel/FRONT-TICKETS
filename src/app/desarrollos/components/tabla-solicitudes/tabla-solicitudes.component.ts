@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TooltipModule } from 'primeng/tooltip';
 import { Tablero } from '../../../tareas/models/tablero.model';
+import { obtenerEtiquetaTipoSolicitud } from '../../constants/tipo-solicitud-desarrollo.type';
 import { ProyectoDesarrollo } from '../../models/proyecto-desarrollo.model';
 import { SolicitudDesarrollo } from '../../models/solicitud-desarrollo.model';
 import { EstatusSolicitudBadgeComponent } from '../estatus-solicitud-badge/estatus-solicitud-badge.component';
@@ -32,6 +33,8 @@ export class TablaSolicitudesComponent {
   @Output() integrarTablero = new EventEmitter<SolicitudDesarrollo>();
   @Output() abrirTablero = new EventEmitter<string>();
 
+  readonly obtenerEtiquetaTipo = obtenerEtiquetaTipoSolicitud;
+
   obtenerNombreProyecto(sol: SolicitudDesarrollo): {
     nombre: string;
     esPropuesta: boolean;
@@ -45,7 +48,7 @@ export class TablaSolicitudesComponent {
         confirmado: true,
       };
     }
-    if (sol.esProyectoNuevoPropuesto) {
+    if (sol.tipoSolicitud === 'PROYECTO_NUEVO') {
       return {
         nombre: 'Proyecto nuevo',
         esPropuesta: true,
