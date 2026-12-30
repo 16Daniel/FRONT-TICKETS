@@ -1,0 +1,226 @@
+<div class="dev-page-wrapper">
+  <div class="dev-container">
+    <app-page-header
+      subtitle="CARRIL CULTURA • COMUNICACIÓN Y CAPACITACIÓN"
+      title="Gestión de Cambio y Capacitación (Cultura)">
+    </app-page-header>
+
+    <div class="dev-kpi-grid mb-4">
+      <div class="kpi-card kpi-warning">
+        <div class="kpi-icon"><i class="bx bx-broadcast"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Pendientes de Cultura</span>
+          <span class="kpi-value">{{ activasParaCultura.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-info">
+        <div class="kpi-icon"><i class="bx bx-time-five"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Próximas (En desarrollo)</span>
+          <span class="kpi-value">{{ proximasCultura.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-success">
+        <div class="kpi-icon"><i class="bx bx-check-double"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Liberadas por Cultura</span>
+          <span class="kpi-value">{{ completadasCultura.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-admin">
+        <div class="kpi-icon"><i class="bx bx-conversation"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Total con acuerdo Kick-off</span>
+          <span class="kpi-value">{{ conAcuerdoCultura.length }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-nav-row mb-4">
+      <div class="rw-segmented-control">
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="tabActiva === 'ACTIVAS'"
+          (click)="tabActiva = 'ACTIVAS'">
+          <i class="bx bx-broadcast"></i>
+          <span>Por Atender (Conformidad Firmada)</span>
+          <span class="seg-badge">{{ activasParaCultura.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="tabActiva === 'PROXIMAS'"
+          (click)="tabActiva = 'PROXIMAS'">
+          <i class="bx bx-calendar"></i>
+          <span>Próximas en Desarrollo</span>
+          <span class="seg-badge">{{ proximasCultura.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="tabActiva === 'COMPLETADAS'"
+          (click)="tabActiva = 'COMPLETADAS'">
+          <i class="bx bx-check-circle"></i>
+          <span>Completadas por Cultura</span>
+          <span class="seg-badge">{{ completadasCultura.length }}</span>
+        </button>
+      </div>
+
+      <div class="search-input-wrapper">
+        <i class="bx bx-search search-icon"></i>
+        <input
+          type="text"
+          class="rw-search-input bg-white"
+          [(ngModel)]="busqueda"
+          placeholder="Buscar por folio, título o solicitante..." />
+      </div>
+    </div>
+
+    <!-- Lista de tarjetas de Cultura -->
+    <div class="cultura-card-container">
+      <div *ngIf="!solicitudesVisibles.length" class="empty-cultura">
+        <i class="bx bx-broadcast"></i>
+        <h6>No hay iniciativas en esta bandeja de Cultura</h6>
+        <p>Aquí aparecen los ajustes mayores donde en el kick-off se acordó comunicar el cambio o capacitar usuarios.</p>
+      </div>
+
+      <div class="cultura-grid" *ngIf="solicitudesVisibles.length">
+        <div
+          class="cultura-item-card"
+          *ngFor="let sol of solicitudesVisibles"
+          (click)="abrirDetalle(sol)">
+
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <span class="folio-chip">{{ sol.folio }}</span>
+            <app-estatus-solicitud-badge [estatus]="sol.estatus"></app-estatus-solicitud-badge>
+          </div>
+
+          <h6 class="fw-bold text-dark m-0 mt-2">{{ sol.titulo }}</h6>
+          <div class="small text-secondary">
+            {{ obtenerNombreProyecto(sol) }} • Solicitante: {{ sol.nombreSolicitante }}
+          </div>
+
+          <!-- Checklist visual de acuerdos en Kick-off -->
+          <div class="checks-summary mt-2">
+            <div class="check-pill" *ngIf="sol.kickoff?.requiereComunicacion" [class.done]="sol.seguimientoCultura?.comunicacionCompletada">
+              <i class="bx" [ngClass]="sol.seguimientoCultura?.comunicacionCompletada ? 'bx-check-circle' : 'bx-time'"></i>
+              <span>Comunicar cambio</span>
+            </div>
+
+            <div class="check-pill" *ngIf="sol.kickoff?.requiereCapacitacion" [class.done]="sol.seguimientoCultura?.capacitacionCompletada">
+              <i class="bx" [ngClass]="sol.seguimientoCultura?.capacitacionCompletada ? 'bx-check-circle' : 'bx-time'"></i>
+              <span>Capacitar usuarios</span>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-3 pt-2 border-top" *ngIf="sol.estatus === 'CONFORMIDAD_FIRMADA' || sol.estatus === 'EN_COMUNICACION_Y_CAPACITACION'">
+            <button
+              type="button"
+              class="btn btn-sm btn-danger fw-bold"
+              (click)="abrirGestionCultura(sol, $event)">
+              <i class="bx bx-check-square me-1"></i>
+              Registrar avance de Cultura
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para registrar Comunicación y Capacitación -->
+<p-dialog
+  *ngIf="mostrarModalCultura && solicitudActiva as sol"
+  [(visible)]="mostrarModalCultura"
+  [modal]="true"
+  [style]="{ width: '40rem', maxWidth: '95vw' }"
+  [draggable]="false"
+  (onHide)="mostrarModalCultura = false">
+  <ng-template pTemplate="header">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bx bx-broadcast text-danger fs-4"></i>
+      <div>
+        <h5 class="m-0 fw-bold">Comunicación y Capacitación — {{ sol.folio }}</h5>
+        <small class="text-muted">Al completar las actividades acordadas, Sistemas podrá fijar la fecha de lanzamiento</small>
+      </div>
+    </div>
+  </ng-template>
+
+  <div class="d-flex flex-column gap-3 pt-1">
+    <div class="p-3 rounded-3 border bg-light" *ngIf="sol.planTrabajo">
+      <div class="small" *ngIf="sol.planTrabajo.actividadesComunicacion">
+        <strong>Plan de comunicación:</strong> {{ sol.planTrabajo.actividadesComunicacion }}
+      </div>
+      <div class="small mt-1" *ngIf="sol.planTrabajo.actividadesCapacitacion">
+        <strong>Plan de capacitación:</strong> {{ sol.planTrabajo.actividadesCapacitacion }}
+      </div>
+    </div>
+
+    <div class="task-cultura-box" *ngIf="formCultura.requiereComunicacion">
+      <div class="form-check">
+        <input
+          id="chkComDone"
+          type="checkbox"
+          class="form-check-input"
+          [(ngModel)]="formCultura.comunicacionCompletada" />
+        <label for="chkComDone" class="form-check-label fw-bold">
+          Comunicar el cambio a las áreas impactadas (Completado)
+        </label>
+      </div>
+      <textarea
+        class="form-control mt-2"
+        rows="2"
+        [(ngModel)]="formCultura.notasComunicacion"
+        placeholder="Evidencia o resumen del comunicado enviado..."></textarea>
+    </div>
+
+    <div class="task-cultura-box" *ngIf="formCultura.requiereCapacitacion">
+      <div class="form-check">
+        <input
+          id="chkCapDone"
+          type="checkbox"
+          class="form-check-input"
+          [(ngModel)]="formCultura.capacitacionCompletada" />
+        <label for="chkCapDone" class="form-check-label fw-bold">
+          Capacitar a los usuarios finales (Completado)
+        </label>
+      </div>
+      <textarea
+        class="form-control mt-2"
+        rows="2"
+        [(ngModel)]="formCultura.notasCapacitacion"
+        placeholder="Sesiones impartidas, asistentes o material entregado..."></textarea>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+      <button type="button" class="btn btn-light border fw-semibold" [disabled]="guardandoCultura" (click)="mostrarModalCultura = false">
+        Cancelar
+      </button>
+      <button type="button" class="btn btn-danger fw-bold px-4" [disabled]="guardandoCultura" (click)="guardarCultura()">
+        <i class="bx me-1" [ngClass]="guardandoCultura ? 'bx-loader-alt bx-spin' : 'bx-save'"></i>
+        Guardar avance
+      </button>
+    </div>
+  </div>
+</p-dialog>
+
+<app-solicitud-detalle-dialog
+  *ngIf="mostrarDetalle && solicitudActiva"
+  [visible]="mostrarDetalle"
+  [solicitud]="solicitudActiva"
+  [proyectosMap]="proyectosMap"
+  [areasMap]="areasMap"
+  [tablerosMap]="tablerosMap"
+  [horasPorTableroMap]="horasPorTableroMap"
+  [responsables]="responsablesTodos"
+  [responsableActual]="responsableActual"
+  [puedeGestionarCultura]="true"
+  (closeEvent)="mostrarDetalle = false"
+  (registrarCulturaClick)="abrirGestionCultura($event)">
+</app-solicitud-detalle-dialog>

@@ -15,9 +15,12 @@ import { Responsable } from '../../../usuarios/models/responsable.model';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { TablaSolicitudesComponent } from '../../components/tabla-solicitudes/tabla-solicitudes.component';
+import { esEstatusEnFilaDesarrollo } from '../../constants/estatus-solicitud.constants';
+import { AutorizarPlanDialogComponent } from '../../dialogs/autorizar-plan-dialog/autorizar-plan-dialog.component';
 import { ClasificarSolicitudDialogComponent } from '../../dialogs/clasificar-solicitud-dialog/clasificar-solicitud-dialog.component';
 import { DecisionDireccionDialogComponent } from '../../dialogs/decision-direccion-dialog/decision-direccion-dialog.component';
 import { IntegracionTableroDialogComponent } from '../../dialogs/integracion-tablero-dialog/integracion-tablero-dialog.component';
+import { PlanTrabajoDialogComponent } from '../../dialogs/plan-trabajo-dialog/plan-trabajo-dialog.component';
 import { SolicitudDetalleDialogComponent } from '../../dialogs/solicitud-detalle-dialog/solicitud-detalle-dialog.component';
 import { FiltroEmbudoBacklog } from '../../constants/filtro-embudo-backlog.type';
 import { ProyectoDesarrollo } from '../../models/proyecto-desarrollo.model';
@@ -36,7 +39,9 @@ import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarro
     TablaSolicitudesComponent,
     ClasificarSolicitudDialogComponent,
     DecisionDireccionDialogComponent,
+    AutorizarPlanDialogComponent,
     IntegracionTableroDialogComponent,
+    PlanTrabajoDialogComponent,
     SolicitudDetalleDialogComponent,
   ],
   templateUrl: './gestion-ti-page.component.html',
@@ -80,12 +85,18 @@ export class GestionTiPageComponent implements OnInit, OnDestroy {
 
   mostrarClasificar = false;
   mostrarEvaluacionDir = false;
+  mostrarAutorizarPlan = false;
   mostrarIntegracion = false;
+  mostrarPlanTrabajo = false;
   mostrarDetalle = false;
   solicitudActivaId: string | null = null;
 
   get puedeAutorizarDireccion(): boolean {
     return this.accessControl.can('desarrollos.autorizaciones.ver');
+  }
+
+  get puedeGestionarCultura(): boolean {
+    return this.accessControl.can('desarrollos.cultura.ver');
   }
 
   get puedeVerTableros(): boolean {
@@ -97,43 +108,90 @@ export class GestionTiPageComponent implements OnInit, OnDestroy {
     return this.solicitudesTodas.find((s) => s.id === this.solicitudActivaId) || null;
   }
 
+  get tableroSolicitudActiva(): Tablero | undefined {
+    const idTab = this.solicitudActiva?.idTableroDestino;
+    return idTab ? this.tablerosMap.get(idTab) : undefined;
+  }
+
+  get colaActivaFila(): SolicitudDesarrollo[] {
+    return this.solicitudesTodas
+      .filter((s) => esEstatusEnFilaDesarrollo(s.estatus))
+      .sort((a, b) => {
+        const oa = typeof a.ordenBacklog === 'number' ? a.ordenBacklog : Number.MAX_SAFE_INTEGER;
+        const ob = typeof b.ordenBacklog === 'number' ? b.ordenBacklog : Number.MAX_SAFE_INTEGER;
+        return oa - ob;
+      });
+  }
+
   get porClasificar(): SolicitudDesarrollo[] {
     return this.solicitudesTodas.filter((s) => s.estatus === 'PENDIENTE_CLASIFICACION');
   }
 
-  get enDireccion(): SolicitudDesarrollo[] {
+  get planeacionKickoff(): SolicitudDesarrollo[] {
     return this.solicitudesTodas.filter(
-      (s) => s.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION'
+      (s) =>
+        s.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF' ||
+        s.estatus === 'ALCANCE_FIRMADO_EN_PLANEACION'
     );
   }
 
-  get autorizadasParaIntegrar(): SolicitudDesarrollo[] {
+  get enDireccion(): SolicitudDesarrollo[] {
     return this.solicitudesTodas.filter(
       (s) =>
-        s.estatus === 'AUTORIZADA_AJUSTE_MENOR' ||
-        s.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF'
+        s.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION' ||
+        s.estatus === 'PENDIENTE_AUTORIZAR_PLAN'
+    );
+  }
+
+  get ejecucionEntrega(): SolicitudDesarrollo[] {
+    return this.solicitudesTodas.filter((s) => esEstatusEnFilaDesarrollo(s.estatus));
+  }
+
+  get lanzamientoCierre(): SolicitudDesarrollo[] {
+    return this.solicitudesTodas.filter(
+      (s) =>
+        s.estatus === 'CONFORMIDAD_FIRMADA' ||
+        s.estatus === 'EN_COMUNICACION_Y_CAPACITACION' ||
+        s.estatus === 'LANZAMIENTO_PROGRAMADO' ||
+        s.estatus === 'LANZADO'
+    );
+  }
+
+  get finalizadas(): SolicitudDesarrollo[] {
+    return this.solicitudesTodas.filter(
+      (s) =>
+        s.estatus === 'CERRADA' ||
+        s.estatus === 'DESCARTADA' ||
+        s.estatus === 'CANCELADA'
     );
   }
 
   get pendientesDeTableroCount(): number {
-    return this.autorizadasParaIntegrar.filter((s) => !s.idTableroDestino).length;
-  }
-
-  get descartadas(): SolicitudDesarrollo[] {
-    return this.solicitudesTodas.filter((s) => s.estatus === 'DESCARTADA');
+    return this.solicitudesTodas.filter(
+      (s) =>
+        !s.idTableroDestino &&
+        (s.estatus === 'AUTORIZADA_AJUSTE_MENOR' ||
+          s.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF' ||
+          s.estatus === 'ALCANCE_FIRMADO_EN_PLANEACION' ||
+          s.estatus === 'EN_FILA')
+    ).length;
   }
 
   get solicitudesFiltradas(): SolicitudDesarrollo[] {
     const base =
       this.embudoActivo === 'POR_CLASIFICAR'
         ? this.porClasificar
-        : this.embudoActivo === 'BACKLOG_AUTORIZADO'
-          ? this.autorizadasParaIntegrar
+        : this.embudoActivo === 'PLANEACION_KICKOFF'
+          ? this.planeacionKickoff
           : this.embudoActivo === 'EN_DIRECCION'
             ? this.enDireccion
-            : this.embudoActivo === 'DESCARTADAS'
-              ? this.descartadas
-              : this.solicitudesTodas;
+            : this.embudoActivo === 'EJECUCION_ENTREGA'
+              ? this.ejecucionEntrega
+              : this.embudoActivo === 'LANZAMIENTO_CIERRE'
+                ? this.lanzamientoCierre
+                : this.embudoActivo === 'FINALIZADAS'
+                  ? this.finalizadas
+                  : this.solicitudesTodas;
 
     const q = this.busqueda.trim().toLowerCase();
     return base.filter((s) => {
@@ -171,8 +229,14 @@ export class GestionTiPageComponent implements OnInit, OnDestroy {
         this.solicitudesTodas = lista;
         if (primeraCarga && lista.length > 0) {
           primeraCarga = false;
-          if (this.porClasificar.length === 0 && this.autorizadasParaIntegrar.length > 0) {
-            this.embudoActivo = 'BACKLOG_AUTORIZADO';
+          if (this.porClasificar.length === 0) {
+            if (this.planeacionKickoff.length > 0) {
+              this.embudoActivo = 'PLANEACION_KICKOFF';
+            } else if (this.ejecucionEntrega.length > 0) {
+              this.embudoActivo = 'EJECUCION_ENTREGA';
+            } else if (this.lanzamientoCierre.length > 0) {
+              this.embudoActivo = 'LANZAMIENTO_CIERRE';
+            }
           }
         }
         this.cdr.detectChanges();
@@ -250,7 +314,16 @@ export class GestionTiPageComponent implements OnInit, OnDestroy {
 
   abrirEvaluacionDireccion(sol: SolicitudDesarrollo): void {
     this.solicitudActivaId = sol.id || null;
-    this.mostrarEvaluacionDir = true;
+    if (sol.estatus === 'PENDIENTE_AUTORIZAR_PLAN') {
+      this.mostrarAutorizarPlan = true;
+    } else {
+      this.mostrarEvaluacionDir = true;
+    }
+  }
+
+  abrirAutorizarPlan(sol: SolicitudDesarrollo): void {
+    this.solicitudActivaId = sol.id || null;
+    this.mostrarAutorizarPlan = true;
   }
 
   abrirIntegracion(sol: SolicitudDesarrollo): void {
@@ -258,14 +331,26 @@ export class GestionTiPageComponent implements OnInit, OnDestroy {
     this.mostrarIntegracion = true;
   }
 
+  abrirPlanTrabajo(sol: SolicitudDesarrollo): void {
+    this.solicitudActivaId = sol.id || null;
+    this.mostrarPlanTrabajo = true;
+  }
+
   abrirDetalle(sol: SolicitudDesarrollo): void {
     this.solicitudActivaId = sol.id || null;
     this.mostrarDetalle = true;
   }
 
+  irACultura(): void {
+    if (!this.puedeGestionarCultura) return;
+    this.mostrarDetalle = false;
+    this.router.navigate(['/main/desarrollos/cultura']);
+  }
+
   navegarATablero(idTablero: string): void {
     if (!idTablero || !this.puedeVerTableros) return;
     this.mostrarDetalle = false;
+    this.mostrarPlanTrabajo = false;
     this.router.navigate(['/main/desarrollos/tableros', idTablero]);
   }
 }

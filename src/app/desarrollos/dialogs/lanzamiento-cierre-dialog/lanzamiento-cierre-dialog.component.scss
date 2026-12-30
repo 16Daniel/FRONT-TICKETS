@@ -1,0 +1,24 @@
+.info-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+}
+
+.check-card {
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  background: #f8fafc;
+  transition: all 0.15s ease;
+
+  &.checked {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+  }
+}

@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AvatarModule } from 'ngx-avatars';
 import { DropdownModule } from 'primeng/dropdown';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subscription } from 'rxjs';
@@ -14,15 +15,24 @@ import { TablerosService } from '../../../tareas/services/tableros.service';
 import { TareasService } from '../../../tareas/services/tareas.service';
 import { Responsable } from '../../../usuarios/models/responsable.model';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
+import { Usuario } from '../../../usuarios/models/usuario.model';
 import { EstatusSolicitudBadgeComponent } from '../../components/estatus-solicitud-badge/estatus-solicitud-badge.component';
-import { CATALOGO_ESTATUS_SOLICITUD } from '../../constants/estatus-solicitud.constants';
+import {
+  CATALOGO_ESTATUS_SOLICITUD,
+  esEstatusEnFilaDesarrollo,
+} from '../../constants/estatus-solicitud.constants';
 import { obtenerEtiquetaTipoSolicitud } from '../../constants/tipo-solicitud-desarrollo.type';
+import { AutorizarPlanDialogComponent } from '../../dialogs/autorizar-plan-dialog/autorizar-plan-dialog.component';
 import { IntegracionTableroDialogComponent } from '../../dialogs/integracion-tablero-dialog/integracion-tablero-dialog.component';
 import { SolicitudDetalleDialogComponent } from '../../dialogs/solicitud-detalle-dialog/solicitud-detalle-dialog.component';
 import { ProyectoDesarrollo } from '../../models/proyecto-desarrollo.model';
 import { SolicitudDesarrollo } from '../../models/solicitud-desarrollo.model';
 import { ProyectosDesarrolloService } from '../../services/proyectos-desarrollo.service';
 import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarrollo.service';
+import {
+  obtenerNombresRestantesProgramadores,
+  obtenerProgramadoresDeTablero,
+} from '../../utils/programadores-tablero.util';
 
 @Component({
   selector: 'app-backlog-desarrollos-page',
@@ -30,10 +40,12 @@ import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarro
   imports: [
     CommonModule,
     FormsModule,
+    AvatarModule,
     DropdownModule,
     TooltipModule,
     PageHeaderComponent,
     EstatusSolicitudBadgeComponent,
+    AutorizarPlanDialogComponent,
     IntegracionTableroDialogComponent,
     SolicitudDetalleDialogComponent,
   ],
@@ -53,6 +65,7 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
 
   private subs = new Subscription();
 
+  usuarioActual: Usuario | null = null;
   responsableActual: Responsable | null = null;
 
   solicitudesTodas: SolicitudDesarrollo[] = [];
@@ -68,11 +81,17 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
     { total: number; completadas: number; porcentaje: number }
   >();
   responsablesTodos: Responsable[] = [];
+  responsablesMap = new Map<string, Responsable>();
 
   readonly opcionesEstatus = CATALOGO_ESTATUS_SOLICITUD;
   readonly obtenerEtiquetaTipo = obtenerEtiquetaTipoSolicitud;
 
-  filtroSegmento: 'TODAS' | 'AUTORIZADAS' | 'EN_REVISION' | 'DESCARTADAS' = 'TODAS';
+  filtroSegmento:
+    | 'TODAS'
+    | 'AUTORIZADAS'
+    | 'EN_REVISION'
+    | 'POST_CONFORMIDAD'
+    | 'DESCARTADAS' = 'TODAS';
   filtroEstatus: string | null = null;
   filtroTipoAjuste: 'MENOR' | 'MAYOR' | null = null;
   busqueda = '';
@@ -86,10 +105,19 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
 
   mostrarDetalle = false;
   mostrarIntegracion = false;
+  mostrarAutorizarPlan = false;
   solicitudActivaId: string | null = null;
 
   get puedeGestionarTI(): boolean {
     return this.accessControl.can('desarrollos.gestion_ti.ver');
+  }
+
+  get puedeAutorizarDireccion(): boolean {
+    return this.accessControl.can('desarrollos.autorizaciones.ver');
+  }
+
+  get puedeGestionarCultura(): boolean {
+    return this.accessControl.can('desarrollos.cultura.ver');
   }
 
   get puedeVerTableros(): boolean {
@@ -101,11 +129,12 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
     return this.solicitudesTodas.find((s) => s.id === this.solicitudActivaId) || null;
   }
 
+  /**
+   * Ocupa un lugar activo en la fila de desarrollo (#1..#N).
+   * Al firmar conformidad de entrega se libera el lugar para el siguiente en la fila.
+   */
   esAutorizada(sol: SolicitudDesarrollo): boolean {
-    return (
-      sol.estatus === 'AUTORIZADA_AJUSTE_MENOR' ||
-      sol.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF'
-    );
+    return esEstatusEnFilaDesarrollo(sol.estatus);
   }
 
   get colaAutorizada(): SolicitudDesarrollo[] {
@@ -129,28 +158,46 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
     return this.solicitudesTodas.filter(
       (s) =>
         s.estatus === 'PENDIENTE_CLASIFICACION' ||
-        s.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION'
+        s.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION' ||
+        s.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF' ||
+        s.estatus === 'ALCANCE_FIRMADO_EN_PLANEACION' ||
+        s.estatus === 'PENDIENTE_AUTORIZAR_PLAN'
+    );
+  }
+
+  get postConformidadList(): SolicitudDesarrollo[] {
+    return this.solicitudesTodas.filter(
+      (s) =>
+        s.estatus === 'CONFORMIDAD_FIRMADA' ||
+        s.estatus === 'EN_COMUNICACION_Y_CAPACITACION' ||
+        s.estatus === 'LANZAMIENTO_PROGRAMADO' ||
+        s.estatus === 'LANZADO' ||
+        s.estatus === 'CERRADA'
     );
   }
 
   get descartadasList(): SolicitudDesarrollo[] {
-    return this.solicitudesTodas.filter((s) => s.estatus === 'DESCARTADA');
+    return this.solicitudesTodas.filter(
+      (s) => s.estatus === 'DESCARTADA' || s.estatus === 'CANCELADA'
+    );
   }
 
   /**
-   * Todas las solicitudes en el Backlog: primero la fila priorizada de autorizadas,
-   * seguida de las que están en revisión y al final las descartadas.
+   * Todas las solicitudes en el Backlog: primero la fila activa priorizada,
+   * seguida de las que están en revisión/planeación, luego post-conformidad/cerradas
+   * y al final descartadas/canceladas.
    */
   get todasOrdenadasBacklog(): SolicitudDesarrollo[] {
     return [
       ...this.colaAutorizada,
       ...this.enRevisionList,
+      ...this.postConformidadList,
       ...this.descartadasList,
     ];
   }
 
   get cargaHorasFila(): number {
-    const total = this.solicitudesTodas.reduce((acc, sol) => {
+    const total = this.colaAutorizada.reduce((acc, sol) => {
       const horasTareas = sol.idTableroDestino
         ? this.horasPorTableroMap.get(sol.idTableroDestino) || 0
         : 0;
@@ -165,9 +212,11 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
         ? this.colaAutorizada
         : this.filtroSegmento === 'EN_REVISION'
           ? this.enRevisionList
-          : this.filtroSegmento === 'DESCARTADAS'
-            ? this.descartadasList
-            : this.todasOrdenadasBacklog;
+          : this.filtroSegmento === 'POST_CONFORMIDAD'
+            ? this.postConformidadList
+            : this.filtroSegmento === 'DESCARTADAS'
+              ? this.descartadasList
+              : this.todasOrdenadasBacklog;
 
     const q = this.busqueda.trim().toLowerCase();
     return base.filter((s) => {
@@ -194,6 +243,7 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.usuarioActual = this.accessControl.obtenerUsuarioSesion();
     try {
       const rawResp = localStorage.getItem('responsable-tareas');
       this.responsableActual = rawResp ? JSON.parse(rawResp) : null;
@@ -274,6 +324,11 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
     this.subs.add(
       this.responsablesService.responsables$.subscribe((resp) => {
         this.responsablesTodos = resp;
+        this.responsablesMap.clear();
+        resp.forEach((r) => {
+          if (r.id) this.responsablesMap.set(r.id, r);
+        });
+        this.cdr.detectChanges();
       })
     );
   }
@@ -365,6 +420,14 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
     return this.horasPorTableroMap.get(idTablero) || 0;
   }
 
+  obtenerProgramadoresResponsables(sol: SolicitudDesarrollo): Responsable[] {
+    return obtenerProgramadoresDeTablero(this.obtenerTablero(sol), this.responsablesMap);
+  }
+
+  obtenerNombresRestantes(programadores: Responsable[]): string {
+    return obtenerNombresRestantesProgramadores(programadores);
+  }
+
   abrirDetalle(sol: SolicitudDesarrollo, event?: Event): void {
     event?.stopPropagation();
     this.solicitudActivaId = sol.id || null;
@@ -375,6 +438,17 @@ export class BacklogDesarrollosPageComponent implements OnInit, OnDestroy {
     event?.stopPropagation();
     this.solicitudActivaId = sol.id || null;
     this.mostrarIntegracion = true;
+  }
+
+  abrirAutorizarPlan(sol: SolicitudDesarrollo): void {
+    this.solicitudActivaId = sol.id || null;
+    this.mostrarAutorizarPlan = true;
+  }
+
+  irACultura(): void {
+    if (!this.puedeGestionarCultura) return;
+    this.mostrarDetalle = false;
+    this.router.navigate(['/main/desarrollos/cultura']);
   }
 
   navegarATablero(idTablero: string | undefined, event?: Event): void {

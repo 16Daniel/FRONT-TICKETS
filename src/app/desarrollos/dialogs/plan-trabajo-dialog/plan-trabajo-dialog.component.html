@@ -1,0 +1,179 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '56rem', maxWidth: '96vw' }"
+  [draggable]="false"
+  (onHide)="closeEvent.emit()">
+  <ng-template pTemplate="header">
+    <div class="d-flex align-items-center justify-content-between w-100 pe-3 flex-wrap gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bx bx-notepad text-danger fs-4"></i>
+        <div>
+          <h5 class="m-0 fw-bold">Elaborar Plan de Trabajo — {{ solicitud?.folio }}</h5>
+          <small class="text-muted">Generado a partir de las tareas y horas del tablero + Cultura y reunión semanal</small>
+        </div>
+      </div>
+
+      <button
+        *ngIf="solicitud?.idTableroDestino"
+        type="button"
+        class="btn btn-sm btn-outline-dark fw-semibold"
+        (click)="irATablero()">
+        <i class="bx bx-columns me-1"></i>
+        Abrir tablero para editar tareas
+      </button>
+    </div>
+  </ng-template>
+
+  <div *ngIf="solicitud" class="d-flex flex-column gap-3 pt-1">
+    <!-- Resumen automático desde el tablero -->
+    <div class="summary-strip">
+      <div class="sum-item">
+        <span class="sum-label">Tablero fuente</span>
+        <strong class="text-truncate">{{ tablero?.nombre || 'Tablero vinculado' }}</strong>
+      </div>
+      <div class="sum-item">
+        <span class="sum-label">Entregables (Tareas)</span>
+        <strong>{{ tareasTablero.length }}</strong>
+      </div>
+      <div class="sum-item">
+        <span class="sum-label">Total horas estimadas</span>
+        <strong class="text-primary">{{ totalHorasEstimadas }} h</strong>
+      </div>
+      <div class="sum-item">
+        <span class="sum-label">Ventana estimada</span>
+        <strong>
+          {{ (fechaInicioCalculada | date:'dd/MM/yy') || 'Por definir' }}
+          →
+          {{ (fechaFinCalculada | date:'dd/MM/yy') || 'Por definir' }}
+        </strong>
+      </div>
+    </div>
+
+    <!-- Tabla de tareas leídas en vivo del tablero -->
+    <div class="plan-section">
+      <div class="section-title">
+        <i class="bx bx-task"></i>
+        <span>1. DESGLOSE DE TAREAS Y HORAS DEL TABLERO</span>
+      </div>
+
+      <div *ngIf="cargandoTareas" class="text-muted small py-3 text-center">
+        <i class="bx bx-loader-alt bx-spin me-1"></i> Consultando tareas del tablero...
+      </div>
+
+      <div *ngIf="!cargandoTareas && !tareasTablero.length" class="alert alert-warning small m-0">
+        El tablero vinculado aún no tiene tareas registradas. Abre el tablero, crea las tareas con sus horas estimadas y fechas, y regresa aquí para enviar el plan.
+      </div>
+
+      <div *ngIf="!cargandoTareas && tareasTablero.length" class="table-responsive">
+        <table class="tasks-mini-table">
+          <thead>
+            <tr>
+              <th>Entregable / Tarea</th>
+              <th>Responsable</th>
+              <th>Inicio</th>
+              <th>Fecha límite</th>
+              <th class="text-end">Horas est.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let t of tareasTablero">
+              <td class="fw-semibold">{{ t.titulo }}</td>
+              <td>{{ obtenerNombreResponsable(t.idResponsable) }}</td>
+              <td>{{ (t.fechaInicio | date:'dd/MM/yyyy') || '—' }}</td>
+              <td>{{ ((t.deathline || t.fechaFin) | date:'dd/MM/yyyy') || '—' }}</td>
+              <td class="text-end fw-bold">{{ t.horasEstimadas || 0 }} h</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reunión semanal obligatoria -->
+    <div class="plan-section">
+      <div class="section-title">
+        <i class="bx bx-calendar-week"></i>
+        <span>2. REUNIÓN SEMANAL OBLIGATORIA CON GERENCIA SOLICITANTE *</span>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-bold text-secondary">DÍA DE REVISIÓN DE AVANCES *</label>
+          <p-dropdown
+            [options]="diasSemana"
+            [(ngModel)]="diaReunionSemanal"
+            optionLabel="label"
+            optionValue="value"
+            appendTo="body"
+            [style]="{ width: '100%' }">
+          </p-dropdown>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-bold text-secondary">HORARIO ACORDADO *</label>
+          <input type="time" class="form-control" [(ngModel)]="horaReunionSemanal" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Actividades de Cultura -->
+    <div class="plan-section">
+      <div class="section-title">
+        <i class="bx bx-broadcast"></i>
+        <span>3. ACTIVIDADES DE COMUNICACIÓN Y CAPACITACIÓN (CULTURA)</span>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-bold text-secondary">
+            PLAN DE COMUNICACIÓN
+            <span *ngIf="requiereComunicacionKickoff" class="badge bg-info text-dark ms-1">Acordado en kick-off</span>
+          </label>
+          <textarea
+            class="form-control"
+            rows="2"
+            [(ngModel)]="actividadesComunicacion"
+            placeholder="Canales, áreas a comunicar y responsable de Cultura..."></textarea>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label small fw-bold text-secondary">
+            PLAN DE CAPACITACIÓN
+            <span *ngIf="requiereCapacitacionKickoff" class="badge bg-info text-dark ms-1">Acordado en kick-off</span>
+          </label>
+          <textarea
+            class="form-control"
+            rows="2"
+            [(ngModel)]="actividadesCapacitacion"
+            placeholder="Sesiones, manuales o guías para usuarios finales..."></textarea>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label small fw-bold text-secondary">NOTAS ADICIONALES DEL PLAN (OPCIONAL)</label>
+          <textarea
+            class="form-control"
+            rows="2"
+            [(ngModel)]="notasPlan"
+            placeholder="Dependencias, hitos parciales o consideraciones para Dirección General..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+      <button
+        type="button"
+        class="btn btn-light border fw-semibold"
+        [disabled]="guardando"
+        (click)="closeEvent.emit()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn-danger fw-bold px-4"
+        [disabled]="guardando || !tareasTablero.length"
+        (click)="enviarPlan()">
+        <i class="bx me-1" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : 'bx-send'"></i>
+        Enviar plan a Dirección General
+      </button>
+    </div>
+  </div>
+</p-dialog>

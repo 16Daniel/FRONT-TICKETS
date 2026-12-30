@@ -13,6 +13,9 @@
       <div class="d-flex align-items-center gap-2 flex-wrap">
         <span class="folio-header-chip">{{ sol.folio }}</span>
         <h5 class="m-0 fw-bold text-dark">{{ sol.titulo }}</h5>
+        <span *ngIf="sol.vueltasCorreccion > 0" class="badge bg-warning text-dark">
+          {{ sol.vueltasCorreccion }} vuelta(s) de corrección
+        </span>
       </div>
       <app-estatus-solicitud-badge [estatus]="sol.estatus"></app-estatus-solicitud-badge>
     </div>
@@ -23,29 +26,25 @@
       <!-- Columna Izquierda: Acciones + Tabs del Expediente -->
       <div class="col-lg-7 p-0 pe-lg-3 main-scroll-col">
         <div class="d-flex flex-column gap-3">
-          <!-- Barra de acciones contextuales del flujo BPMN -->
-          <div
-            class="workflow-actions-bar"
-            *ngIf="
-              (puedeClasificar && sol.estatus === 'PENDIENTE_CLASIFICACION') ||
-              (puedeAutorizarDireccion && sol.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION') ||
-              (puedeGestionarBacklog && (sol.estatus === 'AUTORIZADA_AJUSTE_MENOR' || sol.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF'))
-            ">
+          <!-- Barra de acciones contextuales del flujo BPMN completo -->
+          <div class="workflow-actions-bar">
             <div class="small fw-semibold text-secondary">
               <i class="bx bx-git-branch me-1"></i>
-              Acciones disponibles en esta etapa:
+              Etapa actual y acciones:
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-wrap">
+              <!-- 1. Clasificar (TI) -->
               <button
                 *ngIf="puedeClasificar && sol.estatus === 'PENDIENTE_CLASIFICACION'"
                 type="button"
                 class="btn btn-sm btn-warning fw-bold"
                 (click)="clasificarClick.emit(sol)">
                 <i class="bx bx-slider-alt me-1"></i>
-                Clasificar horas (Menor / Mayor)
+                Clasificar (Menor / Mayor)
               </button>
 
+              <!-- 2. Evaluar iniciativa mayor (Dirección) -->
               <button
                 *ngIf="puedeAutorizarDireccion && sol.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION'"
                 type="button"
@@ -55,13 +54,123 @@
                 Evaluar iniciativa (Dirección)
               </button>
 
+              <!-- 3. Definir proyecto y crear tablero (TI) -->
               <button
-                *ngIf="puedeGestionarBacklog && (sol.estatus === 'AUTORIZADA_AJUSTE_MENOR' || sol.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF')"
+                *ngIf="
+                  puedeGestionarBacklog &&
+                  (sol.estatus === 'AUTORIZADA_AJUSTE_MENOR' ||
+                    sol.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF' ||
+                    sol.estatus === 'ALCANCE_FIRMADO_EN_PLANEACION' ||
+                    sol.estatus === 'EN_FILA')
+                "
                 type="button"
-                class="btn btn-sm btn-dark fw-bold"
+                class="btn btn-sm btn-outline-dark fw-bold"
                 (click)="integrarTableroClick.emit(sol)">
                 <i class="bx bx-git-repo-forked me-1"></i>
-                {{ sol.idTableroDestino ? 'Cambiar proyecto / tablero' : 'Definir proyecto y crear tablero' }}
+                {{ tieneProyectoYTableroDefinidos ? 'Cambiar proyecto / tablero' : 'Definir proyecto y crear tablero' }}
+              </button>
+
+              <!-- 4. Firmar alcance tras kick-off (Gerencia solicitante) -->
+              <button
+                *ngIf="(esGerenciaSolicitante || puedeGestionarBacklog) && sol.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF' && sol.kickoff"
+                type="button"
+                class="btn btn-sm btn-success fw-bold"
+                [disabled]="procesandoTransicion"
+                (click)="firmarAlcanceSolicitante()">
+                <i class="bx bx-pen me-1"></i>
+                Firmar alcance y criterios
+              </button>
+
+              <!-- 5. Elaborar plan de trabajo desde tablero (TI) -->
+              <button
+                *ngIf="puedeGestionarBacklog && sol.estatus === 'ALCANCE_FIRMADO_EN_PLANEACION'"
+                type="button"
+                class="btn btn-sm btn-danger fw-bold"
+                (click)="sol.idTableroDestino ? (mostrarModalPlan = true) : integrarTableroClick.emit(sol)">
+                <i class="bx bx-notepad me-1"></i>
+                Elaborar plan de trabajo
+              </button>
+
+              <!-- 6. Autorizar plan y asignar fila (Dirección) -->
+              <button
+                *ngIf="puedeAutorizarDireccion && sol.estatus === 'PENDIENTE_AUTORIZAR_PLAN'"
+                type="button"
+                class="btn btn-sm btn-primary fw-bold"
+                (click)="autorizarPlanClick.emit(sol)">
+                <i class="bx bx-calendar-check me-1"></i>
+                Autorizar plan y asignar fila
+              </button>
+
+              <!-- 7. Iniciar desarrollo (TI) -->
+              <button
+                *ngIf="puedeGestionarBacklog && sol.estatus === 'EN_FILA'"
+                type="button"
+                class="btn btn-sm btn-primary fw-bold"
+                [disabled]="procesandoTransicion || !tieneProyectoYTableroDefinidos"
+                [title]="!tieneProyectoYTableroDefinidos ? 'Define primero el proyecto y tablero de desarrollo' : ''"
+                (click)="iniciarDesarrolloClick()">
+                <i class="bx bx-play-circle me-1"></i>
+                Iniciar desarrollo
+              </button>
+
+              <!-- 8. Agendar o reagendar junta de entrega (TI) -->
+              <button
+                *ngIf="puedeGestionarBacklog && (sol.estatus === 'EN_DESARROLLO' || sol.estatus === 'EN_CORRECCION' || sol.estatus === 'LISTA_PARA_JUNTA_ENTREGA')"
+                type="button"
+                class="btn btn-sm btn-dark fw-bold"
+                (click)="abrirModalJunta('AGENDAR')">
+                <i class="bx bx-calendar-event me-1"></i>
+                {{ sol.juntaEntrega ? 'Reagendar junta de cierre' : 'Agendar junta de entrega' }}
+              </button>
+
+              <!-- 9. Evaluar entrega y firmar conformidad (Gerencia solicitante) -->
+              <button
+                *ngIf="(esGerenciaSolicitante || puedeGestionarBacklog) && sol.estatus === 'LISTA_PARA_JUNTA_ENTREGA'"
+                type="button"
+                class="btn btn-sm btn-success fw-bold"
+                (click)="abrirModalJunta('EVALUAR')">
+                <i class="bx bx-badge-check me-1"></i>
+                Evaluar entrega / Firmar conformidad
+              </button>
+
+              <!-- 10. Seguimiento Cultura -->
+              <button
+                *ngIf="puedeGestionarCultura && (sol.estatus === 'CONFORMIDAD_FIRMADA' || sol.estatus === 'EN_COMUNICACION_Y_CAPACITACION') && tieneCulturaPendiente"
+                type="button"
+                class="btn btn-sm btn-info text-dark fw-bold"
+                (click)="registrarCulturaClick.emit(sol)">
+                <i class="bx bx-broadcast me-1"></i>
+                Registrar avance Cultura
+              </button>
+
+              <!-- 11. Fijar fecha de lanzamiento (TI - solo cuando Cultura terminó o no aplica) -->
+              <button
+                *ngIf="puedeFijarLanzamiento"
+                type="button"
+                class="btn btn-sm btn-primary fw-bold"
+                (click)="abrirModalLanzamiento('PROGRAMAR')">
+                <i class="bx bx-calendar-star me-1"></i>
+                Fijar fecha de lanzamiento
+              </button>
+
+              <!-- 12. Lanzar en producción (TI) -->
+              <button
+                *ngIf="puedeGestionarBacklog && sol.estatus === 'LANZAMIENTO_PROGRAMADO'"
+                type="button"
+                class="btn btn-sm btn-success fw-bold"
+                (click)="abrirModalLanzamiento('LANZAR')">
+                <i class="bx bx-rocket me-1"></i>
+                Marcar como Lanzado
+              </button>
+
+              <!-- 13. Actualizar inventario y cerrar (TI) -->
+              <button
+                *ngIf="puedeGestionarBacklog && sol.estatus === 'LANZADO'"
+                type="button"
+                class="btn btn-sm btn-dark fw-bold"
+                (click)="abrirModalLanzamiento('CERRAR')">
+                <i class="bx bx-lock-alt me-1"></i>
+                Verificar inventario y cerrar
               </button>
             </div>
           </div>
@@ -79,9 +188,7 @@
                   <div class="meta-grid mb-3">
                     <div>
                       <span class="meta-label">Tipo de solicitud</span>
-                      <div class="fw-bold">
-                        {{ obtenerEtiquetaTipo(sol.tipoSolicitud) }}
-                      </div>
+                      <div class="fw-bold">{{ obtenerEtiquetaTipo(sol.tipoSolicitud) }}</div>
                     </div>
                     <div>
                       <span class="meta-label">Plataforma sugerida</span>
@@ -192,39 +299,109 @@
                   </div>
                 </div>
 
-                <!-- Evaluación Dirección General -->
-                <div class="info-card" *ngIf="sol.tipoAjuste === 'MAYOR' || sol.decisionDireccion">
+                <!-- Evaluación Dirección General (Iniciativa + Plan) -->
+                <div class="info-card" *ngIf="sol.tipoAjuste === 'MAYOR' || sol.decisionDireccion || sol.decisionPlanDireccion">
                   <div class="info-card-title">
                     <i class="bx bx-check-shield"></i>
-                    <span>EVALUACIÓN DIRECCIÓN GENERAL</span>
+                    <span>DECISIONES DE DIRECCIÓN GENERAL</span>
                   </div>
                   <ng-container *ngIf="sol.decisionDireccion as dec; else pendienteDir">
                     <div
                       class="p-2 rounded-2 fw-bold small mb-2"
                       [ngClass]="dec.autorizada ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'">
-                      {{ dec.autorizada ? 'Iniciativa autorizada' : 'Iniciativa descartada' }}
+                      Iniciativa: {{ dec.autorizada ? 'Autorizada' : 'Descartada' }}
                       por {{ dec.nombreUsuario }} ({{ dec.fecha | date:'dd/MM/yyyy' }})
                     </div>
                     <div *ngIf="dec.motivoDescarte" class="small text-danger mb-1">
                       <strong>Motivo del descarte:</strong> {{ dec.motivoDescarte }}
                     </div>
-                    <div *ngIf="dec.comentarios" class="small text-secondary">
-                      <strong>Comentarios:</strong> {{ dec.comentarios }}
-                    </div>
                   </ng-container>
                   <ng-template #pendienteDir>
-                    <div class="text-muted small">En espera de evaluación por Dirección General.</div>
+                    <div class="text-muted small">En espera de evaluación inicial por Dirección General.</div>
                   </ng-template>
+
+                  <div *ngIf="sol.decisionPlanDireccion as decPlan" class="mt-2 pt-2 border-top">
+                    <div
+                      class="p-2 rounded-2 fw-bold small"
+                      [ngClass]="decPlan.autorizado ? 'bg-primary-subtle text-primary' : 'bg-danger-subtle text-danger'">
+                      Plan de trabajo:
+                      {{
+                        decPlan.autorizado
+                          ? 'Autorizado (Fila #' + (decPlan.posicionAsignada || '-') + ')'
+                          : 'Cancelado'
+                      }}
+                      por {{ decPlan.nombreUsuario }} ({{ decPlan.fecha | date:'dd/MM/yyyy' }})
+                    </div>
+                    <div *ngIf="decPlan.motivoCancelacion" class="small text-danger mt-1">
+                      <strong>Motivo de cancelación:</strong> {{ decPlan.motivoCancelacion }}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Junta de Entrega, Conformidad, Cultura y Lanzamiento -->
+                <div
+                  class="info-card"
+                  *ngIf="sol.juntaEntrega || sol.conformidadEntrega || sol.seguimientoCultura || sol.lanzamiento">
+                  <div class="info-card-title">
+                    <i class="bx bx-rocket"></i>
+                    <span>ENTREGA, CULTURA Y LANZAMIENTO</span>
+                  </div>
+
+                  <div class="d-flex flex-column gap-2 small">
+                    <div *ngIf="sol.juntaEntrega as je">
+                      <strong>Junta de cierre agendada:</strong>
+                      {{ je.fechaAgendada | date:'dd/MM/yyyy HH:mm' }}
+                      <span *ngIf="sol.vueltasCorreccion > 0" class="text-warning fw-bold ms-1">
+                        ({{ sol.vueltasCorreccion }} vuelta(s) de corrección)
+                      </span>
+                      <div class="text-danger" *ngIf="je.ultimoMotivoRechazo && !sol.conformidadEntrega">
+                        <strong>Últimos hallazgos:</strong> {{ je.ultimoMotivoRechazo }}
+                      </div>
+                    </div>
+
+                    <div *ngIf="sol.conformidadEntrega as conf" class="text-success fw-semibold">
+                      <i class="bx bx-badge-check"></i>
+                      Conformidad firmada por {{ conf.nombreUsuario }} ({{ conf.fecha | date:'dd/MM/yyyy HH:mm' }})
+                    </div>
+
+                    <div *ngIf="sol.seguimientoCultura as sc">
+                      <strong>Cultura:</strong>
+                      <span *ngIf="sc.requiereComunicacion" class="ms-1">
+                        Comunicación: <b>{{ sc.comunicacionCompletada ? 'Completada' : 'Pendiente' }}</b>
+                      </span>
+                      <span *ngIf="sc.requiereCapacitacion" class="ms-2">
+                        Capacitación: <b>{{ sc.capacitacionCompletada ? 'Completada' : 'Pendiente' }}</b>
+                      </span>
+                    </div>
+
+                    <div *ngIf="sol.lanzamiento as lanz">
+                      <div *ngIf="lanz.fechaProgramada">
+                        <strong>Fecha acordada de lanzamiento:</strong> {{ lanz.fechaProgramada | date:'dd/MM/yyyy' }}
+                      </div>
+                      <div *ngIf="lanz.fechaLanzamientoReal" class="text-success fw-semibold">
+                        <strong>Lanzado en producción:</strong> {{ lanz.fechaLanzamientoReal | date:'dd/MM/yyyy HH:mm' }}
+                      </div>
+                      <div *ngIf="lanz.fechaCierre" class="text-dark fw-bold">
+                        <strong>Cerrada con inventario verificado:</strong> {{ lanz.fechaCierre | date:'dd/MM/yyyy HH:mm' }}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </p-tabPanel>
 
-            <!-- TAB 2: Kick-off técnico con Cultura -->
+            <!-- TAB 2: Kick-off técnico y Firma de Alcance -->
             <p-tabPanel header="Kick-off y Cultura" leftIcon="bx bx-conversation">
               <div class="info-card">
                 <div class="info-card-title">
                   <i class="bx bx-conversation"></i>
                   <span>JUNTA DE KICK-OFF TÉCNICO (LÍDER FUNCIONAL + TI + CULTURA)</span>
+                </div>
+
+                <div *ngIf="sol.firmaAlcance as fa" class="alert alert-success small py-2 mb-3">
+                  <i class="bx bx-check-double me-1"></i>
+                  <strong>Alcance firmado</strong> por {{ fa.nombreUsuario }} el {{ fa.fecha | date:'dd/MM/yyyy HH:mm' }}
+                  <span *ngIf="fa.comentarios"> — "{{ fa.comentarios }}"</span>
                 </div>
 
                 <div class="row g-3">
@@ -317,7 +494,93 @@
               </div>
             </p-tabPanel>
 
-            <!-- TAB 3: Historial de auditoría -->
+            <!-- TAB 3: Plan de Trabajo (generado desde el tablero) -->
+            <p-tabPanel
+              *ngIf="sol.planTrabajo || sol.estatus === 'ALCANCE_FIRMADO_EN_PLANEACION'"
+              header="Plan de Trabajo"
+              leftIcon="bx bx-notepad">
+              <div class="info-card">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <div class="info-card-title m-0">
+                    <i class="bx bx-notepad"></i>
+                    <span>PLAN DE TRABAJO (DESARROLLO, COMUNICACIÓN Y CAPACITACIÓN)</span>
+                  </div>
+                  <button
+                    *ngIf="puedeGestionarBacklog && (sol.estatus === 'ALCANCE_FIRMADO_EN_PLANEACION' || sol.estatus === 'PENDIENTE_AUTORIZAR_PLAN')"
+                    type="button"
+                    class="btn btn-sm btn-outline-danger fw-bold"
+                    (click)="mostrarModalPlan = true">
+                    <i class="bx bx-refresh me-1"></i>
+                    {{ sol.planTrabajo ? 'Actualizar desde tablero' : 'Generar desde tablero' }}
+                  </button>
+                </div>
+
+                <ng-container *ngIf="sol.planTrabajo as plan; else sinPlanTodavia">
+                  <div class="meta-grid mb-3">
+                    <div>
+                      <span class="meta-label">Total horas estimadas</span>
+                      <div class="fw-bold text-primary">{{ plan.totalHorasEstimadas }} h</div>
+                    </div>
+                    <div>
+                      <span class="meta-label">Periodo estimado</span>
+                      <div class="fw-bold">
+                        {{ (plan.fechaInicioEstimada | date:'dd/MM/yyyy') || '—' }} →
+                        {{ (plan.fechaFinEstimada | date:'dd/MM/yyyy') || '—' }}
+                      </div>
+                    </div>
+                    <div>
+                      <span class="meta-label">Reunión semanal obligatoria</span>
+                      <div class="fw-bold">{{ plan.diaReunionSemanal }} a las {{ plan.horaReunionSemanal }}</div>
+                    </div>
+                    <div>
+                      <span class="meta-label">Elaborado por</span>
+                      <div class="fw-semibold">{{ plan.elaboradoPor }} ({{ plan.fechaElaboracion | date:'dd/MM/yyyy' }})</div>
+                    </div>
+                  </div>
+
+                  <div class="table-responsive mb-3" *ngIf="plan.entregables?.length">
+                    <table class="table table-sm table-bordered align-middle mb-0 small">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Tarea / Entregable</th>
+                          <th>Responsable</th>
+                          <th>Inicio</th>
+                          <th>Límite</th>
+                          <th class="text-end">Horas</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let e of plan.entregables">
+                          <td class="fw-semibold">{{ e.titulo }}</td>
+                          <td>{{ e.responsable }}</td>
+                          <td>{{ (e.fechaInicio | date:'dd/MM/yy') || '—' }}</td>
+                          <td>{{ (e.fechaLimite | date:'dd/MM/yy') || '—' }}</td>
+                          <td class="text-end fw-bold">{{ e.horasEstimadas }} h</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="small" *ngIf="plan.actividadesComunicacion">
+                    <strong>Comunicación (Cultura):</strong> {{ plan.actividadesComunicacion }}
+                  </div>
+                  <div class="small mt-1" *ngIf="plan.actividadesCapacitacion">
+                    <strong>Capacitación (Cultura):</strong> {{ plan.actividadesCapacitacion }}
+                  </div>
+                  <div class="small mt-1" *ngIf="plan.notasPlan">
+                    <strong>Notas:</strong> {{ plan.notasPlan }}
+                  </div>
+                </ng-container>
+
+                <ng-template #sinPlanTodavia>
+                  <div class="text-muted small py-2">
+                    Crea las tareas con sus horas y fechas en el tablero vinculado y pulsa "Generar desde tablero".
+                  </div>
+                </ng-template>
+              </div>
+            </p-tabPanel>
+
+            <!-- TAB 4: Historial de auditoría -->
             <p-tabPanel [header]="'Historial (' + historialMovimientos.length + ')'" leftIcon="bx bx-history">
               <div class="info-card">
                 <div *ngIf="!historialMovimientos.length" class="text-muted small p-3 text-center">
@@ -357,3 +620,35 @@
     </div>
   </ng-container>
 </p-dialog>
+
+<!-- Sub-diálogos de Fase 2 disparados desde el expediente -->
+<app-plan-trabajo-dialog
+  *ngIf="mostrarModalPlan && solicitud"
+  [visible]="mostrarModalPlan"
+  [solicitud]="solicitud"
+  [tablero]="tableroVinculado"
+  [responsables]="responsables"
+  [usuarioActual]="usuarioActual"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarModalPlan = false"
+  (abrirTableroClick)="mostrarModalPlan = false; abrirTableroClick.emit($event)">
+</app-plan-trabajo-dialog>
+
+<app-junta-entrega-dialog
+  *ngIf="mostrarModalJunta && solicitud"
+  [visible]="mostrarModalJunta"
+  [modo]="modoJunta"
+  [solicitud]="solicitud"
+  [usuarioActual]="usuarioActual"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarModalJunta = false">
+</app-junta-entrega-dialog>
+
+<app-lanzamiento-cierre-dialog
+  *ngIf="mostrarModalLanzamiento && solicitud"
+  [visible]="mostrarModalLanzamiento"
+  [modo]="modoLanzamiento"
+  [solicitud]="solicitud"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarModalLanzamiento = false">
+</app-lanzamiento-cierre-dialog>

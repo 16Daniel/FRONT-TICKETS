@@ -44,6 +44,15 @@ export const DESARROLLOS_MAIN_ROUTES: Routes = [
       ),
   },
   {
+    path: 'cultura',
+    title: 'Cultura y Capacitación - Desarrollos TI',
+    canActivate: [permissionGuard('desarrollos.cultura.ver')],
+    loadComponent: () =>
+      import('./pages/cultura-desarrollos-page/cultura-desarrollos-page.component').then(
+        (m) => m.CulturaDesarrollosPageComponent
+      ),
+  },
+  {
     path: 'tableros',
     title: 'Tableros de Desarrollo',
     canActivate: [permissionGuard('desarrollos.tableros.ver')],

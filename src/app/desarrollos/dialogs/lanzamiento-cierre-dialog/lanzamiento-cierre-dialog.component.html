@@ -1,0 +1,121 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '38rem', maxWidth: '95vw' }"
+  [draggable]="false"
+  (onHide)="closeEvent.emit()">
+  <ng-template pTemplate="header">
+    <div class="d-flex align-items-center gap-2">
+      <i
+        class="bx text-danger fs-4"
+        [ngClass]="modo === 'CERRAR' ? 'bx-lock-alt' : 'bx-rocket'">
+      </i>
+      <div>
+        <h5 class="m-0 fw-bold">
+          {{
+            modo === 'PROGRAMAR'
+              ? 'Fijar Fecha de Lanzamiento — ' + (solicitud?.folio || '')
+              : modo === 'LANZAR'
+                ? 'Confirmar Lanzamiento — ' + (solicitud?.folio || '')
+                : 'Actualizar Inventario y Cerrar — ' + (solicitud?.folio || '')
+          }}
+        </h5>
+        <small class="text-muted">Jefatura de Sistemas y TI — Liberación y cierre formal</small>
+      </div>
+    </div>
+  </ng-template>
+
+  <div *ngIf="solicitud" class="d-flex flex-column gap-3 pt-1">
+    <div class="p-3 rounded-3 border bg-light">
+      <div class="fw-bold text-dark">{{ solicitud.titulo }}</div>
+      <div class="small text-muted mt-1" *ngIf="solicitud.lanzamiento?.fechaProgramada as fp">
+        Fecha acordada de lanzamiento: <strong>{{ fp | date:'dd/MM/yyyy' }}</strong>
+      </div>
+    </div>
+
+    <!-- MODO 1: PROGRAMAR LANZAMIENTO -->
+    <ng-container *ngIf="modo === 'PROGRAMAR'">
+      <div *ngIf="tieneCulturaPendiente" class="alert alert-warning small m-0">
+        <i class="bx bx-error me-1"></i>
+        Cultura aún tiene actividades pendientes de comunicación o capacitación. La fecha de lanzamiento solo se puede fijar cuando Cultura termine.
+      </div>
+
+      <div class="small text-muted">
+        Se acuerda entre Sistemas, la gerencia solicitante y Cultura.
+      </div>
+
+      <div>
+        <label class="form-label fw-bold small text-secondary">FECHA ACORDADA DE LANZAMIENTO *</label>
+        <input type="date" class="form-control" [(ngModel)]="fechaProgramadaStr" />
+      </div>
+
+      <div>
+        <label class="form-label fw-bold small text-secondary">ACUERDOS DE DESPLIEGUE (OPCIONAL)</label>
+        <textarea
+          class="form-control"
+          rows="2"
+          [(ngModel)]="notasAcuerdo"
+          placeholder="Ventana de despliegue, responsables o consideraciones..."></textarea>
+      </div>
+    </ng-container>
+
+    <!-- MODO 2: LANZAR -->
+    <ng-container *ngIf="modo === 'LANZAR'">
+      <div class="info-banner">
+        <i class="bx bx-rocket fs-4"></i>
+        <div class="small">
+          Al confirmar, la solicitud pasará a estatus <strong>Lanzado</strong>, quedando únicamente pendiente verificar/actualizar el inventario oficial de sistemas para cerrarla.
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- MODO 3: CERRAR CON INVENTARIO -->
+    <ng-container *ngIf="modo === 'CERRAR'">
+      <div class="check-card" [class.checked]="confirmaInventarioActualizado">
+        <div class="form-check m-0">
+          <input
+            id="chkInv"
+            type="checkbox"
+            class="form-check-input"
+            [(ngModel)]="confirmaInventarioActualizado" />
+          <label for="chkInv" class="form-check-label fw-bold small">
+            Confirmo que se actualizó/verificó el inventario oficial (Catálogo de Proyectos TI) para mantener al día los sistemas y evitar herramientas duplicadas. *
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label class="form-label fw-bold small text-secondary">NOTAS FINALES DE CIERRE (OPCIONAL)</label>
+        <textarea
+          class="form-control"
+          rows="2"
+          [(ngModel)]="notasCierre"
+          placeholder="Versión liberada, referencia de catálogo o notas finales..."></textarea>
+      </div>
+    </ng-container>
+
+    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+      <button type="button" class="btn btn-light border fw-semibold" [disabled]="guardando" (click)="closeEvent.emit()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn-danger fw-bold px-4"
+        [disabled]="
+          guardando ||
+          (modo === 'PROGRAMAR' && (!fechaProgramadaStr || tieneCulturaPendiente)) ||
+          (modo === 'CERRAR' && !confirmaInventarioActualizado)
+        "
+        (click)="confirmar()">
+        <i class="bx me-1" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : 'bx-check'"></i>
+        {{
+          modo === 'PROGRAMAR'
+            ? 'Programar lanzamiento'
+            : modo === 'LANZAR'
+              ? 'Marcar como Lanzado'
+              : 'Cerrar solicitud'
+        }}
+      </button>
+    </div>
+  </div>
+</p-dialog>

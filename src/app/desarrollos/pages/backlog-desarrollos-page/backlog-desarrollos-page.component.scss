@@ -227,20 +227,35 @@
   color: #334155;
 }
 
-.btn-detail {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  background: #ffffff;
-  color: #475569;
+.programador-avatars {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+}
 
-  &:hover {
-    background: #f1f5f9;
-    color: #0f172a;
+.programador-avatar-item {
+  display: inline-flex;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+
+  &:not(:first-child) {
+    margin-left: -8px;
   }
+}
+
+.programador-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 0.35rem;
+  margin-left: -6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 2px solid #ffffff;
 }

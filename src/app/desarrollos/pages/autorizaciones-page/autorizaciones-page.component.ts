@@ -14,6 +14,8 @@ import { Responsable } from '../../../usuarios/models/responsable.model';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { TablaSolicitudesComponent } from '../../components/tabla-solicitudes/tabla-solicitudes.component';
+import { esEstatusEnFilaDesarrollo } from '../../constants/estatus-solicitud.constants';
+import { AutorizarPlanDialogComponent } from '../../dialogs/autorizar-plan-dialog/autorizar-plan-dialog.component';
 import { DecisionDireccionDialogComponent } from '../../dialogs/decision-direccion-dialog/decision-direccion-dialog.component';
 import { SolicitudDetalleDialogComponent } from '../../dialogs/solicitud-detalle-dialog/solicitud-detalle-dialog.component';
 import { ProyectoDesarrollo } from '../../models/proyecto-desarrollo.model';
@@ -30,141 +32,11 @@ import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarro
     PageHeaderComponent,
     TablaSolicitudesComponent,
     DecisionDireccionDialogComponent,
+    AutorizarPlanDialogComponent,
     SolicitudDetalleDialogComponent,
   ],
-  template: `
-    <div class="dev-page-wrapper">
-      <div class="dev-container">
-        <app-page-header
-          subtitle="DIRECCIÓN GENERAL • DESARROLLOS TI"
-          title="Autorización de Iniciativas Mayores">
-        </app-page-header>
-
-        <div class="dev-kpi-grid mb-4">
-          <div class="kpi-card kpi-warning">
-            <div class="kpi-icon"><i class="bx bx-check-shield"></i></div>
-            <div class="kpi-meta">
-              <span class="kpi-label">Pendientes de evaluar</span>
-              <span class="kpi-value">{{ pendientes.length }}</span>
-            </div>
-          </div>
-
-          <div class="kpi-card kpi-info">
-            <div class="kpi-icon"><i class="bx bx-layer"></i></div>
-            <div class="kpi-meta">
-              <span class="kpi-label">Total evaluadas</span>
-              <span class="kpi-value">{{ autorizadas.length + descartadas.length }}</span>
-            </div>
-          </div>
-
-          <div class="kpi-card kpi-success">
-            <div class="kpi-icon"><i class="bx bx-check-double"></i></div>
-            <div class="kpi-meta">
-              <span class="kpi-label">Autorizadas por Dirección</span>
-              <span class="kpi-value">{{ autorizadas.length }}</span>
-            </div>
-          </div>
-
-          <div class="kpi-card kpi-danger">
-            <div class="kpi-icon"><i class="bx bx-block"></i></div>
-            <div class="kpi-meta">
-              <span class="kpi-label">Descartadas (Historial)</span>
-              <span class="kpi-value">{{ descartadas.length }}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="top-nav-row mb-4">
-          <div class="rw-segmented-control">
-            <button
-              type="button"
-              class="seg-btn"
-              [class.active]="tabActiva === 'PENDIENTES'"
-              (click)="tabActiva = 'PENDIENTES'">
-              <i class="bx bx-time-five"></i>
-              <span>Por Autorizar</span>
-              <span class="seg-badge">{{ pendientes.length }}</span>
-            </button>
-
-            <button
-              type="button"
-              class="seg-btn"
-              [class.active]="tabActiva === 'AUTORIZADAS'"
-              (click)="tabActiva = 'AUTORIZADAS'">
-              <i class="bx bx-check-circle"></i>
-              <span>Autorizadas</span>
-              <span class="seg-badge">{{ autorizadas.length }}</span>
-            </button>
-
-            <button
-              type="button"
-              class="seg-btn"
-              [class.active]="tabActiva === 'DESCARTADAS'"
-              (click)="tabActiva = 'DESCARTADAS'">
-              <i class="bx bx-x-circle"></i>
-              <span>Descartadas (Historial)</span>
-              <span class="seg-badge">{{ descartadas.length }}</span>
-            </button>
-          </div>
-
-          <div class="search-input-wrapper">
-            <i class="bx bx-search search-icon"></i>
-            <input
-              type="text"
-              class="rw-search-input bg-white"
-              [(ngModel)]="busqueda"
-              placeholder="Buscar iniciativa por folio, título o solicitante..." />
-          </div>
-        </div>
-
-        <app-tabla-solicitudes
-          [solicitudes]="solicitudesVisibles"
-          [proyectosMap]="proyectosMap"
-          [areasMap]="areasMap"
-          [tablerosMap]="tablerosMap"
-          [horasPorTableroMap]="horasPorTableroMap"
-          [puedeAutorizarDireccion]="true"
-          [puedeVerTableros]="puedeVerTableros"
-          mensajeVacio="No hay iniciativas mayores en esta bandeja."
-          (verDetalle)="abrirDetalle($event)"
-          (evaluarDireccion)="abrirEvaluacion($event)"
-          (abrirTablero)="navegarATablero($event)">
-        </app-tabla-solicitudes>
-      </div>
-    </div>
-
-    <app-decision-direccion-dialog
-      *ngIf="mostrarEvaluacion && solicitudActiva"
-      [visible]="mostrarEvaluacion"
-      [solicitud]="solicitudActiva"
-      [usuarioActual]="usuarioActual"
-      [responsableActual]="responsableActual"
-      (closeEvent)="mostrarEvaluacion = false">
-    </app-decision-direccion-dialog>
-
-    <app-solicitud-detalle-dialog
-      *ngIf="mostrarDetalle && solicitudActiva"
-      [visible]="mostrarDetalle"
-      [solicitud]="solicitudActiva"
-      [proyectosMap]="proyectosMap"
-      [areasMap]="areasMap"
-      [tablerosMap]="tablerosMap"
-      [horasPorTableroMap]="horasPorTableroMap"
-      [responsables]="responsablesTodos"
-      [responsableActual]="responsableActual"
-      [puedeAutorizarDireccion]="true"
-      [puedeGestionarBacklog]="puedeGestionarBacklog"
-      [puedeVerTableros]="puedeVerTableros"
-      (closeEvent)="mostrarDetalle = false"
-      (evaluarDireccionClick)="abrirEvaluacion($event)"
-      (abrirTableroClick)="navegarATablero($event)">
-    </app-solicitud-detalle-dialog>
-  `,
-  styles: [
-    `
-      @use '../../styles/desarrollos-shared.scss';
-    `,
-  ],
+  templateUrl: './autorizaciones-page.component.html',
+  styleUrl: './autorizaciones-page.component.scss',
 })
 export class AutorizacionesDireccionPageComponent implements OnInit, OnDestroy {
   private solicitudesService = inject(SolicitudesDesarrolloService);
@@ -189,10 +61,11 @@ export class AutorizacionesDireccionPageComponent implements OnInit, OnDestroy {
   horasPorTableroMap = new Map<string, number>();
   responsablesTodos: Responsable[] = [];
 
-  tabActiva: 'PENDIENTES' | 'AUTORIZADAS' | 'DESCARTADAS' = 'PENDIENTES';
+  tabActiva: 'INICIATIVAS' | 'PLANES' | 'AUTORIZADAS' | 'RECHAZADAS' = 'INICIATIVAS';
   busqueda = '';
 
   mostrarEvaluacion = false;
+  mostrarAutorizarPlan = false;
   mostrarDetalle = false;
   solicitudActivaId: string | null = null;
 
@@ -209,27 +82,52 @@ export class AutorizacionesDireccionPageComponent implements OnInit, OnDestroy {
     return this.solicitudesTodas.find((s) => s.id === this.solicitudActivaId) || null;
   }
 
-  get pendientes(): SolicitudDesarrollo[] {
+  get pendientesIniciativa(): SolicitudDesarrollo[] {
     return this.solicitudesTodas.filter(
       (s) => s.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION'
     );
   }
 
-  get autorizadas(): SolicitudDesarrollo[] {
-    return this.solicitudesTodas.filter((s) => s.decisionDireccion?.autorizada === true);
+  get pendientesPlan(): SolicitudDesarrollo[] {
+    return this.solicitudesTodas.filter(
+      (s) => s.estatus === 'PENDIENTE_AUTORIZAR_PLAN'
+    );
   }
 
-  get descartadas(): SolicitudDesarrollo[] {
-    return this.solicitudesTodas.filter((s) => s.estatus === 'DESCARTADA');
+  get autorizadas(): SolicitudDesarrollo[] {
+    return this.solicitudesTodas.filter(
+      (s) =>
+        s.decisionDireccion?.autorizada === true &&
+        s.estatus !== 'CANCELADA' &&
+        s.estatus !== 'PENDIENTE_AUTORIZAR_PLAN'
+    );
+  }
+
+  get rechazadasHistorial(): SolicitudDesarrollo[] {
+    return this.solicitudesTodas.filter(
+      (s) => s.estatus === 'DESCARTADA' || s.estatus === 'CANCELADA'
+    );
+  }
+
+  get colaActivaFila(): SolicitudDesarrollo[] {
+    return this.solicitudesTodas
+      .filter((s) => esEstatusEnFilaDesarrollo(s.estatus))
+      .sort((a, b) => {
+        const oa = typeof a.ordenBacklog === 'number' ? a.ordenBacklog : Number.MAX_SAFE_INTEGER;
+        const ob = typeof b.ordenBacklog === 'number' ? b.ordenBacklog : Number.MAX_SAFE_INTEGER;
+        return oa - ob;
+      });
   }
 
   get solicitudesVisibles(): SolicitudDesarrollo[] {
     const base =
-      this.tabActiva === 'PENDIENTES'
-        ? this.pendientes
-        : this.tabActiva === 'AUTORIZADAS'
-          ? this.autorizadas
-          : this.descartadas;
+      this.tabActiva === 'INICIATIVAS'
+        ? this.pendientesIniciativa
+        : this.tabActiva === 'PLANES'
+          ? this.pendientesPlan
+          : this.tabActiva === 'AUTORIZADAS'
+            ? this.autorizadas
+            : this.rechazadasHistorial;
 
     const q = this.busqueda.trim().toLowerCase();
     if (!q) return base;
@@ -250,9 +148,16 @@ export class AutorizacionesDireccionPageComponent implements OnInit, OnDestroy {
       this.responsableActual = null;
     }
 
+    let primeraCarga = true;
     this.subs.add(
       this.solicitudesService.solicitudes$.subscribe((lista) => {
         this.solicitudesTodas = lista;
+        if (primeraCarga && lista.length > 0) {
+          primeraCarga = false;
+          if (!this.pendientesIniciativa.length && this.pendientesPlan.length > 0) {
+            this.tabActiva = 'PLANES';
+          }
+        }
         this.cdr.detectChanges();
       })
     );
@@ -320,9 +225,18 @@ export class AutorizacionesDireccionPageComponent implements OnInit, OnDestroy {
     this.subs.unsubscribe();
   }
 
-  abrirEvaluacion(sol: SolicitudDesarrollo): void {
+  onEvaluarDireccion(sol: SolicitudDesarrollo): void {
     this.solicitudActivaId = sol.id || null;
-    this.mostrarEvaluacion = true;
+    if (sol.estatus === 'PENDIENTE_AUTORIZAR_PLAN') {
+      this.mostrarAutorizarPlan = true;
+    } else {
+      this.mostrarEvaluacion = true;
+    }
+  }
+
+  abrirAutorizarPlan(sol: SolicitudDesarrollo): void {
+    this.solicitudActivaId = sol.id || null;
+    this.mostrarAutorizarPlan = true;
   }
 
   abrirDetalle(sol: SolicitudDesarrollo): void {

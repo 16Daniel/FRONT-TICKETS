@@ -4,7 +4,7 @@ export const GRUPO_PERMISOS_DESARROLLOS: GrupoMenuPermiso = {
   idGrupo: 'desarrollos',
   tituloGrupo: 'Desarrollos TI',
   iconoGrupo: 'bx bx-code-block',
-  descripcionGrupo: 'Solicitudes, gestión TI, autorizaciones, backlog de autorizados, tableros y catálogo de proyectos',
+  descripcionGrupo: 'Solicitudes, gestión TI, autorizaciones, backlog, tableros, cultura y catálogo de proyectos',
   menus: [
     {
       idMenu: 'desarrollos_solicitudes',
@@ -33,6 +33,13 @@ export const GRUPO_PERMISOS_DESARROLLOS: GrupoMenuPermiso = {
       ruta: '/main/desarrollos/backlog',
       icono: 'bx bx-list-ol',
       permisoVista: 'desarrollos.backlog.ver',
+    },
+    {
+      idMenu: 'desarrollos_cultura',
+      titulo: 'Cultura y Capacitación',
+      ruta: '/main/desarrollos/cultura',
+      icono: 'bx bx-broadcast',
+      permisoVista: 'desarrollos.cultura.ver',
     },
     {
       idMenu: 'desarrollos_tableros',

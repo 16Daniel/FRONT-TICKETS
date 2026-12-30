@@ -14,14 +14,6 @@
         </div>
       </div>
 
-      <div class="kpi-card kpi-info">
-        <div class="kpi-icon"><i class="bx bx-check-shield"></i></div>
-        <div class="kpi-meta">
-          <span class="kpi-label">En Dirección (&gt; 8 h)</span>
-          <span class="kpi-value">{{ enDireccion.length }}</span>
-        </div>
-      </div>
-
       <div class="kpi-card kpi-admin">
         <div class="kpi-icon"><i class="bx bx-git-repo-forked"></i></div>
         <div class="kpi-meta">
@@ -30,17 +22,25 @@
         </div>
       </div>
 
-      <div class="kpi-card kpi-success">
-        <div class="kpi-icon"><i class="bx bx-check-double"></i></div>
+      <div class="kpi-card kpi-info">
+        <div class="kpi-icon"><i class="bx bx-code-block"></i></div>
         <div class="kpi-meta">
-          <span class="kpi-label">Autorizadas totales</span>
-          <span class="kpi-value">{{ autorizadasParaIntegrar.length }}</span>
+          <span class="kpi-label">En fila / ejecución</span>
+          <span class="kpi-value">{{ ejecucionEntrega.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-success">
+        <div class="kpi-icon"><i class="bx bx-rocket"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Lanzamiento y cierre</span>
+          <span class="kpi-value">{{ lanzamientoCierre.length }}</span>
         </div>
       </div>
     </div>
 
     <div class="top-nav-row mb-3">
-      <div class="rw-segmented-control">
+      <div class="rw-segmented-control flex-wrap">
         <button
           type="button"
           class="seg-btn"
@@ -54,11 +54,11 @@
         <button
           type="button"
           class="seg-btn"
-          [class.active]="embudoActivo === 'BACKLOG_AUTORIZADO'"
-          (click)="embudoActivo = 'BACKLOG_AUTORIZADO'">
-          <i class="bx bx-git-repo-forked"></i>
-          <span>Integración y Kick-off</span>
-          <span class="seg-badge">{{ autorizadasParaIntegrar.length }}</span>
+          [class.active]="embudoActivo === 'PLANEACION_KICKOFF'"
+          (click)="embudoActivo = 'PLANEACION_KICKOFF'">
+          <i class="bx bx-conversation"></i>
+          <span>Kick-off y Planeación</span>
+          <span class="seg-badge">{{ planeacionKickoff.length }}</span>
         </button>
 
         <button
@@ -74,11 +74,31 @@
         <button
           type="button"
           class="seg-btn"
-          [class.active]="embudoActivo === 'DESCARTADAS'"
-          (click)="embudoActivo = 'DESCARTADAS'">
-          <i class="bx bx-x-circle"></i>
-          <span>Descartadas</span>
-          <span class="seg-badge">{{ descartadas.length }}</span>
+          [class.active]="embudoActivo === 'EJECUCION_ENTREGA'"
+          (click)="embudoActivo = 'EJECUCION_ENTREGA'">
+          <i class="bx bx-code-alt"></i>
+          <span>Fila y Ejecución</span>
+          <span class="seg-badge">{{ ejecucionEntrega.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="embudoActivo === 'LANZAMIENTO_CIERRE'"
+          (click)="embudoActivo = 'LANZAMIENTO_CIERRE'">
+          <i class="bx bx-rocket"></i>
+          <span>Cultura y Lanzamiento</span>
+          <span class="seg-badge">{{ lanzamientoCierre.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="embudoActivo === 'FINALIZADAS'"
+          (click)="embudoActivo = 'FINALIZADAS'">
+          <i class="bx bx-archive"></i>
+          <span>Finalizadas</span>
+          <span class="seg-badge">{{ finalizadas.length }}</span>
         </button>
 
         <button
@@ -138,15 +158,10 @@
       [areasMap]="areasMap"
       [tablerosMap]="tablerosMap"
       [horasPorTableroMap]="horasPorTableroMap"
-      [puedeClasificar]="true"
-      [puedeAutorizarDireccion]="puedeAutorizarDireccion"
-      [puedeIntegrar]="true"
+      [responsables]="responsablesTodos"
       [puedeVerTableros]="puedeVerTableros"
       mensajeVacio="No hay solicitudes en esta etapa del embudo de Gestión TI."
       (verDetalle)="abrirDetalle($event)"
-      (clasificar)="abrirClasificar($event)"
-      (evaluarDireccion)="abrirEvaluacionDireccion($event)"
-      (integrarTablero)="abrirIntegracion($event)"
       (abrirTablero)="navegarATablero($event)">
     </app-tabla-solicitudes>
   </div>
@@ -170,6 +185,16 @@
   (closeEvent)="mostrarEvaluacionDir = false">
 </app-decision-direccion-dialog>
 
+<app-autorizar-plan-dialog
+  *ngIf="mostrarAutorizarPlan && solicitudActiva"
+  [visible]="mostrarAutorizarPlan"
+  [solicitud]="solicitudActiva"
+  [colaActiva]="colaActivaFila"
+  [usuarioActual]="usuarioActual"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarAutorizarPlan = false">
+</app-autorizar-plan-dialog>
+
 <app-integracion-tablero-dialog
   *ngIf="mostrarIntegracion && solicitudActiva"
   [visible]="mostrarIntegracion"
@@ -180,6 +205,18 @@
   [responsableActual]="responsableActual"
   (closeEvent)="mostrarIntegracion = false">
 </app-integracion-tablero-dialog>
+
+<app-plan-trabajo-dialog
+  *ngIf="mostrarPlanTrabajo && solicitudActiva"
+  [visible]="mostrarPlanTrabajo"
+  [solicitud]="solicitudActiva"
+  [tablero]="tableroSolicitudActiva"
+  [responsables]="responsablesTodos"
+  [usuarioActual]="usuarioActual"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarPlanTrabajo = false"
+  (abrirTableroClick)="navegarATablero($event)">
+</app-plan-trabajo-dialog>
 
 <app-solicitud-detalle-dialog
   *ngIf="mostrarDetalle && solicitudActiva"
@@ -194,10 +231,13 @@
   [puedeClasificar]="true"
   [puedeAutorizarDireccion]="puedeAutorizarDireccion"
   [puedeGestionarBacklog]="true"
+  [puedeGestionarCultura]="puedeGestionarCultura"
   [puedeVerTableros]="puedeVerTableros"
   (closeEvent)="mostrarDetalle = false"
   (clasificarClick)="abrirClasificar($event)"
   (evaluarDireccionClick)="abrirEvaluacionDireccion($event)"
+  (autorizarPlanClick)="abrirAutorizarPlan($event)"
   (integrarTableroClick)="abrirIntegracion($event)"
+  (registrarCulturaClick)="irACultura()"
   (abrirTableroClick)="navegarATablero($event)">
 </app-solicitud-detalle-dialog>

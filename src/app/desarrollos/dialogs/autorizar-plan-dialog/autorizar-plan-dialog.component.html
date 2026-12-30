@@ -1,0 +1,171 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '56rem', maxWidth: '96vw' }"
+  [draggable]="false"
+  (onHide)="closeEvent.emit()">
+  <ng-template pTemplate="header">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bx bx-calendar-check text-danger fs-4"></i>
+      <div>
+        <h5 class="m-0 fw-bold">Autorizar Plan de Trabajo y Asignar Fila — {{ solicitud?.folio }}</h5>
+        <small class="text-muted">Dirección General — Con la fila a la vista, colocar al inicio, en medio o al final</small>
+      </div>
+    </div>
+  </ng-template>
+
+  <div *ngIf="solicitud as sol" class="d-flex flex-column gap-3 pt-1">
+    <!-- Resumen del Plan de Trabajo -->
+    <div class="plan-review-card" *ngIf="sol.planTrabajo as plan">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+        <div>
+          <div class="fw-bold text-dark fs-6">{{ sol.titulo }}</div>
+          <small class="text-muted">
+            Solicitante: {{ sol.nombreSolicitante }} • Reunión semanal:
+            <strong>{{ plan.diaReunionSemanal }} {{ plan.horaReunionSemanal }}</strong>
+          </small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-primary fs-6">{{ plan.totalHorasEstimadas }} h estimadas</span>
+          <span class="badge bg-dark">
+            {{ (plan.fechaInicioEstimada | date:'dd/MM/yy') || '—' }} → {{ (plan.fechaFinEstimada | date:'dd/MM/yy') || '—' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="table-responsive mb-2" *ngIf="plan.entregables?.length">
+        <table class="mini-plan-table">
+          <thead>
+            <tr>
+              <th>Entregable / Tarea</th>
+              <th>Responsable</th>
+              <th>Inicio</th>
+              <th>Límite</th>
+              <th class="text-end">Horas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let e of plan.entregables">
+              <td class="fw-semibold">{{ e.titulo }}</td>
+              <td>{{ e.responsable }}</td>
+              <td>{{ (e.fechaInicio | date:'dd/MM/yy') || '—' }}</td>
+              <td>{{ (e.fechaLimite | date:'dd/MM/yy') || '—' }}</td>
+              <td class="text-end fw-bold">{{ e.horasEstimadas }} h</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="row g-2 small" *ngIf="plan.actividadesComunicacion || plan.actividadesCapacitacion || plan.notasPlan">
+        <div class="col-md-6" *ngIf="plan.actividadesComunicacion">
+          <strong class="text-secondary">Comunicación (Cultura):</strong> {{ plan.actividadesComunicacion }}
+        </div>
+        <div class="col-md-6" *ngIf="plan.actividadesCapacitacion">
+          <strong class="text-secondary">Capacitación (Cultura):</strong> {{ plan.actividadesCapacitacion }}
+        </div>
+        <div class="col-12" *ngIf="plan.notasPlan">
+          <strong class="text-secondary">Notas del plan:</strong> {{ plan.notasPlan }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Decisión Dirección -->
+    <div>
+      <label class="form-label fw-bold small text-secondary">DECISIÓN SOBRE EL PLAN DE TRABAJO *</label>
+      <div class="decision-grid">
+        <button
+          type="button"
+          class="dec-btn dec-approve"
+          [class.active]="autorizado"
+          (click)="autorizado = true">
+          <i class="bx bx-check-circle fs-5"></i>
+          <span>Autorizar plan y asignar fila</span>
+        </button>
+        <button
+          type="button"
+          class="dec-btn dec-reject"
+          [class.active]="!autorizado"
+          (click)="autorizado = false">
+          <i class="bx bx-x-circle fs-5"></i>
+          <span>No autorizar (Cancelar solicitud)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Fila actual a la vista -->
+    <div *ngIf="autorizado" class="queue-box">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+        <span class="fw-bold small text-secondary">
+          <i class="bx bx-list-ol me-1 text-danger"></i>
+          ASIGNAR LUGAR EN LA FILA ({{ colaSinActual.length }} iniciativa(s) actualmente en fila)
+        </span>
+        <div class="d-flex gap-1">
+          <button type="button" class="quick-pos-btn" (click)="colocarRapido('INICIO')">Al inicio (#1)</button>
+          <button type="button" class="quick-pos-btn" (click)="colocarRapido('MEDIO')">En medio</button>
+          <button type="button" class="quick-pos-btn" (click)="colocarRapido('FINAL')">
+            Al final (#{{ colaSinActual.length + 1 }})
+          </button>
+        </div>
+      </div>
+
+      <p-dropdown
+        [options]="opcionesPosicion"
+        [(ngModel)]="posicionSeleccionada"
+        optionLabel="label"
+        optionValue="value"
+        appendTo="body"
+        [style]="{ width: '100%' }">
+      </p-dropdown>
+
+      <div class="queue-preview mt-2" *ngIf="colaSinActual.length">
+        <div class="small fw-semibold text-muted mb-1">Fila actual a la vista:</div>
+        <div class="queue-list">
+          <div class="queue-item" *ngFor="let item of colaSinActual; let idx = index">
+            <span class="q-rank">#{{ idx + 1 }}</span>
+            <span class="q-folio">{{ item.folio }}</span>
+            <span class="text-truncate flex-grow-1 fw-semibold">{{ item.titulo }}</span>
+            <app-estatus-solicitud-badge [estatus]="item.estatus"></app-estatus-solicitud-badge>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Motivo de cancelación -->
+    <div *ngIf="!autorizado">
+      <label class="form-label fw-bold small text-danger">MOTIVO DE LA CANCELACIÓN *</label>
+      <textarea
+        class="form-control border-danger"
+        rows="3"
+        [(ngModel)]="motivoCancelacion"
+        placeholder="Indica el motivo por el cual se cancela el plan de trabajo..."></textarea>
+    </div>
+
+    <div>
+      <label class="form-label fw-bold small text-secondary">COMENTARIOS ADICIONALES (OPCIONAL)</label>
+      <textarea
+        class="form-control"
+        rows="2"
+        [(ngModel)]="comentarios"
+        placeholder="Indicaciones para Sistemas y TI o la gerencia solicitante..."></textarea>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+      <button
+        type="button"
+        class="btn btn-light border fw-semibold"
+        [disabled]="guardando"
+        (click)="closeEvent.emit()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn fw-bold px-4"
+        [ngClass]="autorizado ? 'btn-success' : 'btn-danger'"
+        [disabled]="guardando || (!autorizado && !motivoCancelacion.trim())"
+        (click)="confirmar()">
+        <i class="bx me-1" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : (autorizado ? 'bx-check' : 'bx-block')"></i>
+        {{ autorizado ? 'Autorizar y colocar en #' + posicionSeleccionada : 'Confirmar cancelación' }}
+      </button>
+    </div>
+  </div>
+</p-dialog>

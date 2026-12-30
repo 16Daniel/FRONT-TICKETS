@@ -19,12 +19,18 @@ import { Responsable } from '../../../usuarios/models/responsable.model';
 import { ResponsablesService } from '../../../usuarios/services/responsables.service';
 import { Usuario } from '../../../usuarios/models/usuario.model';
 import { TablaSolicitudesComponent } from '../../components/tabla-solicitudes/tabla-solicitudes.component';
+import { AutorizarPlanDialogComponent } from '../../dialogs/autorizar-plan-dialog/autorizar-plan-dialog.component';
 import { ClasificarSolicitudDialogComponent } from '../../dialogs/clasificar-solicitud-dialog/clasificar-solicitud-dialog.component';
 import { DecisionDireccionDialogComponent } from '../../dialogs/decision-direccion-dialog/decision-direccion-dialog.component';
 import { IntegracionTableroDialogComponent } from '../../dialogs/integracion-tablero-dialog/integracion-tablero-dialog.component';
+import { JuntaEntregaDialogComponent } from '../../dialogs/junta-entrega-dialog/junta-entrega-dialog.component';
 import { NuevaSolicitudDialogComponent } from '../../dialogs/nueva-solicitud-dialog/nueva-solicitud-dialog.component';
+import { PlanTrabajoDialogComponent } from '../../dialogs/plan-trabajo-dialog/plan-trabajo-dialog.component';
 import { SolicitudDetalleDialogComponent } from '../../dialogs/solicitud-detalle-dialog/solicitud-detalle-dialog.component';
-import { CATALOGO_ESTATUS_SOLICITUD } from '../../constants/estatus-solicitud.constants';
+import {
+  CATALOGO_ESTATUS_SOLICITUD,
+  esEstatusEnFilaDesarrollo,
+} from '../../constants/estatus-solicitud.constants';
 import { ProyectoDesarrollo } from '../../models/proyecto-desarrollo.model';
 import { SolicitudDesarrollo } from '../../models/solicitud-desarrollo.model';
 import { ProyectosDesarrolloService } from '../../services/proyectos-desarrollo.service';
@@ -44,7 +50,10 @@ import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarro
     SolicitudDetalleDialogComponent,
     ClasificarSolicitudDialogComponent,
     DecisionDireccionDialogComponent,
+    AutorizarPlanDialogComponent,
     IntegracionTableroDialogComponent,
+    PlanTrabajoDialogComponent,
+    JuntaEntregaDialogComponent,
     CrearTicketDialogComponent,
   ],
   providers: [MessageService],
@@ -95,7 +104,7 @@ import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarro
           <div class="kpi-card kpi-warning">
             <div class="kpi-icon"><i class="bx bx-time-five"></i></div>
             <div class="kpi-meta">
-              <span class="kpi-label">En evaluación / clasificación</span>
+              <span class="kpi-label">En evaluación / autorización</span>
               <span class="kpi-value">{{ kpis.enEvaluacion }}</span>
             </div>
           </div>
@@ -103,7 +112,7 @@ import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarro
           <div class="kpi-card kpi-success">
             <div class="kpi-icon"><i class="bx bx-rocket"></i></div>
             <div class="kpi-meta">
-              <span class="kpi-label">Autorizadas</span>
+              <span class="kpi-label">Autorizadas / En curso o cerradas</span>
               <span class="kpi-value">{{ kpis.autorizadas }}</span>
             </div>
           </div>
@@ -111,7 +120,7 @@ import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarro
           <div class="kpi-card kpi-danger">
             <div class="kpi-icon"><i class="bx bx-x-circle"></i></div>
             <div class="kpi-meta">
-              <span class="kpi-label">Descartadas</span>
+              <span class="kpi-label">Descartadas / Canceladas</span>
               <span class="kpi-value">{{ kpis.descartadas }}</span>
             </div>
           </div>
@@ -162,15 +171,10 @@ import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarro
           [areasMap]="areasMap"
           [tablerosMap]="tablerosMap"
           [horasPorTableroMap]="horasPorTableroMap"
-          [puedeClasificar]="puedeGestionarBacklog"
-          [puedeAutorizarDireccion]="puedeAutorizarDireccion"
-          [puedeIntegrar]="puedeGestionarBacklog"
+          [responsables]="responsablesTodos"
           [puedeVerTableros]="puedeVerTableros"
           mensajeVacio="Aún no hay solicitudes registradas en esta bandeja."
           (verDetalle)="abrirDetalle($event)"
-          (clasificar)="abrirClasificar($event)"
-          (evaluarDireccion)="abrirDecisionDireccion($event)"
-          (integrarTablero)="abrirIntegracion($event)"
           (abrirTablero)="navegarATablero($event)">
         </app-tabla-solicitudes>
       </div>
@@ -199,11 +203,14 @@ import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarro
       [puedeClasificar]="puedeGestionarBacklog"
       [puedeAutorizarDireccion]="puedeAutorizarDireccion"
       [puedeGestionarBacklog]="puedeGestionarBacklog"
+      [puedeGestionarCultura]="puedeGestionarCultura"
       [puedeVerTableros]="puedeVerTableros"
       (closeEvent)="mostrarDetalle = false"
       (clasificarClick)="abrirClasificar($event)"
       (evaluarDireccionClick)="abrirDecisionDireccion($event)"
+      (autorizarPlanClick)="abrirAutorizarPlan($event)"
       (integrarTableroClick)="abrirIntegracion($event)"
+      (registrarCulturaClick)="irACultura()"
       (abrirTableroClick)="navegarATablero($event)">
     </app-solicitud-detalle-dialog>
 
@@ -225,6 +232,16 @@ import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarro
       (closeEvent)="mostrarDecisionDir = false">
     </app-decision-direccion-dialog>
 
+    <app-autorizar-plan-dialog
+      *ngIf="mostrarAutorizarPlan && solicitudActiva"
+      [visible]="mostrarAutorizarPlan"
+      [solicitud]="solicitudActiva"
+      [colaActiva]="colaActivaFila"
+      [usuarioActual]="usuarioActual"
+      [responsableActual]="responsableActual"
+      (closeEvent)="mostrarAutorizarPlan = false">
+    </app-autorizar-plan-dialog>
+
     <app-integracion-tablero-dialog
       *ngIf="mostrarIntegracion && solicitudActiva"
       [visible]="mostrarIntegracion"
@@ -235,6 +252,28 @@ import { SolicitudesDesarrolloService } from '../../services/solicitudes-desarro
       [responsableActual]="responsableActual"
       (closeEvent)="mostrarIntegracion = false">
     </app-integracion-tablero-dialog>
+
+    <app-plan-trabajo-dialog
+      *ngIf="mostrarPlanTrabajo && solicitudActiva"
+      [visible]="mostrarPlanTrabajo"
+      [solicitud]="solicitudActiva"
+      [tablero]="tableroSolicitudActiva"
+      [responsables]="responsablesTodos"
+      [usuarioActual]="usuarioActual"
+      [responsableActual]="responsableActual"
+      (closeEvent)="mostrarPlanTrabajo = false"
+      (abrirTableroClick)="navegarATablero($event)">
+    </app-plan-trabajo-dialog>
+
+    <app-junta-entrega-dialog
+      *ngIf="mostrarEvaluarEntrega && solicitudActiva"
+      [visible]="mostrarEvaluarEntrega"
+      modo="EVALUAR"
+      [solicitud]="solicitudActiva"
+      [usuarioActual]="usuarioActual"
+      [responsableActual]="responsableActual"
+      (closeEvent)="mostrarEvaluarEntrega = false">
+    </app-junta-entrega-dialog>
 
     <app-crear-ticket-dialog
       *ngIf="mostrarModalTicket"
@@ -295,7 +334,10 @@ export class SolicitudesDesarrolloPageComponent implements OnInit, OnDestroy {
   mostrarDetalle = false;
   mostrarClasificar = false;
   mostrarDecisionDir = false;
+  mostrarAutorizarPlan = false;
   mostrarIntegracion = false;
+  mostrarPlanTrabajo = false;
+  mostrarEvaluarEntrega = false;
   solicitudActivaId: string | null = null;
 
   get puedeGestionarBacklog(): boolean {
@@ -304,6 +346,10 @@ export class SolicitudesDesarrolloPageComponent implements OnInit, OnDestroy {
 
   get puedeAutorizarDireccion(): boolean {
     return this.accessControl.can('desarrollos.autorizaciones.ver');
+  }
+
+  get puedeGestionarCultura(): boolean {
+    return this.accessControl.can('desarrollos.cultura.ver');
   }
 
   get puedeVerTableros(): boolean {
@@ -317,6 +363,21 @@ export class SolicitudesDesarrolloPageComponent implements OnInit, OnDestroy {
   get solicitudActiva(): SolicitudDesarrollo | null {
     if (!this.solicitudActivaId) return null;
     return this.solicitudesTodas.find((s) => s.id === this.solicitudActivaId) || null;
+  }
+
+  get tableroSolicitudActiva(): Tablero | undefined {
+    const idTab = this.solicitudActiva?.idTableroDestino;
+    return idTab ? this.tablerosMap.get(idTab) : undefined;
+  }
+
+  get colaActivaFila(): SolicitudDesarrollo[] {
+    return this.solicitudesTodas
+      .filter((s) => esEstatusEnFilaDesarrollo(s.estatus))
+      .sort((a, b) => {
+        const oa = typeof a.ordenBacklog === 'number' ? a.ordenBacklog : Number.MAX_SAFE_INTEGER;
+        const ob = typeof b.ordenBacklog === 'number' ? b.ordenBacklog : Number.MAX_SAFE_INTEGER;
+        return oa - ob;
+      });
   }
 
   get solicitudesPorAlcance(): SolicitudDesarrollo[] {
@@ -359,19 +420,20 @@ export class SolicitudesDesarrolloPageComponent implements OnInit, OnDestroy {
 
   get kpis() {
     const base = this.solicitudesPorAlcance;
+    const enEvaluacion = base.filter(
+      (s) =>
+        s.estatus === 'PENDIENTE_CLASIFICACION' ||
+        s.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION' ||
+        s.estatus === 'PENDIENTE_AUTORIZAR_PLAN'
+    ).length;
+    const descartadas = base.filter(
+      (s) => s.estatus === 'DESCARTADA' || s.estatus === 'CANCELADA'
+    ).length;
     return {
       total: base.length,
-      enEvaluacion: base.filter(
-        (s) =>
-          s.estatus === 'PENDIENTE_CLASIFICACION' ||
-          s.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION'
-      ).length,
-      autorizadas: base.filter(
-        (s) =>
-          s.estatus === 'AUTORIZADA_AJUSTE_MENOR' ||
-          s.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF'
-      ).length,
-      descartadas: base.filter((s) => s.estatus === 'DESCARTADA').length,
+      enEvaluacion,
+      autorizadas: Math.max(0, base.length - enEvaluacion - descartadas),
+      descartadas,
     };
   }
 
@@ -509,7 +571,16 @@ export class SolicitudesDesarrolloPageComponent implements OnInit, OnDestroy {
 
   abrirDecisionDireccion(sol: SolicitudDesarrollo): void {
     this.solicitudActivaId = sol.id || null;
-    this.mostrarDecisionDir = true;
+    if (sol.estatus === 'PENDIENTE_AUTORIZAR_PLAN') {
+      this.mostrarAutorizarPlan = true;
+    } else {
+      this.mostrarDecisionDir = true;
+    }
+  }
+
+  abrirAutorizarPlan(sol: SolicitudDesarrollo): void {
+    this.solicitudActivaId = sol.id || null;
+    this.mostrarAutorizarPlan = true;
   }
 
   abrirIntegracion(sol: SolicitudDesarrollo): void {
@@ -517,9 +588,26 @@ export class SolicitudesDesarrolloPageComponent implements OnInit, OnDestroy {
     this.mostrarIntegracion = true;
   }
 
+  abrirPlanTrabajo(sol: SolicitudDesarrollo): void {
+    this.solicitudActivaId = sol.id || null;
+    this.mostrarPlanTrabajo = true;
+  }
+
+  abrirEvaluarEntrega(sol: SolicitudDesarrollo): void {
+    this.solicitudActivaId = sol.id || null;
+    this.mostrarEvaluarEntrega = true;
+  }
+
+  irACultura(): void {
+    if (!this.puedeGestionarCultura) return;
+    this.mostrarDetalle = false;
+    this.router.navigate(['/main/desarrollos/cultura']);
+  }
+
   navegarATablero(idTablero: string): void {
     if (!idTablero || !this.puedeVerTableros) return;
     this.mostrarDetalle = false;
+    this.mostrarPlanTrabajo = false;
     this.router.navigate(['/main/desarrollos/tableros', idTablero]);
   }
 }

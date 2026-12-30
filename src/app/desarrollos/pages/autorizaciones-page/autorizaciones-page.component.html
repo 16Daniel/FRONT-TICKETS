@@ -1,0 +1,146 @@
+<div class="dev-page-wrapper">
+  <div class="dev-container">
+    <app-page-header
+      subtitle="DIRECCIÓN GENERAL • DESARROLLOS TI"
+      title="Autorización de Iniciativas y Planes de Trabajo">
+    </app-page-header>
+
+    <div class="dev-kpi-grid mb-4">
+      <div class="kpi-card kpi-warning">
+        <div class="kpi-icon"><i class="bx bx-check-shield"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Iniciativas por evaluar</span>
+          <span class="kpi-value">{{ pendientesIniciativa.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-info">
+        <div class="kpi-icon"><i class="bx bx-calendar-check"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Planes por autorizar</span>
+          <span class="kpi-value">{{ pendientesPlan.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-success">
+        <div class="kpi-icon"><i class="bx bx-check-double"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Iniciativas autorizadas</span>
+          <span class="kpi-value">{{ autorizadas.length }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-danger">
+        <div class="kpi-icon"><i class="bx bx-block"></i></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Descartadas / Canceladas</span>
+          <span class="kpi-value">{{ rechazadasHistorial.length }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-nav-row mb-4">
+      <div class="rw-segmented-control">
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="tabActiva === 'INICIATIVAS'"
+          (click)="tabActiva = 'INICIATIVAS'">
+          <i class="bx bx-bulb"></i>
+          <span>Iniciativas (&gt; 8 h)</span>
+          <span class="seg-badge">{{ pendientesIniciativa.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="tabActiva === 'PLANES'"
+          (click)="tabActiva = 'PLANES'">
+          <i class="bx bx-calendar-check"></i>
+          <span>Planes por Autorizar</span>
+          <span class="seg-badge">{{ pendientesPlan.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="tabActiva === 'AUTORIZADAS'"
+          (click)="tabActiva = 'AUTORIZADAS'">
+          <i class="bx bx-check-circle"></i>
+          <span>Autorizadas</span>
+          <span class="seg-badge">{{ autorizadas.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="tabActiva === 'RECHAZADAS'"
+          (click)="tabActiva = 'RECHAZADAS'">
+          <i class="bx bx-x-circle"></i>
+          <span>Descartadas / Canceladas</span>
+          <span class="seg-badge">{{ rechazadasHistorial.length }}</span>
+        </button>
+      </div>
+
+      <div class="search-input-wrapper">
+        <i class="bx bx-search search-icon"></i>
+        <input
+          type="text"
+          class="rw-search-input bg-white"
+          [(ngModel)]="busqueda"
+          placeholder="Buscar por folio, título o solicitante..." />
+      </div>
+    </div>
+
+    <app-tabla-solicitudes
+      [solicitudes]="solicitudesVisibles"
+      [proyectosMap]="proyectosMap"
+      [areasMap]="areasMap"
+      [tablerosMap]="tablerosMap"
+      [horasPorTableroMap]="horasPorTableroMap"
+      [responsables]="responsablesTodos"
+      [puedeVerTableros]="puedeVerTableros"
+      mensajeVacio="No hay solicitudes pendientes en esta bandeja de Dirección General."
+      (verDetalle)="abrirDetalle($event)"
+      (abrirTablero)="navegarATablero($event)">
+    </app-tabla-solicitudes>
+  </div>
+</div>
+
+<app-decision-direccion-dialog
+  *ngIf="mostrarEvaluacion && solicitudActiva"
+  [visible]="mostrarEvaluacion"
+  [solicitud]="solicitudActiva"
+  [usuarioActual]="usuarioActual"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarEvaluacion = false">
+</app-decision-direccion-dialog>
+
+<app-autorizar-plan-dialog
+  *ngIf="mostrarAutorizarPlan && solicitudActiva"
+  [visible]="mostrarAutorizarPlan"
+  [solicitud]="solicitudActiva"
+  [colaActiva]="colaActivaFila"
+  [usuarioActual]="usuarioActual"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarAutorizarPlan = false">
+</app-autorizar-plan-dialog>
+
+<app-solicitud-detalle-dialog
+  *ngIf="mostrarDetalle && solicitudActiva"
+  [visible]="mostrarDetalle"
+  [solicitud]="solicitudActiva"
+  [proyectosMap]="proyectosMap"
+  [areasMap]="areasMap"
+  [tablerosMap]="tablerosMap"
+  [horasPorTableroMap]="horasPorTableroMap"
+  [responsables]="responsablesTodos"
+  [responsableActual]="responsableActual"
+  [puedeAutorizarDireccion]="true"
+  [puedeGestionarBacklog]="puedeGestionarBacklog"
+  [puedeVerTableros]="puedeVerTableros"
+  (closeEvent)="mostrarDetalle = false"
+  (evaluarDireccionClick)="onEvaluarDireccion($event)"
+  (autorizarPlanClick)="abrirAutorizarPlan($event)"
+  (abrirTableroClick)="navegarATablero($event)">
+</app-solicitud-detalle-dialog>

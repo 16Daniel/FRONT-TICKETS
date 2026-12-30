@@ -1,39 +1,61 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+} from '@angular/core';
+import { AvatarModule } from 'ngx-avatars';
 import { TooltipModule } from 'primeng/tooltip';
 import { Tablero } from '../../../tareas/models/tablero.model';
+import { Responsable } from '../../../usuarios/models/responsable.model';
+import { ResponsablesService } from '../../../usuarios/services/responsables.service';
 import { obtenerEtiquetaTipoSolicitud } from '../../constants/tipo-solicitud-desarrollo.type';
 import { ProyectoDesarrollo } from '../../models/proyecto-desarrollo.model';
 import { SolicitudDesarrollo } from '../../models/solicitud-desarrollo.model';
+import {
+  obtenerNombresRestantesProgramadores,
+  obtenerProgramadoresDeTablero,
+} from '../../utils/programadores-tablero.util';
 import { EstatusSolicitudBadgeComponent } from '../estatus-solicitud-badge/estatus-solicitud-badge.component';
 
 @Component({
   selector: 'app-tabla-solicitudes',
   standalone: true,
-  imports: [CommonModule, TooltipModule, EstatusSolicitudBadgeComponent],
+  imports: [CommonModule, AvatarModule, TooltipModule, EstatusSolicitudBadgeComponent],
   templateUrl: './tabla-solicitudes.component.html',
   styleUrl: './tabla-solicitudes.component.scss',
 })
-export class TablaSolicitudesComponent {
+export class TablaSolicitudesComponent implements OnChanges {
   @Input() solicitudes: SolicitudDesarrollo[] = [];
   @Input() proyectosMap = new Map<string, ProyectoDesarrollo>();
   @Input() areasMap = new Map<string, string>();
   @Input() tablerosMap = new Map<string, Tablero>();
   @Input() horasPorTableroMap = new Map<string, number>();
+  @Input() responsables: Responsable[] = [];
 
-  @Input() puedeClasificar = false;
-  @Input() puedeAutorizarDireccion = false;
-  @Input() puedeIntegrar = false;
   @Input() puedeVerTableros = false;
   @Input() mensajeVacio = 'No hay solicitudes que coincidan con los filtros seleccionados.';
 
   @Output() verDetalle = new EventEmitter<SolicitudDesarrollo>();
-  @Output() clasificar = new EventEmitter<SolicitudDesarrollo>();
-  @Output() evaluarDireccion = new EventEmitter<SolicitudDesarrollo>();
-  @Output() integrarTablero = new EventEmitter<SolicitudDesarrollo>();
   @Output() abrirTablero = new EventEmitter<string>();
 
+  private responsablesService = inject(ResponsablesService);
+  private responsablesMap = new Map<string, Responsable>();
+
   readonly obtenerEtiquetaTipo = obtenerEtiquetaTipoSolicitud;
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['responsables']) {
+      this.responsablesMap.clear();
+      (this.responsables || []).forEach((r) => {
+        if (r.id) this.responsablesMap.set(r.id, r);
+      });
+    }
+  }
 
   obtenerNombreProyecto(sol: SolicitudDesarrollo): {
     nombre: string;
@@ -81,28 +103,25 @@ export class TablaSolicitudesComponent {
     return this.horasPorTableroMap.get(idTablero) || 0;
   }
 
-  onClasificar(sol: SolicitudDesarrollo, event: Event): void {
-    event.stopPropagation();
-    this.clasificar.emit(sol);
+  obtenerProgramadoresResponsables(sol: SolicitudDesarrollo): Responsable[] {
+    return obtenerProgramadoresDeTablero(this.obtenerTablero(sol), this.obtenerMapaResponsables());
   }
 
-  onEvaluar(sol: SolicitudDesarrollo, event: Event): void {
-    event.stopPropagation();
-    this.evaluarDireccion.emit(sol);
+  obtenerNombresRestantes(programadores: Responsable[]): string {
+    return obtenerNombresRestantesProgramadores(programadores);
   }
 
-  onIntegrar(sol: SolicitudDesarrollo, event: Event): void {
-    event.stopPropagation();
-    this.integrarTablero.emit(sol);
+  private obtenerMapaResponsables(): Map<string, Responsable> {
+    if (this.responsablesMap.size > 0) return this.responsablesMap;
+    const fallback = new Map<string, Responsable>();
+    (this.responsablesService.responsables || []).forEach((r) => {
+      if (r.id) fallback.set(r.id, r);
+    });
+    return fallback;
   }
 
   onAbrirTablero(idTablero: string | undefined, event: Event): void {
     event.stopPropagation();
     if (idTablero) this.abrirTablero.emit(idTablero);
-  }
-
-  onVerDetalle(sol: SolicitudDesarrollo, event: Event): void {
-    event.stopPropagation();
-    this.verDetalle.emit(sol);
   }
 }

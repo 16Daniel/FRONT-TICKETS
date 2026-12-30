@@ -1,0 +1,151 @@
+<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '42rem', maxWidth: '95vw' }"
+  [draggable]="false"
+  (onHide)="closeEvent.emit()">
+  <ng-template pTemplate="header">
+    <div class="d-flex align-items-center gap-2">
+      <i
+        class="bx text-danger fs-4"
+        [ngClass]="modo === 'AGENDAR' ? 'bx-calendar-event' : 'bx-badge-check'">
+      </i>
+      <div>
+        <h5 class="m-0 fw-bold">
+          {{
+            modo === 'AGENDAR'
+              ? (esReagendar ? 'Reagendar Junta de Cierre — ' : 'Agendar Junta de Cierre y Entrega — ') + (solicitud?.folio || '')
+              : 'Evaluación de Entrega y Conformidad — ' + (solicitud?.folio || '')
+          }}
+        </h5>
+        <small class="text-muted">
+          {{
+            modo === 'AGENDAR'
+              ? 'Jefatura de Sistemas y TI — Entrega formal con la gerencia solicitante'
+              : 'Gerencia solicitante — Probar contra criterios de aceptación'
+          }}
+        </small>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- MODO A: AGENDAR / REAGENDAR JUNTA (TI) -->
+  <div *ngIf="solicitud && modo === 'AGENDAR'" class="d-flex flex-column gap-3 pt-1">
+    <div class="p-3 rounded-3 border bg-light">
+      <div class="fw-bold text-dark">{{ solicitud.titulo }}</div>
+      <div class="small text-danger mt-1" *ngIf="solicitud.juntaEntrega?.ultimoMotivoRechazo as hallazgos">
+        <strong>Últimos hallazgos corregidos (Vuelta #{{ solicitud.vueltasCorreccion }}):</strong>
+        {{ hallazgos }}
+      </div>
+    </div>
+
+    <div>
+      <label class="form-label fw-bold small text-secondary">FECHA Y HORA DE LA JUNTA DE CIERRE *</label>
+      <input type="datetime-local" class="form-control" [(ngModel)]="fechaHoraStr" />
+    </div>
+
+    <div>
+      <label class="form-label fw-bold small text-secondary">ENLACE / NOTAS DE LA CONVOCATORIA (OPCIONAL)</label>
+      <textarea
+        class="form-control"
+        rows="3"
+        [(ngModel)]="notasAgenda"
+        placeholder="Liga de reunión, ambiente de pruebas o participantes convocados..."></textarea>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+      <button type="button" class="btn btn-light border fw-semibold" [disabled]="guardando" (click)="closeEvent.emit()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn-danger fw-bold px-4"
+        [disabled]="guardando || !fechaHoraStr"
+        (click)="confirmarAgenda()">
+        <i class="bx me-1" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : 'bx-calendar-check'"></i>
+        {{ esReagendar ? 'Guardar reagenda' : 'Agendar junta de entrega' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- MODO B: EVALUAR ENTREGA Y FIRMAR CONFORMIDAD (GERENCIA SOLICITANTE) -->
+  <div *ngIf="solicitud && modo === 'EVALUAR'" class="d-flex flex-column gap-3 pt-1">
+    <div class="criterio-alert">
+      <i class="bx bx-info-circle fs-5"></i>
+      <div class="small">
+        <strong>Regla de la junta de cierre:</strong> se prueba contra los criterios de aceptación acordados.
+        Las <strong>ideas nuevas no detienen la aceptación</strong>; se registran por separado como una nueva solicitud.
+      </div>
+    </div>
+
+    <div class="p-3 rounded-3 border bg-light">
+      <div class="small fw-bold text-secondary mb-1">CRITERIOS DE ACEPTACIÓN / BENEFICIO ESPERADO</div>
+      <div class="small text-dark" style="white-space: pre-wrap;">
+        {{ solicitud.kickoff?.criteriosAceptacion || solicitud.beneficioEsperado }}
+      </div>
+    </div>
+
+    <div>
+      <label class="form-label fw-bold small text-secondary">¿LA GERENCIA ACEPTA EL DESARROLLO? *</label>
+      <div class="decision-grid">
+        <button
+          type="button"
+          class="dec-btn dec-approve"
+          [class.active]="aceptada"
+          (click)="aceptada = true">
+          <i class="bx bx-badge-check fs-5"></i>
+          <span>Aceptar y firmar conformidad</span>
+        </button>
+
+        <button
+          type="button"
+          class="dec-btn dec-reject"
+          [class.active]="!aceptada"
+          (click)="aceptada = false">
+          <i class="bx bx-revision fs-5"></i>
+          <span>No aceptar (Enviar a corrección)</span>
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="aceptada" class="small text-success px-3 py-2 rounded border bg-success-subtle">
+      <i class="bx bx-check-circle me-1"></i>
+      Al firmar conformidad, <strong>se libera un lugar de desarrollo</strong> para el siguiente en la fila, aunque el desarrollo aún esté pendiente de lanzamiento.
+    </div>
+
+    <div *ngIf="!aceptada">
+      <label class="form-label fw-bold small text-danger">
+        HALLAZGOS A CORREGIR * (Se sumará la vuelta de corrección #{{ siguienteVuelta }})
+      </label>
+      <textarea
+        class="form-control border-danger"
+        rows="3"
+        [(ngModel)]="comentariosOHallazgos"
+        placeholder="Describe los criterios de aceptación que no se cumplieron y deben corregirse..."></textarea>
+    </div>
+
+    <div *ngIf="aceptada">
+      <label class="form-label fw-bold small text-secondary">COMENTARIOS DE CONFORMIDAD (OPCIONAL)</label>
+      <textarea
+        class="form-control"
+        rows="2"
+        [(ngModel)]="comentariosOHallazgos"
+        placeholder="Observaciones finales de aceptación..."></textarea>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+      <button type="button" class="btn btn-light border fw-semibold" [disabled]="guardando" (click)="closeEvent.emit()">
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn fw-bold px-4"
+        [ngClass]="aceptada ? 'btn-success' : 'btn-warning'"
+        [disabled]="guardando || (!aceptada && !comentariosOHallazgos.trim())"
+        (click)="confirmarEvaluacion()">
+        <i class="bx me-1" [ngClass]="guardando ? 'bx-loader-alt bx-spin' : (aceptada ? 'bx-check' : 'bx-revision')"></i>
+        {{ aceptada ? 'Firmar conformidad de entrega' : 'Registrar vuelta de corrección #' + siguienteVuelta }}
+      </button>
+    </div>
+  </div>
+</p-dialog>

@@ -17,7 +17,7 @@
       <div class="kpi-card kpi-success">
         <div class="kpi-icon"><i class="bx bx-list-ol"></i></div>
         <div class="kpi-meta">
-          <span class="kpi-label">Autorizadas en fila</span>
+          <span class="kpi-label">En fila activa</span>
           <span class="kpi-value">{{ colaAutorizada.length }}</span>
         </div>
       </div>
@@ -25,7 +25,7 @@
       <div class="kpi-card kpi-warning">
         <div class="kpi-icon"><i class="bx bx-time-five"></i></div>
         <div class="kpi-meta">
-          <span class="kpi-label">En revisión (TI / Dirección)</span>
+          <span class="kpi-label">En planeación / revisión</span>
           <span class="kpi-value">{{ enRevisionList.length }}</span>
         </div>
       </div>
@@ -33,14 +33,14 @@
       <div class="kpi-card kpi-admin">
         <div class="kpi-icon"><i class="bx bx-timer"></i></div>
         <div class="kpi-meta">
-          <span class="kpi-label">Horas est. en tareas</span>
+          <span class="kpi-label">Horas est. en fila activa</span>
           <span class="kpi-value">{{ cargaHorasFila }} h</span>
         </div>
       </div>
     </div>
 
     <div class="top-nav-row mb-3">
-      <div class="rw-segmented-control">
+      <div class="rw-segmented-control flex-wrap">
         <button
           type="button"
           class="seg-btn"
@@ -57,7 +57,7 @@
           [class.active]="filtroSegmento === 'AUTORIZADAS'"
           (click)="filtroSegmento = 'AUTORIZADAS'">
           <i class="bx bx-list-ol"></i>
-          <span>Autorizadas (En Fila)</span>
+          <span>En Fila Activa</span>
           <span class="seg-badge">{{ colaAutorizada.length }}</span>
         </button>
 
@@ -67,8 +67,18 @@
           [class.active]="filtroSegmento === 'EN_REVISION'"
           (click)="filtroSegmento = 'EN_REVISION'">
           <i class="bx bx-time-five"></i>
-          <span>En Revisión</span>
+          <span>Planeación / Revisión</span>
           <span class="seg-badge">{{ enRevisionList.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="seg-btn"
+          [class.active]="filtroSegmento === 'POST_CONFORMIDAD'"
+          (click)="filtroSegmento = 'POST_CONFORMIDAD'">
+          <i class="bx bx-rocket"></i>
+          <span>Lanzamiento / Cerradas</span>
+          <span class="seg-badge">{{ postConformidadList.length }}</span>
         </button>
 
         <button
@@ -77,7 +87,7 @@
           [class.active]="filtroSegmento === 'DESCARTADAS'"
           (click)="filtroSegmento = 'DESCARTADAS'">
           <i class="bx bx-x-circle"></i>
-          <span>Descartadas</span>
+          <span>Descartadas / Canceladas</span>
           <span class="seg-badge">{{ descartadasList.length }}</span>
         </button>
       </div>
@@ -152,7 +162,7 @@
               <th>Clasificación</th>
               <th>Avance / Tablero</th>
               <th>Estatus</th>
-              <th class="text-end">Detalle</th>
+              <th class="text-center">Programador</th>
             </tr>
           </thead>
           <tbody>
@@ -260,7 +270,7 @@
 
                 <ng-template #pendienteTablero>
                   <span class="sub-text">
-                    {{ sol.estatus === 'DESCARTADA' ? 'No aplica' : 'Sin tablero aún' }}
+                    {{ (sol.estatus === 'DESCARTADA' || sol.estatus === 'CANCELADA') ? 'No aplica' : 'Sin tablero aún' }}
                   </span>
                 </ng-template>
               </td>
@@ -269,15 +279,33 @@
                 <app-estatus-solicitud-badge [estatus]="sol.estatus"></app-estatus-solicitud-badge>
               </td>
 
-              <td class="text-end">
-                <button
-                  type="button"
-                  class="btn-detail"
-                  pTooltip="Ver expediente"
-                  tooltipPosition="top"
-                  (click)="abrirDetalle(sol, $event)">
-                  <i class="bx bx-show"></i>
-                </button>
+              <td class="text-center">
+                <ng-container *ngIf="obtenerProgramadoresResponsables(sol) as programadores">
+                  <div *ngIf="programadores.length; else sinProgramador" class="programador-avatars">
+                    <div
+                      class="programador-avatar-item"
+                      *ngFor="let prog of programadores | slice:0:3"
+                      [pTooltip]="prog.nombre"
+                      tooltipPosition="top">
+                      <ngx-avatars
+                        [name]="prog.nombre"
+                        [size]="30"
+                        [bgColor]="prog.color || '#475569'"
+                        [round]="true">
+                      </ngx-avatars>
+                    </div>
+                    <span
+                      *ngIf="programadores.length > 3"
+                      class="programador-more"
+                      [pTooltip]="obtenerNombresRestantes(programadores)"
+                      tooltipPosition="top">
+                      +{{ programadores.length - 3 }}
+                    </span>
+                  </div>
+                  <ng-template #sinProgramador>
+                    <span class="sub-text">Sin asignar</span>
+                  </ng-template>
+                </ng-container>
               </td>
             </tr>
           </tbody>
@@ -297,12 +325,26 @@
   [horasPorTableroMap]="horasPorTableroMap"
   [responsables]="responsablesTodos"
   [responsableActual]="responsableActual"
+  [puedeAutorizarDireccion]="puedeAutorizarDireccion"
   [puedeGestionarBacklog]="puedeGestionarTI"
+  [puedeGestionarCultura]="puedeGestionarCultura"
   [puedeVerTableros]="puedeVerTableros"
   (closeEvent)="mostrarDetalle = false"
+  (autorizarPlanClick)="abrirAutorizarPlan($event)"
   (integrarTableroClick)="abrirIntegracion($event)"
+  (registrarCulturaClick)="irACultura()"
   (abrirTableroClick)="navegarATablero($event)">
 </app-solicitud-detalle-dialog>
+
+<app-autorizar-plan-dialog
+  *ngIf="mostrarAutorizarPlan && solicitudActiva"
+  [visible]="mostrarAutorizarPlan"
+  [solicitud]="solicitudActiva"
+  [colaActiva]="colaAutorizada"
+  [usuarioActual]="usuarioActual"
+  [responsableActual]="responsableActual"
+  (closeEvent)="mostrarAutorizarPlan = false">
+</app-autorizar-plan-dialog>
 
 <app-integracion-tablero-dialog
   *ngIf="mostrarIntegracion && solicitudActiva"

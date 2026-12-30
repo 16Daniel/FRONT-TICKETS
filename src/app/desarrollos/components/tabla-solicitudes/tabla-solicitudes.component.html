@@ -16,7 +16,7 @@
           <th>Clasificación TI</th>
           <th>Estatus</th>
           <th>Tablero TI</th>
-          <th class="text-end">Acciones</th>
+          <th class="text-center">Programador</th>
         </tr>
       </thead>
       <tbody>
@@ -52,6 +52,15 @@
                 tooltipPosition="top">
                 <i class="bx bx-conversation"></i>
                 Kick-off
+              </span>
+              <span
+                *ngIf="sol.vueltasCorreccion > 0"
+                class="attach-pill"
+                style="background: #fef3c7; color: #b45309;"
+                pTooltip="Vueltas de corrección registradas"
+                tooltipPosition="top">
+                <i class="bx bx-revision"></i>
+                {{ sol.vueltasCorreccion }} vuelta(s)
               </span>
             </div>
           </td>
@@ -119,50 +128,33 @@
             </ng-template>
           </td>
 
-          <td class="text-end">
-            <div class="actions-cell">
-              <button
-                *ngIf="puedeClasificar && sol.estatus === 'PENDIENTE_CLASIFICACION'"
-                type="button"
-                class="btn-action btn-action-warn"
-                pTooltip="Clasificar horas (Menor / Mayor)"
-                tooltipPosition="top"
-                (click)="onClasificar(sol, $event)">
-                <i class="bx bx-slider-alt"></i>
-                <span>Clasificar</span>
-              </button>
-
-              <button
-                *ngIf="puedeAutorizarDireccion && sol.estatus === 'PENDIENTE_AUTORIZACION_DIRECCION'"
-                type="button"
-                class="btn-action btn-action-primary"
-                pTooltip="Autorizar o descartar iniciativa"
-                tooltipPosition="top"
-                (click)="onEvaluar(sol, $event)">
-                <i class="bx bx-check-shield"></i>
-                <span>Evaluar</span>
-              </button>
-
-              <button
-                *ngIf="puedeIntegrar && (sol.estatus === 'AUTORIZADA_AJUSTE_MENOR' || sol.estatus === 'AUTORIZADA_PENDIENTE_KICKOFF') && !sol.idTableroDestino"
-                type="button"
-                class="btn-action btn-action-success"
-                pTooltip="Definir proyecto destino y crear tablero de desarrollo"
-                tooltipPosition="top"
-                (click)="onIntegrar(sol, $event)">
-                <i class="bx bx-git-repo-forked"></i>
-                <span>Integrar</span>
-              </button>
-
-              <button
-                type="button"
-                class="btn-icon-only"
-                pTooltip="Ver expediente completo"
-                tooltipPosition="top"
-                (click)="onVerDetalle(sol, $event)">
-                <i class="bx bx-show"></i>
-              </button>
-            </div>
+          <td class="text-center">
+            <ng-container *ngIf="obtenerProgramadoresResponsables(sol) as programadores">
+              <div *ngIf="programadores.length; else sinProgramador" class="programador-avatars">
+                <div
+                  class="programador-avatar-item"
+                  *ngFor="let prog of programadores | slice:0:3"
+                  [pTooltip]="prog.nombre"
+                  tooltipPosition="top">
+                  <ngx-avatars
+                    [name]="prog.nombre"
+                    [size]="30"
+                    [bgColor]="prog.color || '#475569'"
+                    [round]="true">
+                  </ngx-avatars>
+                </div>
+                <span
+                  *ngIf="programadores.length > 3"
+                  class="programador-more"
+                  [pTooltip]="obtenerNombresRestantes(programadores)"
+                  tooltipPosition="top">
+                  +{{ programadores.length - 3 }}
+                </span>
+              </div>
+              <ng-template #sinProgramador>
+                <span class="text-muted small">Sin asignar</span>
+              </ng-template>
+            </ng-container>
           </td>
         </tr>
       </tbody>
