@@ -244,8 +244,9 @@
                         <div class="fw-bold mb-2">
                           {{ sol.tipoAjuste === 'MAYOR' ? 'Ajuste mayor (> 8 h)' : 'Ajuste menor (≤ 8 h)' }}
                         </div>
-                        <div class="small text-secondary" *ngIf="sol.comentariosClasificacion">
-                          {{ sol.comentariosClasificacion }}
+                        <div class="mb-2" *ngIf="sol.comentariosClasificacion">
+                          <span class="meta-label">Notas técnicas de clasificación</span>
+                          <div class="text-box">{{ sol.comentariosClasificacion }}</div>
                         </div>
                         <div class="small text-muted mt-1" *ngIf="sol.nombreClasificador">
                           Clasificó: {{ sol.nombreClasificador }} ({{ sol.fechaClasificacion | date:'dd/MM/yyyy' }})
@@ -338,55 +339,6 @@
                   </div>
                 </div>
 
-                <!-- Junta de Entrega, Conformidad, Cultura y Lanzamiento -->
-                <div
-                  class="info-card"
-                  *ngIf="sol.juntaEntrega || sol.conformidadEntrega || sol.seguimientoCultura || sol.lanzamiento">
-                  <div class="info-card-title">
-                    <i class="bx bx-rocket"></i>
-                    <span>ENTREGA, CULTURA Y LANZAMIENTO</span>
-                  </div>
-
-                  <div class="d-flex flex-column gap-2 small">
-                    <div *ngIf="sol.juntaEntrega as je">
-                      <strong>Junta de cierre agendada:</strong>
-                      {{ je.fechaAgendada | date:'dd/MM/yyyy HH:mm' }}
-                      <span *ngIf="sol.vueltasCorreccion > 0" class="text-warning fw-bold ms-1">
-                        ({{ sol.vueltasCorreccion }} vuelta(s) de corrección)
-                      </span>
-                      <div class="text-danger" *ngIf="je.ultimoMotivoRechazo && !sol.conformidadEntrega">
-                        <strong>Últimos hallazgos:</strong> {{ je.ultimoMotivoRechazo }}
-                      </div>
-                    </div>
-
-                    <div *ngIf="sol.conformidadEntrega as conf" class="text-success fw-semibold">
-                      <i class="bx bx-badge-check"></i>
-                      Conformidad firmada por {{ conf.nombreUsuario }} ({{ conf.fecha | date:'dd/MM/yyyy HH:mm' }})
-                    </div>
-
-                    <div *ngIf="sol.seguimientoCultura as sc">
-                      <strong>Cultura:</strong>
-                      <span *ngIf="sc.requiereComunicacion" class="ms-1">
-                        Comunicación: <b>{{ sc.comunicacionCompletada ? 'Completada' : 'Pendiente' }}</b>
-                      </span>
-                      <span *ngIf="sc.requiereCapacitacion" class="ms-2">
-                        Capacitación: <b>{{ sc.capacitacionCompletada ? 'Completada' : 'Pendiente' }}</b>
-                      </span>
-                    </div>
-
-                    <div *ngIf="sol.lanzamiento as lanz">
-                      <div *ngIf="lanz.fechaProgramada">
-                        <strong>Fecha acordada de lanzamiento:</strong> {{ lanz.fechaProgramada | date:'dd/MM/yyyy' }}
-                      </div>
-                      <div *ngIf="lanz.fechaLanzamientoReal" class="text-success fw-semibold">
-                        <strong>Lanzado en producción:</strong> {{ lanz.fechaLanzamientoReal | date:'dd/MM/yyyy HH:mm' }}
-                      </div>
-                      <div *ngIf="lanz.fechaCierre" class="text-dark fw-bold">
-                        <strong>Cerrada con inventario verificado:</strong> {{ lanz.fechaCierre | date:'dd/MM/yyyy HH:mm' }}
-                      </div>
-                    </div>
-                  </div>
-                </div>
               </div>
             </p-tabPanel>
 
@@ -580,7 +532,100 @@
               </div>
             </p-tabPanel>
 
-            <!-- TAB 4: Historial de auditoría -->
+            <!-- TAB 4: Entrega, Cultura y Lanzamiento -->
+            <p-tabPanel header="Entrega y Cierre" leftIcon="bx bx-rocket">
+              <div
+                *ngIf="!sol.juntaEntrega && !sol.conformidadEntrega && !sol.seguimientoCultura && !sol.lanzamiento"
+                class="info-card text-muted small p-3 text-center">
+                Aún no hay registros de junta de entrega, conformidad, cultura o lanzamiento.
+              </div>
+
+              <div
+                *ngIf="sol.juntaEntrega || sol.conformidadEntrega || sol.seguimientoCultura || sol.lanzamiento"
+                class="d-flex flex-column gap-3">
+                <div class="info-card" *ngIf="sol.juntaEntrega || sol.conformidadEntrega">
+                  <div class="info-card-title">
+                    <i class="bx bx-calendar-event"></i>
+                    <span>JUNTA DE ENTREGA Y CONFORMIDAD</span>
+                  </div>
+
+                  <div class="d-flex flex-column gap-2 small">
+                    <div *ngIf="sol.juntaEntrega as je" class="d-flex flex-column gap-2">
+                      <div>
+                        <strong>Junta de cierre agendada:</strong>
+                        {{ je.fechaAgendada | date:'dd/MM/yyyy HH:mm' }}
+                        <span *ngIf="sol.vueltasCorreccion > 0" class="text-warning fw-bold ms-1">
+                          ({{ sol.vueltasCorreccion }} vuelta(s) de corrección)
+                        </span>
+                      </div>
+                      <div *ngIf="je.notasAgenda">
+                        <span class="meta-label">Enlace / notas de la convocatoria</span>
+                        <div class="text-box">{{ je.notasAgenda }}</div>
+                      </div>
+                      <div class="text-danger" *ngIf="je.ultimoMotivoRechazo && !sol.conformidadEntrega">
+                        <strong>Últimos hallazgos:</strong> {{ je.ultimoMotivoRechazo }}
+                      </div>
+                    </div>
+
+                    <div *ngIf="sol.conformidadEntrega as conf" class="d-flex flex-column gap-2 pt-2 border-top">
+                      <div class="text-success fw-semibold">
+                        <i class="bx bx-badge-check"></i>
+                        Conformidad firmada por {{ conf.nombreUsuario }} ({{ conf.fecha | date:'dd/MM/yyyy HH:mm' }})
+                      </div>
+                      <div *ngIf="conf.comentarios">
+                        <span class="meta-label">Comentarios de conformidad</span>
+                        <div class="text-box">{{ conf.comentarios }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="info-card" *ngIf="sol.seguimientoCultura as sc">
+                  <div class="info-card-title">
+                    <i class="bx bx-broadcast"></i>
+                    <span>CULTURA</span>
+                  </div>
+
+                  <div class="d-flex flex-wrap gap-3 small">
+                    <span *ngIf="sc.requiereComunicacion">
+                      Comunicación: <b>{{ sc.comunicacionCompletada ? 'Completada' : 'Pendiente' }}</b>
+                    </span>
+                    <span *ngIf="sc.requiereCapacitacion">
+                      Capacitación: <b>{{ sc.capacitacionCompletada ? 'Completada' : 'Pendiente' }}</b>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="info-card" *ngIf="sol.lanzamiento as lanz">
+                  <div class="info-card-title">
+                    <i class="bx bx-rocket"></i>
+                    <span>LANZAMIENTO Y CIERRE</span>
+                  </div>
+
+                  <div class="d-flex flex-column gap-2 small">
+                    <div *ngIf="lanz.fechaProgramada">
+                      <strong>Fecha acordada de lanzamiento:</strong> {{ lanz.fechaProgramada | date:'dd/MM/yyyy' }}
+                    </div>
+                    <div *ngIf="lanz.notasAcuerdo">
+                      <span class="meta-label">Acuerdos de despliegue</span>
+                      <div class="text-box">{{ lanz.notasAcuerdo }}</div>
+                    </div>
+                    <div *ngIf="lanz.fechaLanzamientoReal" class="text-success fw-semibold">
+                      <strong>Lanzado en producción:</strong> {{ lanz.fechaLanzamientoReal | date:'dd/MM/yyyy HH:mm' }}
+                    </div>
+                    <div *ngIf="lanz.fechaCierre" class="text-dark fw-bold">
+                      <strong>Cerrada con inventario verificado:</strong> {{ lanz.fechaCierre | date:'dd/MM/yyyy HH:mm' }}
+                    </div>
+                    <div *ngIf="lanz.notasCierre">
+                      <span class="meta-label">Notas finales de cierre</span>
+                      <div class="text-box">{{ lanz.notasCierre }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </p-tabPanel>
+
+            <!-- TAB 5: Historial de auditoría -->
             <p-tabPanel [header]="'Historial (' + historialMovimientos.length + ')'" leftIcon="bx bx-history">
               <div class="info-card">
                 <div *ngIf="!historialMovimientos.length" class="text-muted small p-3 text-center">

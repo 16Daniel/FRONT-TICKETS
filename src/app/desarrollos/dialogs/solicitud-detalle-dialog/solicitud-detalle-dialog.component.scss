@@ -28,6 +28,7 @@ $rw-canvas: #f4f6fa;
     margin-bottom: 0.85rem;
     gap: 0.2rem;
     flex-wrap: nowrap;
+    overflow-x: auto;
   }
 
   .p-tabview-nav li .p-tabview-nav-link {
